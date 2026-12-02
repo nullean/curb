@@ -101,7 +101,7 @@ jobs:
       - run: git fetch --prune --tags
         shell: bash
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -173,7 +173,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -421,7 +421,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -445,7 +445,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -489,7 +489,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -523,7 +523,7 @@ jobs:
       # MinVer derives the version from tags, so the full tag list must be present.
       - run: git fetch --prune --tags
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -629,7 +629,7 @@ jobs:
       # MinVer derives the version from tags, so the full tag list must be present.
       - run: git fetch --prune --tags
 
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache: false # a release never restores a cache PR builds could have written
         env:
@@ -747,7 +747,7 @@ jobs:
           persist-credentials: false
 
       - name: Build documentation
-        uses: elastic/docs-builder@5ac22c7cebc84d83f13cb41fb9bfa15679506edf # 1.78.0
+        uses: elastic/docs-builder@4bd5cba68d8b7aa3fdba7919275ae1c8ade0ac1f # 1.84.0
         env:
           FEATURE_NAVIGATION_PREVIEW: true
 
