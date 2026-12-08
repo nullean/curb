@@ -105,6 +105,11 @@ internal static partial class Printers
 		PrintAttributeLists(node.AttributeLists, context);
 		PrintModifiers(node.Modifiers, context);
 		DeclarationType(node.ReturnType, context);
+
+		// `static int I.operator +(...)`, a static abstract interface member's implementation.
+		if (node.ExplicitInterfaceSpecifier is not null)
+			Tokens(node.ExplicitInterfaceSpecifier, context);
+
 		TokenPrinter.Print(node.OperatorKeyword, context);
 		arena.Synthetic(SyntheticText.Space);
 
@@ -151,6 +156,10 @@ internal static partial class Printers
 		PrintModifiers(node.Modifiers, context);
 		TokenPrinter.Print(node.ImplicitOrExplicitKeyword, context);
 		arena.Synthetic(SyntheticText.Space);
+
+		if (node.ExplicitInterfaceSpecifier is not null)
+			Tokens(node.ExplicitInterfaceSpecifier, context);
+
 		TokenPrinter.Print(node.OperatorKeyword, context);
 		arena.Synthetic(SyntheticText.Space);
 
