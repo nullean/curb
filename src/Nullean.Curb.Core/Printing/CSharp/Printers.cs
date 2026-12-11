@@ -582,7 +582,7 @@ internal static partial class Printers
 		DeclarationType(node.ReturnType, context);
 
 		if (node.ExplicitInterfaceSpecifier is not null)
-			Tokens(node.ExplicitInterfaceSpecifier, context);
+			ExplicitInterfaceSpecifier(node.ExplicitInterfaceSpecifier, context);
 
 		TokenPrinter.Print(node.Identifier, context);
 		if (node.TypeParameterList is not null)
@@ -1549,15 +1549,36 @@ internal static partial class Printers
 	}
 
 	/// <summary>
+	/// Emits the <c>I.</c> of an explicit interface implementation on a method, property, event or indexer.
+	/// </summary>
+	/// <remarks>
+	/// The token path keeps the author's layout and covers the common dotted or generic name, but a named
+	/// tuple in a type argument (<c>I&lt;(int V1, int V2)&gt;.Test()</c>) welds to <c>intV1</c> there, so that
+	/// shape goes to the real name printer — the same split <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/>
+	/// makes.
+	/// </remarks>
+	private static void ExplicitInterfaceSpecifier(ExplicitInterfaceSpecifierSyntax node, PrintContext context)
+	{
+		if (!ContainsTupleType(node.Name))
+		{
+			Tokens(node, context);
+			return;
+		}
+
+		Node.Print(node.Name, context);
+		TokenPrinter.Print(node.DotToken, context);
+	}
+
+	/// <summary>
 	/// True if <paramref name="node"/> or anything beneath it is a tuple type.
 	/// </summary>
 	/// <remarks>
 	/// Only called on a <see cref="NameSyntax"/> about to go through <see cref="Tokens"/>, to rule out
-	/// the one shape that helper cannot space correctly — see the caller in
-	/// <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/>. A plain dotted name never
-	/// nests one, so this walk only ever runs its full length on a generic argument list, which is rare
-	/// enough on a using directive's target that a real printer being correct matters more than this
-	/// being free.
+	/// the one shape that helper cannot space correctly — see the callers in
+	/// <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/> and
+	/// <see cref="ExplicitInterfaceSpecifier"/>. A plain dotted name never nests one, so this walk only
+	/// ever runs its full length on a generic argument list, which is rare enough on either name that a
+	/// real printer being correct matters more than this being free.
 	/// </remarks>
 	private static bool ContainsTupleType(SyntaxNode node)
 	{

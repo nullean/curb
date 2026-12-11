@@ -186,7 +186,7 @@ internal static partial class Printers
 		DeclarationType(node.Type, context);
 
 		if (node.ExplicitInterfaceSpecifier is not null)
-			Tokens(node.ExplicitInterfaceSpecifier, context);
+			ExplicitInterfaceSpecifier(node.ExplicitInterfaceSpecifier, context);
 
 		TokenPrinter.Print(node.ThisKeyword, context);
 		Node.Print(node.ParameterList, context);
