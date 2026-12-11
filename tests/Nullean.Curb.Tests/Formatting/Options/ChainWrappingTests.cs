@@ -50,6 +50,69 @@ public class ChainWrappingTests : FormattingTest
 		""",
 		editorConfig: "max_line_length = 120\ncsharp_wrap_chained_method_calls = chop_if_long");
 
+	// ---- csharp_wrap_chained_method_calls = chop_always: deterministic mode only --------------------------
+
+	[Test]
+	public Task Chop_always_breaks_a_chain_that_fits() => Formats(
+		"""
+		public class C
+		{
+		    void M()
+		    {
+		        var items = service.Query().Where(x => x.Ok).ToList();
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    void M()
+		    {
+		        var items = service
+		            .Query()
+		            .Where(x => x.Ok)
+		            .ToList();
+		    }
+		}
+		""",
+		editorConfig: "max_line_length = 120\ncsharp_wrap_chained_method_calls = chop_always");
+
+	[Test]
+	public Task Chop_always_leaves_two_links_alone() => Unchanged(
+		"""
+		public class C
+		{
+		    void M() => foo.Bar().Baz();
+		}
+		""",
+		editorConfig: "max_line_length = 120\ncsharp_wrap_chained_method_calls = chop_always");
+
+	[Test]
+	public Task Chop_always_leaves_a_chain_in_an_argument_to_the_call() => Unchanged(
+		"""
+		public class C
+		{
+		    void M()
+		    {
+		        Send(allUrls.GroupBy(u => u.Location).Select(g => g.First()).ToList());
+		    }
+		}
+		""",
+		editorConfig: "max_line_length = 120\ncsharp_wrap_chained_method_calls = chop_always");
+
+	[Test]
+	public Task Chop_if_long_still_leaves_a_chain_that_fits() => Unchanged(
+		"""
+		public class C
+		{
+		    void M()
+		    {
+		        var items = service.Query().Where(x => x.Ok).ToList();
+		    }
+		}
+		""",
+		editorConfig: "max_line_length = 120\ncsharp_wrap_chained_method_calls = chop_if_long");
+
 	// ---- csharp_max_chained_method_calls_on_line: a real, count-based force -----------------------------
 
 	[Test]

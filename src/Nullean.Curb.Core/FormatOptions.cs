@@ -859,11 +859,12 @@ public readonly record struct FormatOptions
 	/// visible in <c>print-config</c>.
 	/// </summary>
 	/// <remarks>
-	/// <c>chop_always</c> is not accepted. That value was tried and reverted: forcing every chain to
-	/// break regardless of width cost 156 corpus files their idempotency in preservation mode, and it
-	/// has never been measured under deterministic layout. <see cref="MaxChainedMethodCallsOnLine"/>
-	/// is the safe way to force a break — narrower, and only once a chain is already long enough to
-	/// qualify as one.
+	/// <c>chop_always</c> breaks every chain of three or more calls at its dots regardless of width,
+	/// except one sitting in an argument list (measured by the call that encloses it). Deterministic
+	/// mode only: forcing the break in preservation mode was tried and reverted, because it cost 156
+	/// corpus files their idempotency there. <see cref="MaxChainedMethodCallsOnLine"/> is the
+	/// count-based way to force a break, and still applies alongside it. <c>wrap_if_long</c> is not
+	/// implemented.
 	/// </remarks>
 	public WrapStyle? WrapChainedMethodCalls { get; init; }
 
@@ -875,7 +876,7 @@ public readonly record struct FormatOptions
 	/// Deterministic mode only. Unlike <see cref="MaxInitializerElementsOnLine"/> a chain has no
 	/// braces of its own to anchor a forced break, so this has not been measured against
 	/// preservation mode's rules that read indentation from the source — the same reason
-	/// <see cref="WrapChainedMethodCalls"/> stops short of <c>chop_always</c>.
+	/// <see cref="WrapChainedMethodCalls"/> is a count rather than <c>chop_always</c>.
 	/// </remarks>
 	public int? MaxChainedMethodCallsOnLine { get; init; }
 

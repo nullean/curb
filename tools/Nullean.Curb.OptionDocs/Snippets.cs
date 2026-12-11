@@ -1679,6 +1679,28 @@ public static class Snippets
 
             """,
 
+        // One chain that fits in the companion width and one that doesn't, so chop_always (breaks both)
+        // and chop_if_long (breaks the long one) differ.
+        ["csharp_wrap_chained_method_calls"] = """
+            using System.Text;
+
+            namespace N;
+
+            public class Widget
+            {
+                public string Short()
+                {
+                    return new StringBuilder().Append("Hi").Append("!").ToString();
+                }
+
+                public string Long()
+                {
+                    return new StringBuilder().Append("Hello").Append(", ").Append("World").Append("!").ToString();
+                }
+            }
+
+            """,
+
         // Each of these four has one list that fits in the companion width and one that doesn't, so
         // chop_always (breaks both), chop_if_long (breaks the long one) and wrap_if_long (packs the long
         // one) all differ.

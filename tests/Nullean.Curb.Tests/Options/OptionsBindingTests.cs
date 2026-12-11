@@ -228,13 +228,8 @@ public class OptionsBindingTests
 		await Task.CompletedTask;
 	}
 
-	/// <summary>
-	/// <c>chop_always</c> was tried for chained method calls and reverted: forcing every chain to break
-	/// regardless of width cost 156 corpus files their idempotency in preservation mode, and it has
-	/// never been measured under deterministic layout. Only <c>chop_if_long</c> is accepted.
-	/// </summary>
 	[Test]
-	public async Task Chop_always_is_not_accepted_for_chained_method_calls()
+	public async Task Chop_always_needs_deterministic_layout_for_chained_method_calls()
 	{
 		var options = Bind("""
 			root = true
@@ -243,9 +238,40 @@ public class OptionsBindingTests
 			csharp_wrap_chained_method_calls = chop_always
 			""", out var diagnostics);
 
+		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
+		options.WrapChainedMethodCalls.Should().BeNull("the value was dropped, not applied");
+		await Task.CompletedTask;
+	}
+
+	[Test]
+	public async Task Chop_always_binds_for_chained_method_calls_under_deterministic_layout()
+	{
+		var options = Bind("""
+			root = true
+
+			[*.cs]
+			max_line_length = 120
+			csharp_wrap_chained_method_calls = chop_always
+			""", out var diagnostics);
+
+		diagnostics.Should().BeEmpty();
+		options.WrapChainedMethodCalls.Should().Be(WrapStyle.ChopAlways);
+		await Task.CompletedTask;
+	}
+
+	[Test]
+	public async Task Wrap_if_long_is_not_accepted_for_chained_method_calls()
+	{
+		var options = Bind("""
+			root = true
+
+			[*.cs]
+			max_line_length = 120
+			csharp_wrap_chained_method_calls = wrap_if_long
+			""", out var diagnostics);
+
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1001");
-		diagnostics[0].Message.Should().Contain("chop_if_long");
-		options.WrapChainedMethodCalls.Should().BeNull("the value was refused, not applied");
+		options.WrapChainedMethodCalls.Should().BeNull();
 		await Task.CompletedTask;
 	}
 

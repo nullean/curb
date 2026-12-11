@@ -421,9 +421,9 @@ public sealed record OptionDescriptor(string Key, OptionGroup Group, string[] Va
 			new(
 				"csharp_wrap_chained_method_calls",
 				OptionGroup.Wrapping,
-				["chop_if_long"],
+				["chop_always", "chop_if_long"],
 				"chop_if_long",
-				"Break a chain of three or more calls onto its own line per call once it does not fit. Curb's default behaviour either way; setting the key only makes it explicit.",
+				"Break a chain of three or more calls onto its own line per call once it does not fit. chop_if_long is Curb's default behaviour either way; chop_always breaks every such chain regardless of width, except one inside an argument list. chop_always is only honoured in deterministic mode (max_line_length set).",
 				"long_chain"
 			),
 			new(
