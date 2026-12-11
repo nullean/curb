@@ -127,8 +127,18 @@ internal static class UsingOrganiser
 	/// A group is a run sharing a first namespace segment, which is only meaningful once the list is
 	/// sorted — hence <c>dotnet_separate_import_directive_groups</c> implying a sort.
 	/// </remarks>
-	public static bool StartsNewGroup(UsingDirectiveSyntax previous, UsingDirectiveSyntax next) =>
-		!FirstSegment(previous).Equals(FirstSegment(next), StringComparison.Ordinal);
+	public static bool StartsNewGroup(UsingDirectiveSyntax previous, UsingDirectiveSyntax next)
+	{
+		// Plain, `using static` and alias directives are three groups, whatever their namespaces. Only
+		// plain directives split further, by first segment: dotnet format leaves `using static X.A;` and
+		// `using static Y.B;` together, and an alias after its target's namespace still gets its own
+		// group (nullean/curb#395). Measured against `dotnet format whitespace`, not read from Roslyn.
+		var rank = Rank(next);
+		if (Rank(previous) != rank)
+			return true;
+
+		return rank == 0 && !FirstSegment(previous).Equals(FirstSegment(next), StringComparison.Ordinal);
+	}
 
 	/// <summary>
 	/// Splits a file banner off the first directive's leading trivia.

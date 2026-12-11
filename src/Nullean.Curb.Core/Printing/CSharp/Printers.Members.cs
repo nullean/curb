@@ -426,6 +426,7 @@ internal static partial class Printers
 	{
 		var arena = context.Arena;
 		TokenPrinter.Print(node.OpenBraceToken, context);
+		var closeBraceTriviaPrinted = false;
 
 		using (arena.Indent())
 		{
@@ -482,12 +483,24 @@ internal static partial class Printers
 				PrintMember(member, context);
 				previousEnd = member.Span.End;
 			}
+
+			// A #region or #endregion written above the closing brace belongs to the members, so it is
+			// printed here at their indent rather than with the brace at the namespace's: it was moved
+			// to column 0 otherwise (nullean/curb#395). Anything else keeps going through
+			// TokenPrinter.Print with the brace, as before.
+			closeBraceTriviaPrinted = NextStartsWithRegionBoundary(node.CloseBraceToken);
+			if (closeBraceTriviaPrinted)
+				TokenPrinter.PrintLeadingTrivia(node.CloseBraceToken, context, trailingBreak: false);
 		}
 
 		using (arena.IndentIf(context.Options.IndentBraces))
 			arena.HardLine();
 
-		TokenPrinter.Print(node.CloseBraceToken, context);
+		if (closeBraceTriviaPrinted)
+			TokenPrinter.PrintWithoutLeadingTrivia(node.CloseBraceToken, context);
+		else
+			TokenPrinter.Print(node.CloseBraceToken, context);
+
 		TokenPrinter.PrintIfPresent(node.SemicolonToken, context);
 	}
 
