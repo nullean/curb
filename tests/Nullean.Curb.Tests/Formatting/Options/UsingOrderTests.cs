@@ -111,6 +111,58 @@ public class UsingOrderTests : FormattingTest
 		dotnet_separate_import_directive_groups = true
 		""");
 
+	[Test]
+	public Task An_alias_is_its_own_group_even_when_its_target_is_in_the_group_above() => Unchanged(
+		// nullean/curb#395: `using T = Repro.Sub.Thing;` shares a first segment with `using Repro.Sub;`,
+		// but dotnet format still puts a blank line between a plain directive and an alias.
+		"""
+		using System;
+
+		using Repro.Sub;
+
+		using T = Repro.Sub.Thing;
+
+		public class C { }
+		""",
+		editorConfig: """
+		dotnet_sort_system_directives_first = true
+		dotnet_separate_import_directive_groups = true
+		""");
+
+	[Test]
+	public Task Plain_static_and_alias_directives_are_three_groups() => Formats(
+		"""
+		using System;
+		using Repro.Sub;
+		using Repro.Zed;
+		using static Repro.Sub.Thing;
+		using static System.Math;
+		using A = Repro.Sub.Thing;
+		using B = Zed.Thing;
+
+		public class C { }
+		""",
+		// Among statics and among aliases dotnet format does not split by first segment, so
+		// `System.Math` and `Repro.Sub.Thing` stay together (System first).
+		"""
+		using System;
+
+		using Repro.Sub;
+		using Repro.Zed;
+
+		using static System.Math;
+		using static Repro.Sub.Thing;
+
+		using A = Repro.Sub.Thing;
+		using B = Zed.Thing;
+
+		public class C { }
+		""",
+		editorConfig: """
+		dotnet_sort_system_directives_first = true
+		dotnet_separate_import_directive_groups = true
+		""");
+
 	// ---- what it refuses to touch -----------------------------------------------------------------
 
 	[Test]

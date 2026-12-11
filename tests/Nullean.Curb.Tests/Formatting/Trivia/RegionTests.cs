@@ -49,6 +49,58 @@ public class RegionTests : FormattingTest
 		""");
 
 	[Test]
+	public Task Endregion_before_a_namespace_brace_stays_indented_with_the_members() => Unchanged(
+		// nullean/curb#395: the closing brace's leading trivia was printed at the namespace's indent,
+		// which moved the #endregion to column 0. dotnet format leaves it with the type it closes.
+		"""
+		namespace Repro
+		{
+		    class D
+		    {
+		    }
+
+		    #region Shape 4
+
+		    class E
+		    {
+		    }
+
+		    #endregion
+
+		}
+		""");
+
+	[Test]
+	public Task Endregion_directly_before_a_namespace_brace() => Formats(
+		// The blank line before the brace is csharp_blank_lines_around_region, forced after #endregion
+		// as it was before the indent changed; only the column is new.
+		"""
+		namespace Repro
+		{
+		    #region Types
+
+		    class E
+		    {
+		    }
+
+		    #endregion
+		}
+		""",
+		"""
+		namespace Repro
+		{
+		    #region Types
+
+		    class E
+		    {
+		    }
+
+		    #endregion
+
+		}
+		""");
+
+	[Test]
 	public Task Region_at_file_scope() => Unchanged(
 		"""
 		#region Usings
