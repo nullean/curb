@@ -34,6 +34,7 @@ let main argv =
         | Options -> target [Build] { sh $"dotnet run --project tools/Nullean.Curb.OptionDocs -c Release" }
         | Msbuildsmoketest -> target [Build] { Targets.msbuildSmoketest () }
         | Fsharpsmoketest -> target [Build] { Targets.fsharpSmoketest () }
+        | Razorsmoketest -> target [Build] { Targets.razorSmoketest () }
         | Cleanupsmoketest -> target [Build] { Targets.cleanupSmoketest () }
         | Cleanupsafety -> target [Build] { Targets.cleanupSafety () }
         | Cleanupconformance -> target [Build] { Targets.cleanupConformance () }

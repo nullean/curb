@@ -1,0 +1,4 @@
+root = true
+
+[*.razor]
+curb_razor_format_code_blocks = true

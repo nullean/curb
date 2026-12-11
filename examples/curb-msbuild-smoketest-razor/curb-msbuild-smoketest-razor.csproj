@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The Razor half of the MSBuild smoke test: Curb formats the C# in a component's @code block before the
+    compiler reads it, but only because the .editorconfig beside this file opts in.
+
+    Counter.razor is restored from Counter.unformatted before each build, so it always needs formatting;
+    Stable.razor is already formatted and stays so, which is what lets the harness assert that a later build
+    served exactly one file from the cache.
+
+    Excluded from the solution build; driven by ./build.sh razorsmoketest, which points Curb_Exe at the
+    freshly published binary and checks both directions: formatted with Curb, untouched with it bypassed.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <Import Project="../../src/Nullean.Curb.MSBuild/build/curb.props" />
+
+  <Import Project="../../src/Nullean.Curb.MSBuild/build/curb.targets" />
+
+</Project>

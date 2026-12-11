@@ -449,6 +449,72 @@ let msbuildSmoketest () =
     langVersionSmoketest binary
 
 
+/// The Razor half of the MSBuild smoke test. The Razor sample's .editorconfig opts in, and the two directions
+/// are read off the component itself: built with Curb, the C# in Counter.razor's @code block comes out formatted;
+/// built with Curb bypassed, it stays as it was. A build where nothing changed must skip the target outright, a
+/// build after one file changed must serve the other from the cache, and a checking build must fail with CURB0001.
+/// Finally the same file with the opt-in key removed must be left alone, because the package never turns Razor on.
+let razorSmoketest () =
+    let binary = publishNativeCurb ()
+
+    let sample = Path.Combine("examples", "curb-msbuild-smoketest-razor")
+    let source = Path.Combine(sample, "Counter.razor")
+    let pristine = Path.Combine(sample, "Counter.unformatted")
+    let editorConfig = Path.Combine(sample, ".editorconfig")
+    let optIn = File.ReadAllText editorConfig
+
+    let build (restore: bool) (extra: string list) =
+        if restore then
+            File.Copy(pristine, source, true)
+            File.SetLastWriteTimeUtc(source, DateTime.UtcNow)
+        sh $"dotnet build {sample} -c Debug --nologo -v:n {extra}" |> captured |> Cmd.get
+
+    let formatted = "<h1>Counter</h1>\n\n@code {\n    private int count = 0;\n    void Click()\n    {\n        count++;\n    }\n}\n"
+    let withCurb = [sprintf "-p:Curb_Exe=%s" binary; "-p:Curb_LogLevel=high"]
+
+    try
+        printfn "building the Razor sample with Curb"
+        let code, output = build true withCurb
+        if code <> 0 then failwithf "the Razor sample must build with Curb, but it failed:\n%s" output
+        if File.ReadAllText(source) <> formatted then
+            failwithf "Curb did not format Counter.razor before the compiler read it:\n%s\n--- build output ---\n%s" (File.ReadAllText source) output
+
+        printfn "building again with nothing changed, to prove the target is skipped"
+        let code, output = build false withCurb
+        if code <> 0 then failwithf "the unchanged Razor sample must build, but it failed:\n%s" output
+        if not (output.Contains "Skipping target \"CurbRazor\"") || output.Contains "Formatted " then
+            failwithf "expected the CurbRazor target to be skipped as up to date:\n%s" output
+
+        printfn "building after one file changed, to prove the cache serves the other"
+        let code, output = build true withCurb
+        if code <> 0 then failwithf "the Razor sample must build a third time, but it failed:\n%s" output
+        if not (output.Contains "(1 from cache)") then
+            failwithf "expected exactly one Razor file from the cache on the third build, got:\n%s" output
+
+        printfn "checking the misformatted sample, which must fail with CURB0001"
+        let code, output = build true (withCurb @ ["-p:Curb_Check=true"])
+        if code = 0 || not (output.Contains "CURB0001") || not (output.Contains "Counter.razor") then
+            failwithf "expected CURB0001 on Counter.razor from a checking build:\n%s" output
+
+        printfn "building with Curb bypassed, which must leave the file alone"
+        let code, output = build true ["-p:Curb_Bypass=true"]
+        if code <> 0 then failwithf "the Razor sample must build without Curb, but it failed:\n%s" output
+        if File.ReadAllText(source) <> File.ReadAllText(pristine) then
+            failwith "Counter.razor changed with Curb bypassed, so the first build proves nothing"
+
+        printfn "building without the .editorconfig opt-in, which must leave the file alone"
+        File.WriteAllText(editorConfig, "root = true\n")
+        let code, output = build true withCurb
+        if code <> 0 then failwithf "the Razor sample must build without the opt-in, but it failed:\n%s" output
+        if File.ReadAllText(source) <> File.ReadAllText(pristine) then
+            failwith "Counter.razor was formatted without curb_razor_format_code_blocks, so the package turned Razor on by itself"
+    finally
+        File.WriteAllText(editorConfig, optIn)
+        File.Copy(pristine, source, true)
+
+    printfn ""
+    printfn "Razor MSBuild integration verified: formatted only where the .editorconfig opts in, skipped when unchanged, cached, checked, and untouched when bypassed"
+
 /// The F# half of the MSBuild smoke test. There is no IDE0055 for F#, so the two directions are read off the
 /// file itself: built with Curb, Program.fs comes out as Fantomas formats it; built with Curb bypassed, it
 /// stays as it was. Between them, a build where nothing changed must skip the target outright (so no

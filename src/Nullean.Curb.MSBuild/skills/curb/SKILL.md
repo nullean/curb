@@ -36,6 +36,7 @@ layout curb reflows.
 - Formatting is driven by `.editorconfig`; `max_line_length` turns on reflow. Change options there, not in code.
 - Style rules that need a compilation (unused usings, `var`, naming) are not curb's: they stay IDE diagnostics.
   The `curb-cli` tool's `curb cleanup` fixes them from a build's report.
-- The package never formats Razor files.
+- Razor files (`.razor`, `.cshtml`) are formatted only where `.editorconfig` sets `curb_razor_format_code_blocks = true`
+  for them; `Curb_Razor=false` leaves them out of the build.
 
 Docs: https://curb.nullean.net/workflow/msbuild/

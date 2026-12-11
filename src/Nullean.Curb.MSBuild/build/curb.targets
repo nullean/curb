@@ -423,4 +423,114 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    Razor: the C# in the @code, @functions and @{ } blocks of .razor and .cshtml files, and with
+    curb_razor_format_markup their markup indentation. A target of its own, for the reason the F# one is: the C#
+    target stays exactly as it was.
+
+    Razor stays opt-in, and the opt-in is the .editorconfig's, as it is for `curb format`: a file is formatted
+    only where a section that names Razor files sets curb_razor_format_code_blocks = true. Without that the run
+    reads no Razor file and exits 0, so adding the package to a Razor project changes nothing until someone opts
+    in. The Razor files are the project's own @(Content), @(RazorComponent) and @(RazorGenerate) items, which is
+    where the Razor SDK puts them, so a file the project does not build is never touched.
+
+    Set Curb_Razor to false to leave Razor files alone while keeping the C# target.
+  -->
+  <Target Name="_CurbRazorPrepare" DependsOnTargets="CurbPrepare">
+    <PropertyGroup>
+      <Curb_RazorStampFile Condition="'$(Curb_RazorStampFile)' == ''">$(IntermediateOutputPath)curb.razor.stamp</Curb_RazorStampFile>
+      <Curb_RazorFileList Condition="'$(Curb_RazorFileList)' == ''">$(IntermediateOutputPath)curb.razor.files</Curb_RazorFileList>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_CurbRazorCandidate Include="@(Content);@(RazorComponent);@(RazorGenerate)" />
+      <_CurbRazorMatch Include="@(_CurbRazorCandidate->'%(FullPath)')"
+                       Condition="'%(Extension)' == '.razor' or '%(Extension)' == '.cshtml'" />
+      <!-- The Razor SDK lists a component in more than one of those items, and a file named twice is formatted twice. -->
+      <_CurbRazorSource Include="@(_CurbRazorMatch->Distinct())" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CurbRazor"
+          BeforeTargets="CoreCompile"
+          DependsOnTargets="_CurbRazorPrepare"
+          Inputs="@(_CurbRazorSource);@(EditorConfigFiles);$(MSBuildProjectFullPath)"
+          Outputs="$(Curb_RazorStampFile)"
+          Condition="'$(Curb_Bypass)' != 'true'
+                     and '$(Curb_Razor)' != 'false'
+                     and '$(DesignTimeBuild)' != 'true'
+                     and '$(BuildingProject)' == 'true'
+                     and '$(Language)' == 'C#'
+                     and '@(Content)@(RazorComponent)@(RazorGenerate)' != ''">
+
+    <!-- A target's Condition is tested before its DependsOnTargets run, so it can only ask whether the project has
+         anything a Razor SDK would call content. Whether any of it is a Razor file is decided here, and a project
+         with only stylesheets and scripts starts no process: the exit code stays 0 and the stamp is written. -->
+    <PropertyGroup>
+      <_CurbRazorExitCode>0</_CurbRazorExitCode>
+    </PropertyGroup>
+
+    <!-- The same two layers of incrementality as the C# target: this target's Inputs and Outputs first, so an
+         untouched project starts nothing, then the cache, so a run caused by one edited file formats that file. -->
+
+    <PropertyGroup>
+      <_CurbRazorCommand>format</_CurbRazorCommand>
+      <_CurbRazorCommand Condition="'$(Curb_Check)' == 'true'">check</_CurbRazorCommand>
+    </PropertyGroup>
+
+    <WriteLinesToFile Condition="'@(_CurbRazorSource)' != ''"
+                      File="$(Curb_RazorFileList)"
+                      Lines="@(_CurbRazorSource)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+
+    <PropertyGroup>
+      <_CurbRazorInvocation Condition="'$(Curb_Exe)' != ''">&quot;$(Curb_Exe)&quot;</_CurbRazorInvocation>
+      <_CurbRazorInvocation Condition="'$(Curb_Exe)' == ''">&quot;$(DOTNET_HOST_PATH)&quot; &quot;$(Curb_Dll)&quot;</_CurbRazorInvocation>
+      <_CurbRazorCacheArg Condition="'$(Curb_Cache)' != 'false' and '$(Curb_CacheFile)' != ''">--cache &quot;$(Curb_CacheFile)&quot;</_CurbRazorCacheArg>
+      <_CurbRazorUnformattedArg Condition="'$(_CurbRazorCommand)' == 'check'">--unformatted-list-file &quot;$(Curb_UnformattedFile)&quot;</_CurbRazorUnformattedArg>
+    </PropertyGroup>
+
+    <Exec Condition="'@(_CurbRazorSource)' != ''"
+          Command="$(_CurbRazorInvocation) $(_CurbRazorCommand) --language razor --msbuild-list-file &quot;$(Curb_RazorFileList)&quot; $(_CurbRazorCacheArg) $(_CurbRazorUnformattedArg)"
+          StandardOutputImportance="$(Curb_LogLevel)"
+          StandardErrorImportance="high"
+          ContinueOnError="true"
+          IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="_CurbRazorExitCode" />
+    </Exec>
+
+    <ReadLinesFromFile File="$(Curb_UnformattedFile)" Condition="'$(_CurbRazorExitCode)' == '1' and Exists('$(Curb_UnformattedFile)')">
+      <Output TaskParameter="Lines" ItemName="_CurbRazorUnformattedFiles" />
+    </ReadLinesFromFile>
+
+    <Warning Condition="'$(_CurbRazorExitCode)' == '1' and '$(Curb_UnformattedAsWarnings)' == 'true' and '@(_CurbRazorUnformattedFiles)' != ''"
+             Code="CURB0001"
+             File="%(_CurbRazorUnformattedFiles.Identity)"
+             Text="This file is not formatted. Run 'curb format'." />
+
+    <Error Condition="'$(_CurbRazorExitCode)' == '1' and '$(Curb_UnformattedAsWarnings)' != 'true' and '@(_CurbRazorUnformattedFiles)' != ''"
+           Code="CURB0001"
+           File="%(_CurbRazorUnformattedFiles.Identity)"
+           Text="This file is not formatted. Run 'curb format'." />
+
+    <Warning Condition="'$(_CurbRazorExitCode)' == '1' and '$(Curb_UnformattedAsWarnings)' == 'true' and '@(_CurbRazorUnformattedFiles)' == ''"
+             Code="CURB0001"
+             Text="Some files are not formatted. Run 'curb format', or build without Curb_Check=true." />
+
+    <Error Condition="'$(_CurbRazorExitCode)' == '1' and '$(Curb_UnformattedAsWarnings)' != 'true' and '@(_CurbRazorUnformattedFiles)' == ''"
+           Code="CURB0001"
+           Text="Some files are not formatted. Run 'curb format', or build without Curb_Check=true." />
+
+    <Error Condition="'$(_CurbRazorExitCode)' != '0' and '$(_CurbRazorExitCode)' != '1'"
+           Code="CURB0002"
+           Text="Curb failed with exit code $(_CurbRazorExitCode) formatting Razor." />
+
+    <Touch Condition="'$(_CurbRazorExitCode)' == '0'" Files="$(Curb_RazorStampFile)" AlwaysCreate="true" />
+
+    <ItemGroup>
+      <FileWrites Include="$(Curb_RazorStampFile);$(Curb_RazorFileList);$(Curb_CacheFile);$(Curb_UnformattedFile)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

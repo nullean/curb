@@ -110,8 +110,8 @@ curb_razor_format_code_blocks = true
 curb_razor_format_markup = true
 ```
 
-Markup changes only in its indentation. Directives and expressions stay exactly as written, and the MSBuild package
-never formats Razor files. See [Razor](https://curb.nullean.net/workflow/razor/).
+Markup changes only in its indentation. Directives and expressions stay exactly as written. The MSBuild package
+formats the Razor files a project builds on the same terms, and only where the key opts in. See [Razor](https://curb.nullean.net/workflow/razor/).
 
 ## Packages
 
