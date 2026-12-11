@@ -30,8 +30,12 @@ curb_razor_format_code_blocks = false
 
 Without the key, `curb format` and `curb check` never read a `.razor` or `.cshtml` file and don't count
 them. A file you name yourself (`curb check Pages/Counter.razor`) is skipped with one line saying Razor
-isn't enabled for it. `--language razor` formats Razor files alone, and still only those that opt in. The
-`curb` MSBuild package never formats Razor files.
+isn't enabled for it. `--language razor` formats Razor files alone, and still only those that opt in.
+
+The `curb` MSBuild package formats Razor on every build too, under the same rule: the `.razor` and `.cshtml`
+files a Razor project builds are handed to {{product}}, and only those that opt in change. A Razor project whose
+`.editorconfig` never mentions the key is built exactly as before. Set `Curb_Razor` to `false` to leave Razor
+files out of the build (see [MSBuild](msbuild.md)).
 
 ## Which C# style applies
 

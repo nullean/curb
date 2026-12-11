@@ -11,8 +11,9 @@ description: curb rewrites your source before the compiler reads it. How it work
 
 That is the whole setup. From then on `dotnet build` formats the project's source before compiling it:
 the C# a C# project compiles, and the F# an F# project compiles when its tool manifest declares Fantomas
-(see [F#](fsharp.md)). Project and solution files and Razor files are only formatted by `curb format` and
-`curb check` (see [project and solution files](xml.md) and [Razor](razor.md)).
+(see [F#](fsharp.md)), and the C# in the Razor components of a Razor project whose `.editorconfig` opts in
+(see [Razor](razor.md)). Project and solution files are only formatted by `curb format` and `curb check`
+(see [project and solution files](xml.md)).
 
 The package is build-only — `netstandard2.0`, no library, `DevelopmentDependency`, nothing added to your
 output. Put it in `Directory.Build.props` to apply it across a solution.
@@ -69,6 +70,7 @@ dotnet build -p:Curb_Check=true               # check without rewriting
 | `Curb_FileList` | `$(IntermediateOutputPath)curb.files` | The compile set handed to the CLI. Whenever {{product}} writes `curb.sarif`, it also writes the compile set to `curb.files` beside it, whatever this property says, so `curb cleanup` can tell which target frameworks compiled a file (see [Cleanup](cleanup.md#target-frameworks-must-agree)). |
 | `Curb_LangVersion` | *unset* | The C# version {{product}} caps its rewrites at, overriding the one it reads from the project. See [Language version](#language-version). |
 | `Curb_FSharp` | `true` | Format F# projects through the Fantomas their tool manifest pins. Set `false` to leave them alone; the C# target is unaffected. See [F#](fsharp.md). |
+| `Curb_Razor` | `true` | Format the `.razor` and `.cshtml` files of a Razor project, where the `.editorconfig` opts in with `curb_razor_format_code_blocks`. Set `false` to leave them alone; the C# target is unaffected. See [Razor](razor.md). |
 | `Curb_UnformattedFile` | `$(IntermediateOutputPath)curb.unformatted` | The paths `check` reports back as unformatted, one per line — what the target reads to attach CURB0001 to each of them. |
 
 ## Language version

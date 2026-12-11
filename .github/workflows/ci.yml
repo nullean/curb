@@ -344,6 +344,12 @@ jobs:
       - name: MSBuild formats F# through the pinned Fantomas
         run: ./build.sh fsharpsmoketest -s
 
+      # The Razor target. Razor is opt-in through the .editorconfig, so the sample is built three ways: opted in
+      # and formatted, bypassed and untouched, and not opted in and untouched. An unchanged project must skip
+      # the target, and a checking build must fail with CURB0001.
+      - name: MSBuild formats the C# in Razor components, only where opted in
+        run: ./build.sh razorsmoketest -s
+
       # Four-sided, where the formatting smoke test above needs two. Two of them are the same idea —
       # cleanup works, and the build would have failed without it. The other two exist because cleanup
       # can be wrong in ways a formatter cannot: it could silence a rule instead of fixing it, so the

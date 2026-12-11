@@ -33,6 +33,8 @@ type Target =
     | Msbuildsmoketest
     /// prove the MSBuild integration formats an F# project through its pinned Fantomas, and skips when nothing changed
     | Fsharpsmoketest
+    /// prove the MSBuild integration formats the C# in a Razor project's components, only where the .editorconfig opts in
+    | Razorsmoketest
     /// prove curb cleanup fixes what a build reported, and only that
     | Cleanupsmoketest
     /// feed a corpus wrong verdicts and prove none of them damages a file (--corpus <path>)
