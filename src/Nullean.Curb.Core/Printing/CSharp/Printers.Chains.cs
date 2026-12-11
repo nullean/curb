@@ -112,6 +112,13 @@ internal static partial class Printers
 				if (context.Options.MaxChainedMethodCallsOnLine is { } maxCalls && links.Count > maxCalls && !IsInsideArguments(node))
 					arena.BreakParent();
 
+				// csharp_wrap_chained_method_calls = chop_always, deterministic mode only (the binder drops it
+				// otherwise). Every chain this printer engages on — three links or more, the same floor
+				// chop_if_long has — breaks at each dot whether or not it fits, with the same argument-list
+				// guard as the count limit above.
+				if (context.Options.WrapChainedMethodCalls == WrapStyle.ChopAlways && !IsInsideArguments(node))
+					arena.BreakParent();
+
 				// csharp_wrap_after_dot_in_method_calls puts the dot on the tail of the line it follows
 				// rather than the head of the line it introduces. Only the dot moves; where the chain
 				// breaks is decided exactly as before, which is why the break predicate had to stop asking

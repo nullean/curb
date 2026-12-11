@@ -75,7 +75,9 @@ public static class OptionValues
 		"csharp_wrap_before_arrow_with_expressions" => Bool(options.WrapBeforeArrowWithExpressions),
 		"csharp_wrap_after_dot_in_method_calls" => Bool(options.WrapAfterDotInMethodCalls),
 		"csharp_wrap_chained_method_calls" =>
-			options.WrapChainedMethodCalls is null ? "chop_if_long   # already the chain printer's own behaviour; the key is the opt-in" : "chop_if_long",
+			options.WrapChainedMethodCalls is WrapStyle.ChopAlways
+				? "chop_always"
+				: options.WrapChainedMethodCalls is null ? "chop_if_long   # already the chain printer's own behaviour; the key is the opt-in" : "chop_if_long",
 		"csharp_place_simple_enum_on_single_line" => Bool(options.PlaceSimpleEnumOnSingleLine),
 		"csharp_place_simple_accessorholder_on_single_line" => Bool(options.PlaceSimpleAccessorholderOnSingleLine),
 		"csharp_place_simple_declaration_blocks_on_single_line" => Bool(options.PlaceSimpleDeclarationBlocksOnSingleLine),

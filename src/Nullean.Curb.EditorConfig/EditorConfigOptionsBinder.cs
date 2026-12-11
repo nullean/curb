@@ -241,21 +241,24 @@ public static class EditorConfigOptionsBinder
 					options = options with { WrapChainedMethodCalls = WrapStyle.ChopIfLong };
 					break;
 				case "chop_always":
+					// Forcing the break moves indentation preservation mode reads from the source (156 corpus
+					// files lost idempotency there), so it is deterministic-only like the arguments style.
+					if (options.KeepExistingLinebreaks)
+						diagnostics?.Add(CurbDiagnostic.RequiresDeterministicLayout(prefix + "wrap_chained_method_calls"));
+					else
+						options = options with { WrapChainedMethodCalls = WrapStyle.ChopAlways };
+					break;
+				case "wrap_if_long":
 					diagnostics?.Add(
 						CurbDiagnostic.UnrecognisedValue(
 							prefix + "wrap_chained_method_calls",
 							methodChainWrap,
-							"chop_if_long; chop_always is not supported, see csharp_max_chained_method_calls_on_line"
+							"chop_always or chop_if_long; wrap_if_long is not implemented"
 						)
 					);
 					break;
-				case "wrap_if_long":
-					diagnostics?.Add(
-						CurbDiagnostic.UnrecognisedValue(prefix + "wrap_chained_method_calls", methodChainWrap, "chop_if_long; wrap_if_long is not implemented")
-					);
-					break;
 				default:
-					diagnostics?.Add(CurbDiagnostic.UnrecognisedValue(prefix + "wrap_chained_method_calls", methodChainWrap, "chop_if_long"));
+					diagnostics?.Add(CurbDiagnostic.UnrecognisedValue(prefix + "wrap_chained_method_calls", methodChainWrap, "chop_always or chop_if_long"));
 					break;
 			}
 
@@ -305,8 +308,8 @@ public static class EditorConfigOptionsBinder
 		// corpus files for arguments against none for parameters. Deterministic layout has no rule that
 		// reads indentation from the source, which is exactly why they become available there.
 		//
-		// wrap_chained_method_calls is bound above, restricted to chop_if_long — its chop_always stays
-		// out for the same reason as the two below, and it cost 156 files besides.
+		// wrap_chained_method_calls is bound above: chop_if_long anywhere, chop_always under deterministic
+		// layout only, for the same reason as the keys below.
 		options = options with
 		{
 			WrapParametersStyle = ParametersWrapStyle(),
