@@ -296,6 +296,27 @@ public class MethodTests : FormattingTest
 		""");
 
 	[Test]
+	public Task Explicit_interface_operators_keep_their_specifier() => Unchanged(
+		"""
+		class C : I<C>
+		{
+		    static C I<C>.operator +(C a, C b) => a;
+		    static implicit I<C>.operator int(C a) => 0;
+		    static explicit I<C>.operator string(C a) => "";
+		}
+		""");
+
+	[Test]
+	public Task Explicit_interface_operators_with_a_named_tuple_argument() => Unchanged(
+		"""
+		class C : I<(int V1, int V2)>
+		{
+		    static int I<(int V1, int V2)>.operator +(C a, C b) => 0;
+		    static implicit I<(int V1, int V2)>.operator int(C a) => 0;
+		}
+		""");
+
+	[Test]
 	public Task Abstract_method_has_no_body() => Unchanged(
 		"""
 		public abstract class C
