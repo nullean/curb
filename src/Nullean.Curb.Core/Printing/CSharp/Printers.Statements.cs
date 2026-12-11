@@ -313,9 +313,14 @@ internal static partial class Printers
 		// apply.
 		var hugsTheParens = context.Options.KeepExistingLinebreaks;
 
+		// A condition that ends in braces left on its own line hangs them off the keyword's line: dotnet format
+		// puts `o is Node {` members one level in from the `if`, and the `}` back under it, where the header's
+		// indent would put them a level further (issue #395).
+		var bracesHangOffKeyword = hugsTheParens && !breakAfterOpen && forEach is null && ConditionOpensItsOwnBraces(condition, context);
+
 		using (arena.Group())
 		{
-			using (arena.Indent())
+			using (arena.IndentIf(!bracesHangOffKeyword))
 			{
 				// Below the `(`, the condition keeps the column the author gave it, and its own continuation
 				// lines their offset from it. A level in, as before, where the keyword's line has no source
@@ -380,6 +385,15 @@ internal static partial class Printers
 
 		EmbeddedStatement(node.Else.Statement, node.Else.ElseKeyword.Span.End, context);
 	}
+
+	/// <summary>
+	/// True for a condition that ends in a property pattern, an initializer or a block lambda whose opening brace
+	/// stays on the line it follows under the current <c>csharp_new_line_before_open_brace</c>.
+	/// </summary>
+	private static bool ConditionOpensItsOwnBraces(SyntaxNode? condition, PrintContext context) =>
+		condition is ExpressionSyntax expression && !BraceOnOwnLine(BraceStyle.ObjectCollectionArrayInitializers, context) &&
+			!BraceOnOwnLine(BraceStyle.Lambdas, context) && !BraceOnOwnLine(BraceStyle.AnonymousMethods, context) &&
+			(expression is IsPatternExpressionSyntax { Pattern: RecursivePatternSyntax { PropertyPatternClause: not null } } || EndsWithOwnBlock(expression));
 
 	/// <summary>True when <c>else</c> stays on the line of the body before it (issue #152).</summary>
 	/// <remarks>
