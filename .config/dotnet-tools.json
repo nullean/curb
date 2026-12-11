@@ -10,14 +10,14 @@
       "rollForward": false
     },
     "jetbrains.resharper.globaltools": {
-      "version": "2026.3.0",
+      "version": "2026.3.0.2",
       "commands": [
         "jb"
       ],
       "rollForward": false
     },
     "assembly-differ": {
-      "version": "0.18.2",
+      "version": "1.5.1",
       "commands": [
         "assembly-differ"
       ],

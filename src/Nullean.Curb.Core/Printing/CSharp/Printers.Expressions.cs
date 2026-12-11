@@ -513,12 +513,15 @@ internal static partial class Printers
 				case ExpressionSyntax when current.Parent is InitializerExpressionSyntax:
 					return current.SpanStart;
 				case MemberDeclarationSyntax member:
-					return member.AttributeLists.Count == 0 ? member.SpanStart : member.AttributeLists[^1].GetLastToken().GetNextToken().SpanStart;
+					return StartAfterAttributes(member);
 			}
 		}
 
 		return -1;
 	}
+
+	private static int StartAfterAttributes(MemberDeclarationSyntax member) =>
+		member.AttributeLists.Count == 0 ? member.SpanStart : member.AttributeLists[^1].GetLastToken().GetNextToken().SpanStart;
 
 	/// <summary>
 	/// True for a lambda or anonymous method whose block prints opened out, the same question
@@ -731,6 +734,7 @@ internal static partial class Printers
 		var arena = context.Arena;
 
 		var spansLines = SpansLines(node, context);
+		var isWith = node.IsKind(SyntaxKind.WithInitializerExpression);
 		// The key reaches object initializers only, `new Dictionary { [1] = 2 }` included: dotnet format
 		// leaves a collection or array initializer's elements where the author put them however it is set
 		// (issue #215).
@@ -742,7 +746,7 @@ internal static partial class Printers
 		// A `with` expression's members go one per line whatever the key says: it reaches object
 		// initializers only, and dotnet format opens a `with` that spans lines out regardless (issue #214).
 		// Only its members: where its brace goes is the key's, as before.
-		var membersOnePerLine = oneMemberPerLine || node.IsKind(SyntaxKind.WithInitializerExpression);
+		var membersOnePerLine = oneMemberPerLine || isWith;
 		var asWritten = !membersOnePerLine && spansLines;
 
 		// The option says one member per line *when the initializer is opened out*, not that it must
@@ -751,7 +755,7 @@ internal static partial class Printers
 		// `new Thing { X = 1 }` and `new { P = 1 }` every one of them on its line. Curb exploded all
 		// four, which on roslyn — where both keys are set — was the single largest source of churn,
 		// and produced things like a `new[]` at one indent with its brace at another.
-		var openItOut = membersOnePerLine && spansLines;
+		var openItOut = membersOnePerLine && (spansLines || (isWith && ExpandsWithInitializer(node, context)));
 
 		// An array or collection initializer the author broke keeps exactly their breaks, as a
 		// collection expression does. dotnet format leaves both as written, where it opens out an
@@ -794,13 +798,24 @@ internal static partial class Printers
 
 		var trailingTrivia = false;
 
-		// Each line the author broke keeps the offset they gave it from the line the initializer starts
-		// on, as a collection expression's does — see there.
+		// A brace the author put on a line of its own keeps the offset they gave it from the line the
+		// initializer starts on, moved as far as that line moved.
+		//
+		// The lines inside do not move with it: dotnet format leaves every element, comma and comment line at
+		// the column the author gave it, however far the line above moved (issue #357). So does the closing
+		// brace, except an array creation's below a brace of its own, which moves with the brace. The open
+		// brace of a collection initializer stays put too, where an array's moves.
 		var anchor = -1;
+		var columns = -1;
+		var closeRegister = -1;
+		var braceOpensLine = exactly && context.AuthorBroke(node.OpenBraceToken.GetPreviousToken().Span.End, node.OpenBraceToken.SpanStart);
 		if (exactly)
 		{
 			anchor = context.EnterContinuation();
 			arena.LineShiftAnchor(anchor);
+			columns = context.EnterContinuation();
+			arena.SourceColumnAnchor(columns);
+			closeRegister = node.Parent is ArrayCreationExpressionSyntax && braceOpensLine ? anchor : columns;
 		}
 
 		// The creation is an element of a collection kept as the author broke it, and they put this brace
@@ -820,10 +835,10 @@ internal static partial class Printers
 		// settling. Where the author put the brace is fixed, so it is that which decides.
 		var ownerSpansLines = leadingLine && node.Parent is not null && (ownerBroke || context.AuthorBroke(node.Parent.SpanStart, node.SpanStart));
 
-		// The creation spans lines and the initializer does not: `new List<int>` / `{ 1, 2 }`. dotnet
-		// format leaves the members on the brace's line, so the brace's break goes outside the group.
-		// Inside, it broke the group and opened the members out one per line (issue #136).
-		var ownerBrokeAlone = ownerSpansLines && !spansLines && elementBrace < 0;
+		// The creation spans lines and the initializer stays compact: `new List<int>` / `{ 1, 2 }`.
+		// The brace's break goes outside the group so it leaves the members on the brace's line
+		// (issue #136).
+		var ownerBrokeAlone = ownerSpansLines && !spansLines && !openItOut && elementBrace < 0;
 
 		// Outside the group below, because it has to resolve against the owner's break rather than this
 		// initializer's — see BeforeOpenBraceWhenOwnerBroke. This is the deterministic half of the
@@ -842,7 +857,9 @@ internal static partial class Printers
 		var braceBelowOwner = leadingLine && elementBrace < 0 && BraceOnOwnLine(BraceStyle.ObjectCollectionArrayInitializers, context) &&
 			(ownerBrokeAlone || !exactly ||
 				(!(exactly && ownerSpansLines) && (openItOut || ownerSpansLines || (asWritten && context.AuthorBroke(node.SpanStart, node.Parent!.SpanStart)))));
-		var ownerLine = braceBelowOwner ? OwnerLineAnchor(node.Parent!.GetFirstToken(), context) : -1;
+		// A with initializer's members follow the receiver's line even when the brace stays inline.
+		var anchorToOwner = braceBelowOwner || (isWith && openItOut && leadingLine && elementBrace < 0);
+		var ownerLine = anchorToOwner ? OwnerLineAnchor(node.Parent!.GetFirstToken(), context) : -1;
 
 		using (ownerLine >= 0 ? arena.AlignedIndent(ownerLine, 0) : default)
 		{
@@ -865,6 +882,7 @@ internal static partial class Printers
 		// The aligned scope sits inside the group rather than around it: a group measures what trails it
 		// only as far as the scope enclosing it ends, so wrapped around the group it hid the `; // note`
 		// after the brace, and an initializer that fitted only without it was joined.
+		var closeBelowOwner = false;
 		using (aligned)
 		using (arena.Group(group))
 		using (ownerLine >= 0 ? arena.AlignedIndent(ownerLine, 0) : default)
@@ -873,7 +891,10 @@ internal static partial class Printers
 			if (leadingLine && elementBrace < 0 && !ownerBrokeAlone)
 			{
 				if (exactly && ownerSpansLines)
-					ContinuationLine(node.OpenBraceToken, anchor, context);
+				{
+					var braceRegister = node.IsKind(SyntaxKind.CollectionInitializerExpression) && braceOpensLine ? columns : anchor;
+					ContinuationLine(node.OpenBraceToken, braceRegister, context);
+				}
 				else if (openItOut || ownerSpansLines || (asWritten && context.AuthorBroke(node.SpanStart, node.Parent!.SpanStart)))
 					BeforeOpenBrace(BraceStyle.ObjectCollectionArrayInitializers, context);
 				else if (exactly)
@@ -907,13 +928,13 @@ internal static partial class Printers
 
 				using (arena.Indent())
 				{
-					var offset = InsideBrace(node.OpenBraceToken.Span.End, node.Expressions[0].GetFirstToken());
+					var offset = InsideBrace(node.OpenBraceToken.Span.End, node.Expressions[0].GetFirstToken(), columns);
 					for (var i = 0; i < node.Expressions.Count; i++)
 					{
 						if (anchor < 0)
 							Node.Print(node.Expressions[i], context);
 						else
-							BrokenCollectionElement(node.Expressions[i], anchor, offset, context);
+							BrokenCollectionElement(node.Expressions[i], columns, offset, context);
 
 						offset = int.MinValue;
 						if (i >= node.Expressions.SeparatorCount)
@@ -925,7 +946,7 @@ internal static partial class Printers
 							continue;
 
 						var separator = node.Expressions.GetSeparator(i);
-						var commaLine = SeparatorAsWritten(node.Expressions[i].Span.End, separator, anchor, context, asWritten: true);
+						var commaLine = SeparatorAsWritten(node.Expressions[i].Span.End, separator, columns, context, asWritten: true);
 						var from = commaLine == int.MinValue ? node.Expressions[i].Span.End : separator.Span.End;
 
 						// A trailing separator is followed by the closing line, not by another one.
@@ -953,8 +974,8 @@ internal static partial class Printers
 						arena.HardLine(DocFlags.OnlyIfNotAtLineStart);
 
 						// One that keeps its breaks keeps the comments' columns too, as between its elements.
-						if (anchor >= 0)
-							context.AlignLeadingTrivia(node.CloseBraceToken, anchor, 0, asWritten: true);
+						if (closeRegister >= 0)
+							context.AlignLeadingTrivia(node.CloseBraceToken, closeRegister, 0, asWritten: true);
 						TokenPrinter.PrintLeadingTrivia(node.CloseBraceToken, context, trailingBreak: false);
 						trailingTrivia = true;
 					}
@@ -965,10 +986,12 @@ internal static partial class Printers
 					// Trivia has already ended its own line, and a directive ends two. Reindent
 					// reuses whatever line is open instead of adding another, which is what stopped
 					// a `#pragma restore` above the brace growing a blank line on every run.
-					if (trailingTrivia)
+					if (trailingTrivia && closeRegister >= 0)
+						arena.AlignedLine(closeRegister, context.SourceIndent(node.CloseBraceToken.SpanStart));
+					else if (trailingTrivia)
 						arena.HardLine(DocFlags.Reindent);
 					else
-						InsideBrace(node.Expressions[^1].Span.End, node.CloseBraceToken);
+						InsideBrace(node.Expressions[^1].Span.End, node.CloseBraceToken, closeRegister);
 				}
 			}
 			else if (TokenPrinter.HasLeadingContent(node.CloseBraceToken))
@@ -985,26 +1008,52 @@ internal static partial class Printers
 				using (arena.IndentIf(context.Options.IndentBraces))
 					arena.HardLine(DocFlags.Reindent);
 			}
+			else if (openItOut || context.AuthorBroke(node.OpenBraceToken.Span.End, node.CloseBraceToken.SpanStart))
+			{
+				// Keep a break the author put inside an empty initializer (issue #356), or emit one when
+				// the wrapping options open out an empty `with` initializer (issue #379).
+				using (arena.IndentIf(context.Options.IndentBraces))
+					InsideBrace(node.OpenBraceToken.Span.End, node.CloseBraceToken, closeRegister);
+			}
 			else
 			{
-				// `{ }` — nothing to break around, so the brace pair just gets air between it.
-				arena.Synthetic(SyntheticText.Space);
+				// `{ }`, or `{` / `}` when the brace went to a line of its own, as an anonymous type's does:
+				// dotnet format opens out a `{ }` there under csharp_preserve_single_line_blocks = false. The
+				// brace moves when this group breaks, or when the owner's argument list did, from outside it.
+				// The second is a line aimed at that list, and it has to sit outside this group too: inside a
+				// group that stayed flat, an aimed line prints a space (issue #356).
+				using (arena.IndentIf(context.Options.IndentBraces))
+					arena.Line();
+				closeBelowOwner = leadingLine && !openItOut && elementBrace < 0 && !ownerSpansLines && ownerGroup != 0;
 			}
 
-			TokenPrinter.PrintWithoutLeadingTrivia(node.CloseBraceToken, context);
+			if (!closeBelowOwner)
+				TokenPrinter.PrintWithoutLeadingTrivia(node.CloseBraceToken, context);
+		}
+
+		if (closeBelowOwner)
+		{
+			using (ownerLine >= 0 ? arena.AlignedIndent(ownerLine, 0) : default)
+			{
+				BeforeOpenBraceWhenOwnerBroke(BraceStyle.ObjectCollectionArrayInitializers, ownerGroup, context, DocFlags.OnlyIfNotAtLineStart);
+				TokenPrinter.PrintWithoutLeadingTrivia(node.CloseBraceToken, context);
+			}
 		}
 
 		if (ownerLine >= 0)
 			context.ExitContinuation();
 		if (anchor >= 0)
+		{
 			context.ExitContinuation();
+			context.ExitContinuation();
+		}
 
 		// Between two members: a hard line, or the ordinary comma separator. Returns the offset of a
 		// line it kept where the author broke it, for the member after it to follow.
 		int Separator(int from, ExpressionSyntax next)
 		{
 			if (exactly && context.AuthorBroke(from, next.SpanStart))
-				return MemberContinuationLine(from, next, anchor, context, asWritten: true);
+				return MemberContinuationLine(from, next, columns, context, asWritten: true);
 
 			if (openItOut || (asWritten && context.AuthorBroke(from, next.SpanStart)))
 				BreakBetweenMembers(from, next, context);
@@ -1017,10 +1066,10 @@ internal static partial class Printers
 		}
 
 		// Just inside the braces, where no comma sits and the comma options do not reach.
-		int InsideBrace(int from, SyntaxToken next)
+		int InsideBrace(int from, SyntaxToken next, int register)
 		{
 			if (exactly && context.AuthorBroke(from, next.SpanStart))
-				return ContinuationLine(next, anchor, context, asWritten: true);
+				return ContinuationLine(next, register, context, asWritten: true);
 
 			if (openItOut || (asWritten && context.AuthorBroke(from, next.SpanStart)))
 				arena.HardLine();
@@ -1031,6 +1080,51 @@ internal static partial class Printers
 
 			return int.MinValue;
 		}
+	}
+
+	private static bool ExpandsWithInitializer(InitializerExpressionSyntax node, PrintContext context)
+	{
+		if (!context.Options.KeepExistingLinebreaks || context.Options.PreserveSingleLineBlocks)
+			return false;
+
+		// Roslyn removes the brace pair's single-line protection when blocks are off. A containing
+		// single-line statement can still protect it, as can a compact declaration, lambda or switch arm.
+		for (var owner = node.Parent?.Parent; owner is not null; owner = owner.Parent)
+		{
+			// Roslyn preserves the layout of collection elements, even when the collection spans lines.
+			if (owner.Kind() is SyntaxKind.CollectionExpression or SyntaxKind.ArrayInitializerExpression or SyntaxKind.CollectionInitializerExpression)
+				return false;
+
+			// A converted return will belong to an expression body. Check the declaration's header
+			// and the carried statement, whose lines will meet at the new arrow.
+			if (ReferenceEquals(owner, context.ConvertedStatement) && owner.Parent is BlockSyntax { Parent: { } declaration } body)
+			{
+				var headerStart = declaration is MemberDeclarationSyntax member ? StartAfterAttributes(member) : declaration.SpanStart;
+				var headerEnd = body.OpenBraceToken.GetPreviousToken();
+				return SpansLines(owner, context) || context.AuthorBroke(headerStart, headerEnd.Span.End) || EndsWithLineComment(headerEnd);
+			}
+
+			// Curb opens these on this pass, so none of their ancestors will stay on one line.
+			if (owner is BlockSyntax or SwitchExpressionSyntax)
+				return true;
+
+			var start = owner switch
+			{
+				BasePropertyDeclarationSyntax { AccessorList: not null } => -1,
+				MemberDeclarationSyntax member => StartAfterAttributes(member),
+				AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax => owner.SpanStart,
+				SwitchExpressionArmSyntax or CasePatternSwitchLabelSyntax or IsPatternExpressionSyntax => owner.SpanStart,
+				// Roslyn protects both the explicit creation and each of its initializer's members.
+				ObjectCreationExpressionSyntax { Initializer: not null } => owner.SpanStart,
+				ExpressionSyntax { Parent: InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax } } => owner.SpanStart,
+				StatementSyntax when context.Options.PreserveSingleLineStatements => owner.SpanStart,
+				_ => -1,
+			};
+			if (start >= 0 && context.AuthorJoined(start, owner.Span.End))
+				return false;
+		}
+
+		return true;
 	}
 
 	/// <summary>
@@ -1250,7 +1344,20 @@ internal static partial class Printers
 
 		if (node.Elements.Count == 0)
 		{
+			// `[` / `]` the author opened out stays so, the closing bracket at the offset they gave it, as
+			// dotnet format leaves it (issue #356).
+			var opened = context.AuthorBroke(node.OpenBracketToken.Span.End, node.CloseBracketToken.SpanStart) && !EndsWithLineComment(node.OpenBracketToken);
+			var register = opened ? context.EnterContinuation() : -1;
+			if (opened)
+				arena.LineShiftAnchor(register);
+
 			TokenPrinter.Print(node.OpenBracketToken, context);
+			if (opened)
+			{
+				ContinuationLine(node.CloseBracketToken, register, context, asWritten: true);
+				context.ExitContinuation();
+			}
+
 			TokenPrinter.Print(node.CloseBracketToken, context);
 			return;
 		}
@@ -1263,6 +1370,7 @@ internal static partial class Printers
 		var group = arena.NextGroupId();
 		context.OwnBlockGroup = group;
 		var anchor = -1;
+		var columns = -1;
 
 		using (arena.Group(group))
 		{
@@ -1303,20 +1411,26 @@ internal static partial class Printers
 			// Each line the author broke keeps the offset they gave it from the line the bracket opens
 			// on, as dotnet format leaves it: `2` aligned under `1`, or one level in, or wherever they
 			// put it. Breaking to the indent instead moved an aligned element to one level.
+			//
+			// Only the line just inside the `[` moves as far as that line moved, and the `]` unless a
+			// trailing comma comes before it. dotnet format leaves every line after a comma, and the
+			// comments on them, at the column the author gave it (issue #357).
 			if (asWritten)
 			{
 				anchor = context.EnterContinuation();
 				arena.LineShiftAnchor(anchor);
+				columns = context.EnterContinuation();
+				arena.SourceColumnAnchor(columns);
 			}
 
 			TokenPrinter.Print(node.OpenBracketToken, context);
 
 			using (arena.Indent())
 			{
-				var offset = Edge(node.SpanStart, node.Elements[0].GetFirstToken());
+				var offset = Edge(node.SpanStart, node.Elements[0].GetFirstToken(), anchor);
 				for (var i = 0; i < node.Elements.Count; i++)
 				{
-					PrintElement(node.Elements[i], offset);
+					PrintElement(node.Elements[i], offset, i == 0 ? anchor : columns);
 					offset = int.MinValue;
 					if (i >= node.Elements.SeparatorCount)
 						continue;
@@ -1325,7 +1439,7 @@ internal static partial class Printers
 						continue;
 
 					var separator = node.Elements.GetSeparator(i);
-					var commaLine = SeparatorAsWritten(node.Elements[i].Span.End, separator, anchor, context, asWritten: true);
+					var commaLine = SeparatorAsWritten(node.Elements[i].Span.End, separator, columns, context, asWritten: true);
 					var from = commaLine == int.MinValue ? node.Elements[i].Span.End : separator.Span.End;
 
 					// A trailing comma runs straight into the closing bracket, not `, ]`.
@@ -1340,37 +1454,40 @@ internal static partial class Printers
 						offset = commaLine;
 					}
 					else
-						offset = MemberContinuationLine(from, node.Elements[i + 1], anchor, context, asWritten: true);
+						offset = MemberContinuationLine(from, node.Elements[i + 1], columns, context, asWritten: true);
 				}
 
 				if (rewritesComma)
 					PrintTrailingComma(context);
 			}
 
-			Edge(node.Elements[^1].Span.End, node.CloseBracketToken);
+			Edge(node.Elements[^1].Span.End, node.CloseBracketToken, node.Elements.SeparatorCount == node.Elements.Count ? columns : anchor);
 		}
 
 		TokenPrinter.Print(node.CloseBracketToken, context);
 
 		if (anchor >= 0)
+		{
 			context.ExitContinuation();
+			context.ExitContinuation();
+		}
 
-		void PrintElement(CollectionElementSyntax element, int offset)
+		void PrintElement(CollectionElementSyntax element, int offset, int register)
 		{
 			if (anchor < 0)
 				Node.Print(element, context);
 			else
-				BrokenCollectionElement(element, anchor, offset, context);
+				BrokenCollectionElement(element, register, offset, context);
 		}
 
 		// An edge the author left joined stays joined. A breakable line there broke as soon as any element
 		// did, which opened out `[1,` / `2]` in full — issue #113. Returns the offset of a line it broke.
-		int Edge(int from, SyntaxToken next)
+		int Edge(int from, SyntaxToken next, int register)
 		{
 			if (!asWritten)
 				Spacing.InsideBracketsBreakable(context);
 			else if (context.AuthorBroke(from, next.SpanStart))
-				return ContinuationLine(next, anchor, context, asWritten: true);
+				return ContinuationLine(next, register, context, asWritten: true);
 			else
 				Spacing.InsideBrackets(context);
 

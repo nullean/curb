@@ -25,6 +25,7 @@ internal static partial class Printers
 		var previousEnd = -1;
 
 		PrintFileHeader(node, context);
+		KeepBlankLinesAtStartOfFile(node, context);
 
 		// Source order is externs, then usings, then assembly-level attributes, then members.
 		// Emitting the attributes first reorders the file, which the content verifier rightly
@@ -551,6 +552,16 @@ internal static partial class Printers
 				}
 				TokenPrinter.PrintLeadingTrivia(node.CloseBraceToken, context, trailingBreak: false);
 			}
+			else if (!context.Options.RemoveBlankLinesNearBracesInDeclarations && previousEnd >= 0)
+			{
+				// A blank line the author left above the closing brace, when nothing is asked to remove it.
+				var kept = context.DeclarationSeparation(previousEnd, node.CloseBraceToken.SpanStart);
+				if (kept > 0)
+				{
+					arena.HardLine(DocFlags.OnlyIfNotAtLineStart);
+					context.BlankLines(kept);
+				}
+			}
 		}
 
 		using (arena.IndentIf(context.Options.IndentBraces))
@@ -568,11 +579,10 @@ internal static partial class Printers
 
 		PrintAttributeLists(node.AttributeLists, context);
 		PrintModifiers(node.Modifiers, context);
-		Node.Print(node.ReturnType, context);
-		arena.Synthetic(SyntheticText.Space);
+		DeclarationType(node.ReturnType, context);
 
 		if (node.ExplicitInterfaceSpecifier is not null)
-			Tokens(node.ExplicitInterfaceSpecifier, context);
+			ExplicitInterfaceSpecifier(node.ExplicitInterfaceSpecifier, context);
 
 		TokenPrinter.Print(node.Identifier, context);
 		if (node.TypeParameterList is not null)
@@ -1071,35 +1081,66 @@ internal static partial class Printers
 	}
 
 	/// <summary>
-	/// A parameter's attributes, with the rest of the parameter on the line below them where the author
-	/// put it there, at the column they gave it. Returns the register that cost, or -1.
+	/// A parameter's attributes, each section and the rest of the parameter on a line of its own where the
+	/// author put it there, at the column they gave it. Returns the register that cost, or -1.
 	/// </summary>
 	/// <remarks>
-	/// The column moves only as far as the attributes' line moved, as dotnet format moves it. Joining the
-	/// two lengthened a line the author had wrapped on purpose. The caller owes
-	/// <see cref="PrintContext.ExitContinuation"/> for a register it was given.
+	/// Joining them lengthened a line the author had wrapped on purpose (issues #257, #363). Those lines do not
+	/// move with the parameter's first line: dotnet format leaves them at their own column, however far that
+	/// line moved. The caller owes <see cref="PrintContext.ExitContinuation"/> for a register it was given.
 	/// </remarks>
 	private static int AttributesAsWritten(SyntaxList<AttributeListSyntax> attributeLists, PrintContext context)
 	{
 		if (attributeLists.Count == 0)
 			return -1;
 
-		var last = attributeLists[^1].GetLastToken();
-		var rest = last.GetNextToken();
-		if (!context.AuthorBroke(last.Span.End, rest.SpanStart))
+		var first = attributeLists[0];
+		var rest = attributeLists[^1].GetLastToken().GetNextToken();
+		if (!context.AuthorBroke(first.Span.End, rest.SpanStart))
 		{
 			PrintInlineAttributeLists(attributeLists, context);
 			return -1;
 		}
 
-		foreach (var attributeList in attributeLists)
-			Node.Print(attributeList, context);
+		var register = context.EnterContinuation();
+		context.Arena.SourceColumnAnchor(register);
+		Node.Print(first, context);
+		for (var i = 1; i < attributeLists.Count; i++)
+		{
+			// Sections that share a line stay glued, as PrintInlineAttributeLists glues them.
+			LineAsWritten(attributeLists[i - 1].Span.End, attributeLists[i].GetFirstToken(), register, context);
+			Node.Print(attributeLists[i], context);
+		}
 
-		// Captured once the attributes are written, so it measures their line rather than the one below.
+		if (!LineAsWritten(attributeLists[^1].Span.End, rest, register, context))
+			context.Arena.Synthetic(SyntheticText.Space);
+		return register;
+	}
+
+	/// <summary>
+	/// A declaration's type and the space after it, or the line the author broke there, at the column they
+	/// gave what follows, moved as far as the type's line moved.
+	/// </summary>
+	/// <remarks>
+	/// dotnet format leaves a break between a member's type and its name alone, and Curb joined it
+	/// (issue #365). The register is captured before the type, as a trailing comment after it leaves no
+	/// line open to measure. Under deterministic layout nothing is broken as written, so this is the space.
+	/// </remarks>
+	private static void DeclarationType(TypeSyntax type, PrintContext context)
+	{
+		var next = type.GetLastToken().GetNextToken();
+		if (!context.AuthorBroke(type.Span.End, next.SpanStart))
+		{
+			Node.Print(type, context);
+			context.Arena.Synthetic(SyntheticText.Space);
+			return;
+		}
+
 		var register = context.EnterContinuation();
 		context.Arena.LineShiftAnchor(register);
-		ContinuationLine(rest, register, context);
-		return register;
+		Node.Print(type, context);
+		ContinuationLine(next, register, context);
+		context.ExitContinuation();
 	}
 
 	public static void Block(BlockSyntax node, PrintContext context)
@@ -1169,7 +1210,11 @@ internal static partial class Printers
 						// The statement-level minimum is skipped, not merely floored to it, when a comment
 						// sits in front — see NextStartsWithComment for why forcing one in there is unsafe
 						// regardless of what the comment turns out to be.
-						var minimum = NextStartsWithComment(statementFirstToken) ? 0 : StatementSeparationMinimum(previousStatement, statement, context);
+						// Nothing is forced under the opening brace either: a minimum is about the gap to a neighbouring
+						// statement, and there is none, so only the author's own blank line (capped) survives there.
+						var minimum = previousStatement is null || NextStartsWithComment(statementFirstToken)
+							? 0
+							: StatementSeparationMinimum(previousStatement, statement, context);
 						context.BlankLines(context.CodeSeparation(previousEnd, start, minimum));
 					}
 				}
@@ -1191,6 +1236,16 @@ internal static partial class Printers
 						arena.HardLine();
 				}
 				TokenPrinter.PrintLeadingTrivia(node.CloseBraceToken, context, trailingBreak: false);
+			}
+			else if (!context.Options.RemoveBlankLinesNearBracesInCode && previousStatement is not null)
+			{
+				// A blank line the author left above the closing brace, when nothing is asked to remove it.
+				var kept = context.CodeSeparation(previousEnd, node.CloseBraceToken.SpanStart);
+				if (kept > 0)
+				{
+					arena.HardLine(DocFlags.OnlyIfNotAtLineStart);
+					context.BlankLines(kept);
+				}
 			}
 		}
 
@@ -1494,15 +1549,36 @@ internal static partial class Printers
 	}
 
 	/// <summary>
+	/// Emits the <c>I.</c> of an explicit interface implementation on a method, property, event or indexer.
+	/// </summary>
+	/// <remarks>
+	/// The token path keeps the author's layout and covers the common dotted or generic name, but a named
+	/// tuple in a type argument (<c>I&lt;(int V1, int V2)&gt;.Test()</c>) welds to <c>intV1</c> there, so that
+	/// shape goes to the real name printer — the same split <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/>
+	/// makes.
+	/// </remarks>
+	private static void ExplicitInterfaceSpecifier(ExplicitInterfaceSpecifierSyntax node, PrintContext context)
+	{
+		if (!ContainsTupleType(node.Name))
+		{
+			Tokens(node, context);
+			return;
+		}
+
+		Node.Print(node.Name, context);
+		TokenPrinter.Print(node.DotToken, context);
+	}
+
+	/// <summary>
 	/// True if <paramref name="node"/> or anything beneath it is a tuple type.
 	/// </summary>
 	/// <remarks>
 	/// Only called on a <see cref="NameSyntax"/> about to go through <see cref="Tokens"/>, to rule out
-	/// the one shape that helper cannot space correctly — see the caller in
-	/// <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/>. A plain dotted name never
-	/// nests one, so this walk only ever runs its full length on a generic argument list, which is rare
-	/// enough on a using directive's target that a real printer being correct matters more than this
-	/// being free.
+	/// the one shape that helper cannot space correctly — see the callers in
+	/// <see cref="UsingDirective(UsingDirectiveSyntax, PrintContext, int)"/> and
+	/// <see cref="ExplicitInterfaceSpecifier"/>. A plain dotted name never nests one, so this walk only
+	/// ever runs its full length on a generic argument list, which is rare enough on either name that a
+	/// real printer being correct matters more than this being free.
 	/// </remarks>
 	private static bool ContainsTupleType(SyntaxNode node)
 	{
@@ -2304,14 +2380,11 @@ internal static partial class Printers
 	/// <param name="construct">Which csharp_new_line_before_open_brace flag governs its brace.</param>
 	/// <param name="context">Per-file printing state.</param>
 	/// <param name="alwaysJoinsEmpty">
-	/// True for a <c>try</c>, <c>catch</c> or <c>finally</c> block: an empty one always prints as
-	/// <c>{ }</c> glued to whatever precedes it (the keyword, or a catch's declaration/filter), whatever
-	/// the source had and whatever <c>csharp_preserve_single_line_blocks</c> says. Curb's own opinion,
-	/// not dotnet format's — dotnet format is lazy about all three in every direction, so there is
-	/// nothing of its to match either way, and an unconditional <c>{ }</c> is the cleaner default. A
-	/// non-empty body is unaffected: it follows the same rule as any other braced construct. Ignored
-	/// when the body is not empty, and when <c>csharp_empty_block_style</c> is set — an explicit opinion
-	/// beats an implicit one.
+	/// True for a <c>try</c>, <c>catch</c> or <c>finally</c> block that may join its header: an empty one
+	/// prints as <c>{ }</c> glued to whatever precedes it (the keyword, or a catch's declaration/filter),
+	/// whatever <c>csharp_preserve_single_line_blocks</c> says. dotnet format keeps a <c>catch { }</c> there
+	/// with both preserve options off (issue #25). Ignored when the body is not empty, and when
+	/// <c>csharp_empty_block_style</c> is set — an explicit opinion beats an implicit one.
 	/// </param>
 	internal static void PrintStatementBody(SyntaxNode body, BraceStyle construct, PrintContext context, bool alwaysJoinsEmpty = false)
 	{
@@ -2382,13 +2455,13 @@ internal static partial class Printers
 	/// this cannot force the list it is asking about to break.
 	/// </para>
 	/// </remarks>
-	internal static void BeforeOpenBraceWhenOwnerBroke(BraceStyle construct, ushort ownerGroup, PrintContext context)
+	internal static void BeforeOpenBraceWhenOwnerBroke(BraceStyle construct, ushort ownerGroup, PrintContext context, DocFlags flags = DocFlags.None)
 	{
 		if (ownerGroup == 0 || !context.Options.NewLineBeforeOpenBrace.HasFlag(construct))
 			return;
 
 		using (context.Arena.IndentIf(context.Options.IndentBraces))
-			context.Arena.LineIfBroken(ownerGroup);
+			context.Arena.LineIfBroken(ownerGroup, flags);
 	}
 
 	/// <summary>
@@ -2987,6 +3060,34 @@ internal static partial class Printers
 	/// the next run finds no directives at the top to defer to: leaving the header alone on this run
 	/// meant the next one rewrote it.
 	/// </remarks>
+	/// <summary>
+	/// The blank lines a file opens with, kept as dotnet format keeps them (#368) unless
+	/// <c>csharp_remove_blank_lines_near_braces_in_declarations</c> asks for them gone. Only when nothing else
+	/// owns that trivia: a header template, the using organiser, a comment or a directive.
+	/// </summary>
+	private static void KeepBlankLinesAtStartOfFile(CompilationUnitSyntax node, PrintContext context)
+	{
+		if (context.Options.RemoveBlankLinesNearBracesInDeclarations || context.Options.FileHeaderTemplate is not null)
+			return;
+
+		var first = node.GetFirstToken(includeZeroWidth: true);
+		if (first.IsKind(SyntaxKind.EndOfFileToken) || UsingOrganiserOwnsLeadingTrivia(node, first, context))
+			return;
+
+		var blank = 0;
+		foreach (var trivia in first.LeadingTrivia)
+		{
+			if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+				blank++;
+			else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+				return;
+		}
+
+		blank = Math.Min(blank, context.Options.KeepBlankLinesInDeclarations);
+		if (blank > 0)
+			context.BlankLines(blank);
+	}
+
 	private static bool UsingOrganiserOwnsLeadingTrivia(CompilationUnitSyntax node, SyntaxToken first, PrintContext context)
 	{
 		if (node.Usings.Count == 0 || first != node.Usings[0].GetFirstToken(includeZeroWidth: true))

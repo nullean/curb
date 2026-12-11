@@ -274,6 +274,28 @@ public class MethodTests : FormattingTest
 		""");
 
 	[Test]
+	public Task Explicit_interface_implementation_with_a_named_tuple_argument() => Unchanged(
+		"""
+		class C : I<(int V1, int V2)>
+		{
+		    void I<(int V1, int V2)>.Test()
+		    {
+		    }
+		}
+		""");
+
+	[Test]
+	public Task Explicit_interface_members_with_a_named_tuple_argument() => Unchanged(
+		"""
+		class C : I<(int V1, int V2)>
+		{
+		    int I<(int V1, int V2)>.P => 0;
+		    event System.Action I<(int V1, int V2)>.E { add { } remove { } }
+		    int I<(int V1, int V2)>.this[int i] => 0;
+		}
+		""");
+
+	[Test]
 	public Task Abstract_method_has_no_body() => Unchanged(
 		"""
 		public abstract class C
@@ -560,6 +582,89 @@ public class MethodTests : FormattingTest
 		public class C
 		{
 		    void M(int x, [Obsolete] int y)
+		    { }
+		}
+		""",
+		editorConfig: "max_line_length = 120");
+
+	// Issue #363: each attribute section the author put on a line of its own stays there, as the line below the
+	// last one does (#257). Only a parameter's first line moves with the method; dotnet format leaves the
+	// lines inside a parameter at the column the author gave them.
+	[Test]
+	public Task Stacked_attribute_sections_stay_on_their_own_lines() => Formats(
+		"""
+		using System;
+
+		public class C
+		{
+		      public void M(
+		          [Obsolete]
+		          [CLSCompliant(false)]
+		          string s,
+		          [Obsolete][CLSCompliant(false)]
+		            [Obsolete]
+		          int i)
+		      {
+		            Action<int> a = (
+		                [Obsolete]
+		                [CLSCompliant(false)] int x) => { };
+		      }
+
+		    public void N([Obsolete]
+		                  [CLSCompliant(false)] string s, [Obsolete]
+		        int i)
+		    {
+		    }
+		}
+		""",
+		"""
+		using System;
+
+		public class C
+		{
+		    public void M(
+		        [Obsolete]
+		          [CLSCompliant(false)]
+		          string s,
+		        [Obsolete][CLSCompliant(false)]
+		            [Obsolete]
+		          int i)
+		    {
+		        Action<int> a = (
+		            [Obsolete]
+		                [CLSCompliant(false)] int x) =>
+		        { };
+		    }
+
+		    public void N([Obsolete]
+		                  [CLSCompliant(false)] string s, [Obsolete]
+		        int i)
+		    {
+		    }
+		}
+		""");
+
+	[Test]
+	public Task Stacked_attribute_sections_are_joined_under_a_width() => Formats(
+		"""
+		using System;
+
+		public class C
+		{
+		    public void M(
+		        [Obsolete]
+		        [CLSCompliant(false)]
+		        string s)
+		    {
+		    }
+		}
+		""",
+		"""
+		using System;
+
+		public class C
+		{
+		    public void M([Obsolete][CLSCompliant(false)] string s)
 		    { }
 		}
 		""",

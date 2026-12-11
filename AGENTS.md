@@ -5,8 +5,8 @@ width-aware reflow. It ships as a native-AOT `dotnet tool`.
 
 ## Build and test
 
-`mise install` provides the toolchain: the .NET 11 SDK pinned in `global.json`, plus the net10.0 runtime Curb and its
-tests target. The everyday tasks have the same names as in every nullean repository:
+`mise install` provides the toolchain: the .NET 11 SDK pinned in `global.json`, which carries the net11.0 runtime Curb
+and its tests run on. The CLI and its libraries also build for net10.0, so the MSBuild package runs on a .NET 10 SDK. The everyday tasks have the same names as in every nullean repository:
 
 ```sh
 mise run build            # build the solution
@@ -75,7 +75,7 @@ skills, and `mise run release` for the current draft.
 | `examples/curb-cleanup-smoketest` | Proves cleanup fixes what a build reported, and only that. Not in the solution. |
 | `tools/Nullean.Curb.OptionDocs` | Generates `docs/reference/` from the option catalog. `./build.sh options`; CI fails when it is stale. |
 | `tools/Nullean.Curb.CorpusGenerator` | Writes the corpus every corpus gate runs against. `./build.sh clonecorpus --corpus <path>`. |
-| `build/scripts` | F# build runner ([Nullean.Make.Fs](https://www.nuget.org/packages/Nullean.Make.Fs), net11.0): the `Target` cases and options in `CommandLine.fs`, their bindings in `Program.fs`, the corpus gates in `Targets.fs`. Commands are Proc.Fs `sh $"…"` lines and captures, never the C# `ProcNet` API. |
+| `build/scripts` | F# build runner ([Runna.Fs](https://www.nuget.org/packages/Runna.Fs), net11.0): the `Target` cases and options in `CommandLine.fs`, their bindings in `Program.fs`, the corpus gates in `Targets.fs`. Commands are Proc.Fs `sh $"…"` lines and captures, never the C# `ProcNet` API. |
 
 ## Non-negotiables
 

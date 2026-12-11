@@ -126,7 +126,7 @@ jobs:
       - run: git fetch --prune --tags
         shell: bash
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -199,7 +199,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -448,7 +448,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -472,7 +472,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -516,7 +516,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -556,7 +556,7 @@ jobs:
       # MinVer derives the version from tags, so the full tag list must be present.
       - run: git fetch --prune --tags
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # this workflow publishes what these jobs build; never restore a cache a PR could have written
         env:
@@ -568,7 +568,7 @@ jobs:
       # Curb formats its own source: the build above produced the CLI this checks with, from this commit.
       - name: Curb formats its own source
         if: github.event_name != 'release'
-        run: dotnet run --project src/Nullean.Curb.Cli -c Release --no-build -- check src tools tests
+        run: dotnet run --project src/Nullean.Curb.Cli -c Release -f net11.0 --no-build -- check src tools tests
 
       # The tests that run the real Fantomas, through its daemon and its command line, skip where it is not
       # restored. Here it is, from the fixture manifest that pins the version they expect, and they fail
@@ -664,7 +664,7 @@ jobs:
       # MinVer derives the version from tags, so the full tag list must be present.
       - run: git fetch --prune --tags
 
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           cache: false # a release never restores a cache PR builds could have written
         env:
@@ -767,7 +767,7 @@ jobs:
 
   # Static analysis of these workflows (nullean/.github).
   zizmor:
-    uses: nullean/.github/.github/workflows/zizmor.yml@e21d5f59405aa7078e51825cd4c407191e28562f # v1.6.1
+    uses: nullean/.github/.github/workflows/zizmor.yml@0fb15f4b8fa934bf33af71b9127816f94ab7380a # v1.6.2
     permissions:
       contents: read
 
@@ -783,7 +783,7 @@ jobs:
           persist-credentials: false
 
       - name: Build documentation
-        uses: elastic/docs-builder@036a375759d876e2df67955ebec0382cd6b09249 # v1
+        uses: elastic/docs-builder@3872177c76cd5a65f8621d502abfcb2e2c054d85 # 1.87.0
         env:
           FEATURE_NAVIGATION_PREVIEW: true
 

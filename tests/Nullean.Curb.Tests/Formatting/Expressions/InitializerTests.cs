@@ -489,6 +489,347 @@ public class InitializerTests : FormattingTest
 		}
 		""");
 
+	[Test]
+	public Task With_initializers_expand_when_single_line_wrapping_is_disabled() => Formats(
+		"""
+		record Person(string Name, int Age);
+
+		static class Example
+		{
+		    public static Person Rename(Person person)
+		    {
+		        var renamed = person with { Name = "Sam", Age = 1 };
+		        return renamed with { Name = "Alex" };
+		    }
+
+		    public static Person Copy(Person person) { return person with { }; }
+
+		    public static Person RenameInline(Person person) => person with { Name = "Sam" };
+		}
+		""",
+		"""
+		record Person(string Name, int Age);
+
+		static class Example
+		{
+		    public static Person Rename(Person person)
+		    {
+		        var renamed = person with
+		        {
+		            Name = "Sam",
+		            Age = 1
+		        };
+		        return renamed with
+		        {
+		            Name = "Alex"
+		        };
+		    }
+
+		    public static Person Copy(Person person)
+		    {
+		        return person with
+		        {
+		        };
+		    }
+
+		    public static Person RenameInline(Person person) => person with { Name = "Sam" };
+		}
+		""",
+		"""
+		csharp_keep_existing_linebreaks = true
+		csharp_new_line_before_open_brace = all
+		csharp_new_line_before_members_in_object_initializers = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		""");
+
+	[Test]
+	[Arguments(true, false)]
+	[Arguments(false, true)]
+	public Task Either_single_line_option_keeps_a_with_initializer_inline(bool preserveBlocks, bool preserveStatements) => Unchanged(
+		"""
+		record Person(string Name);
+
+		class Example
+		{
+		    Person Rename(Person person)
+		    {
+		        return person with { Name = "Sam" };
+		    }
+		}
+		""",
+		$"""
+		csharp_preserve_single_line_blocks = {preserveBlocks}
+		csharp_preserve_single_line_statements = {preserveStatements}
+		""");
+
+	[Test]
+	public Task With_members_expand_after_a_break_before_the_brace_even_when_statements_are_preserved() => Formats(
+		"""
+		record Person(string Name, int Age);
+
+		class Example
+		{
+		    Person Rename(Person person)
+		    {
+		        return person with
+		        { Name = "Sam", Age = 1 };
+		    }
+		}
+		""",
+		"""
+		record Person(string Name, int Age);
+
+		class Example
+		{
+		    Person Rename(Person person)
+		    {
+		        return person with
+		        {
+		            Name = "Sam",
+		            Age = 1
+		        };
+		    }
+		}
+		""",
+		"""
+		csharp_keep_existing_linebreaks = true
+		csharp_new_line_before_members_in_object_initializers = false
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = true
+		""");
+
+	[Test]
+	public Task With_initializers_expand_on_the_same_pass_as_their_containing_blocks() => Formats(
+		"""
+		record Person(string Name);
+
+		class Example
+		{
+		    Person Copy { get; } = new Person("Sam") with { };
+		    System.Func<Person> Factory() => () => { return new Person("Sam") with { }; };
+		}
+		""",
+		"""
+		record Person(string Name);
+
+		class Example
+		{
+		    Person Copy
+		    {
+		        get;
+		    } = new Person("Sam") with
+		    {
+		    };
+		    System.Func<Person> Factory() => () =>
+		    {
+		        return new Person("Sam") with
+		        {
+		        };
+		    };
+		}
+		""",
+		"""
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		""");
+
+	[Test]
+	public Task With_initializer_stays_inline_in_a_converted_single_line_expression_body() => Formats(
+		"""
+		record Person(string Name);
+
+		class Example
+		{
+		    Person Copy(Person person) { return person with { }; }
+		}
+		""",
+		"""
+		record Person(string Name);
+
+		class Example
+		{
+		    Person Copy(Person person) => person with { };
+		}
+		""",
+		"""
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		csharp_style_expression_bodied_methods = when_on_single_line
+		""");
+
+	[Test]
+	public Task With_initializer_in_an_object_member_stays_compact_when_the_object_wraps() =>
+		Formats(
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    R Item;
+
+		    C Copy(R p)
+		    {
+		        return new C { Item = p with { X = 10, Y = 20 } };
+		    }
+		}
+		""",
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    R Item;
+
+		    C Copy(R p)
+		    {
+		        return new C
+		        {
+		            Item = p with { X = 10, Y = 20 }
+		        };
+		    }
+		}
+		""",
+			"""
+		max_line_length = 50
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		"""
+		);
+
+	[Test]
+	public Task With_initializers_stay_compact_inside_array_and_collection_elements() =>
+		Unchanged(
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    R[] CopyArray(R p)
+		    {
+		        return new[] { p with { X = 10, Y = 20 } };
+		    }
+
+		    R[] CopyCollection(R p)
+		    {
+		        return [
+		            p with { X = 10, Y = 20 }
+		        ];
+		    }
+		}
+		""",
+			"""
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		"""
+		);
+
+	[Test]
+	public Task With_initializer_in_a_compact_case_guard_stays_on_the_label_line() =>
+		Unchanged(
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    R Copy(R p)
+		    {
+		        switch (p)
+		        {
+		            case { } when p with { X = 10, Y = 20 } != null: return p;
+		        }
+		        return p;
+		    }
+		}
+		""",
+			"""
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = true
+		"""
+		);
+
+	[Test]
+	public Task With_initializer_in_a_switch_receiver_expands_on_the_first_pass() =>
+		Formats(
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    bool Check(R p)
+		    {
+		        return p with { X = 10, Y = 20 } switch { _ => true };
+		    }
+		}
+		""",
+			"""
+		record R(int X, int Y);
+
+		class C
+		{
+		    bool Check(R p)
+		    {
+		        return p with
+		        {
+		            X = 10,
+		            Y = 20
+		        } switch
+		        {
+		            _ => true
+		        };
+		    }
+		}
+		""",
+			"""
+		csharp_keep_existing_linebreaks = true
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = true
+		"""
+		);
+
+	[Test]
+	public Task With_initializer_in_a_condition_indents_from_the_header_with_same_line_braces() =>
+		Formats(
+			"""
+		record R(int X, int Y);
+
+		class C {
+		    R Copy(R p) {
+		        if (p with { X = 10, Y = 20 } != null) {
+		            return p;
+		        }
+		        return p;
+		    }
+		}
+		""",
+			"""
+		record R(int X, int Y);
+
+		class C {
+		    R Copy(R p) {
+		        if (p with {
+		            X = 10,
+		            Y = 20
+		        } != null) {
+		            return p;
+		        }
+		        return p;
+		    }
+		}
+		""",
+			"""
+		csharp_keep_existing_linebreaks = true
+		csharp_new_line_before_open_brace = none
+		csharp_preserve_single_line_blocks = false
+		csharp_preserve_single_line_statements = false
+		"""
+		);
+
 	// Issue #214: dotnet format opens a `with` initializer that spans lines out one member per line even
 	// with csharp_new_line_before_members_in_object_initializers off: the key reaches object initializers
 	// only. One on a single line stays there.
@@ -1473,4 +1814,213 @@ public class InitializerTests : FormattingTest
 		    void Take(R r) { }
 		}
 		""");
+
+	// ---- empty initializers (issue #356) -------------------------------------------------------
+
+	// An empty initializer or collection the author opened out stays opened out, wherever they put its
+	// brace, as dotnet format leaves it. Joined to `{ }`, it was opened out again by dotnet format under
+	// csharp_preserve_single_line_blocks = false, so the output depended on running Curb last.
+	private const string OpenedOutEmptyInitializers =
+		"""
+		using System.Collections.Generic;
+
+		public record R(int X);
+
+		public class C
+		{
+		    public void M(R r)
+		    {
+		        var c = new C
+		        {
+		        };
+		        var l = new List<int>
+		        {
+		        };
+		        var a = new int[]
+		        {
+		        };
+		        var b = new int[] {
+		        };
+		        var o = new
+		        {
+		        };
+		        var d = r with
+		        {
+		        };
+		        C e = new()
+		        {
+		        };
+		        int[] x =
+		        [
+		        ];
+		        int[] y = [
+		        ];
+		        Use(new C
+		        {
+		        });
+		    }
+		}
+		""";
+
+	[Test]
+	public Task Issue_356_an_empty_initializer_the_author_opened_out_stays_opened_out() => Unchanged(OpenedOutEmptyInitializers);
+
+	[Test]
+	public Task Issue_356_an_empty_initializer_the_author_opened_out_stays_opened_out_without_single_line_blocks() => Unchanged(
+		OpenedOutEmptyInitializers,
+		editorConfig: "csharp_preserve_single_line_blocks = false");
+
+	// dotnet format moves the brace of an opened-out object or collection initializer below the `new`, and
+	// leaves an array's where it is.
+	[Test]
+	public Task Issue_356_an_empty_initializer_opened_out_on_the_new_line_takes_its_brace_below() => Formats(
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var c = new C {
+		        };
+		        var l = new List<int> {
+		        };
+		        var a = new int[] {
+		        };
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var c = new C
+		        {
+		        };
+		        var l = new List<int>
+		        {
+		        };
+		        var a = new int[] {
+		        };
+		    }
+		}
+		""");
+
+	// The closing bracket of an opened-out empty collection keeps the offset the author gave it, and a
+	// comment inside keeps its own, as dotnet format leaves both.
+	[Test]
+	public Task Issue_356_an_empty_collection_expression_keeps_its_lines_as_written() => Unchanged(
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        int[] x = [
+		            ];
+		        int[] y =
+		        [
+		            // none yet
+		        ];
+		    }
+		}
+		""");
+
+	// Under a width, an empty initializer whose brace has to go to a line of its own opens out, as an
+	// anonymous type's does: dotnet format opens out a `{ }` on a line of its own under
+	// csharp_preserve_single_line_blocks = false. One that fits stays `{ }`.
+	[Test]
+	public Task Issue_356_an_empty_initializer_moved_below_its_creation_opens_out_at_a_width() => WithAndWithout(
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var l = new List<int> { };
+		        var c = new C { };
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var l = new List<int>
+		        {
+		        };
+		        var c = new C { };
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var l = new List<int>
+		        {
+		        };
+		        var c = new C { };
+		    }
+		}
+		""",
+		"csharp_preserve_single_line_blocks = false",
+		editorConfig: "max_line_length = 30");
+
+	// The brace goes below the creation because its argument list opened out, from outside the
+	// initializer's own group, which stays flat. The line inside the braces is aimed at that list too, so
+	// the `}` follows the brace down rather than leaving `{ }` for dotnet format to open out.
+	[Test]
+	public Task Issue_356_an_empty_initializer_below_opened_out_arguments_opens_out_at_a_width() => WithAndWithout(
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var c = new Container(firstArgument, secondArgument) { };
+		        Container d = new(firstArgument, secondArgument) { };
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var c = new Container(
+		            firstArgument,
+		            secondArgument
+		        )
+		        {
+		        };
+		        Container d = new(
+		            firstArgument,
+		            secondArgument
+		        )
+		        {
+		        };
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M()
+		    {
+		        var c = new Container(
+		            firstArgument,
+		            secondArgument
+		        )
+		        {
+		        };
+		        Container d = new(
+		            firstArgument,
+		            secondArgument
+		        )
+		        {
+		        };
+		    }
+		}
+		""",
+		"csharp_preserve_single_line_blocks = false",
+		editorConfig: "max_line_length = 30");
 }
