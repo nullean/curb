@@ -136,7 +136,12 @@ internal static partial class Printers
 	{
 		TokenPrinter.Print(node.SelectKeyword, context);
 		context.Arena.Synthetic(SyntheticText.Space);
-		Node.Print(node.Expression, context);
+
+		// Braces that stay on the `select` line hang off the line the clause is on, which sits under the `from`: dotnet
+		// format puts `select new {` members a level in from that column and the `}` back under it, not at the
+		// statement's indent (issue #395).
+		using (BringsOwnBlock(node.Expression) ? context.Arena.AlignedIndent(QueryAnchor, 0) : default)
+			Node.Print(node.Expression, context);
 	}
 
 	public static void GroupClause(GroupClauseSyntax node, PrintContext context)

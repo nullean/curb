@@ -3771,6 +3771,10 @@ internal static partial class Printers
 	{
 		InvocationExpressionSyntax invocation => LastArgumentEndsWithOwnBlock(invocation.ArgumentList),
 
+		// `Add((1, () => { … }))`: the tuple's last element supplies the block, and the tuple adds no indent of its
+		// own, so the list around it has nothing to lay out (issue #395).
+		TupleExpressionSyntax { Arguments.Count: > 0 } tuple => tuple.Arguments[^1].Expression is AnonymousFunctionExpressionSyntax { Block: not null },
+
 		// A creation with an initializer of its own already answers true through BringsOwnBlock;
 		// these are the ones carrying only arguments, such as `new(new Limiter(new Options { … }))`.
 		ObjectCreationExpressionSyntax { Initializer: null, ArgumentList: { } arguments } => LastArgumentEndsWithOwnBlock(arguments),
