@@ -27,7 +27,7 @@
          EditorConfigParser instance by default, so CurbEditorConfig no longer needs its own
          workaround cache — see CurbEditorConfig.cs. -->
     <PackageVersion Include="editorconfig" Version="0.18.0" />
-    <PackageVersion Include="System.IO.Abstractions" Version="23.1.0" />
+    <PackageVersion Include="System.IO.Abstractions" Version="23.1.1" />
     <!-- 0.18.0 fixes handler exit codes (nullean/argh#65), an illink crash under TreatWarningsAsErrors
          (nullean/argh#67), and drops a ~1 MB System.Text.Json dependency (nullean/argh#66). Reference
          Nullean.Argh, not Nullean.Argh.Hosting — see Nullean.Curb.Cli.csproj. -->
@@ -43,15 +43,15 @@
 
          Collision resistance is not a requirement here. Anyone able to write the cache file can write the
          .cs file next to it, so there is no adversary a cryptographic digest would keep out. -->
-    <PackageVersion Include="System.IO.Hashing" Version="11.0.0" />
+    <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Test dependencies -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="TUnit" Version="1.90.2" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="System.IO.Abstractions.TestingHelpers" Version="23.1.0" />
+    <PackageVersion Include="System.IO.Abstractions.TestingHelpers" Version="23.1.1" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.6" />
     <!-- Formatting tests carry their expected output inline as raw strings, so a readable diff on
          failure matters more than a snapshot library. Verify was referenced and never used. -->
@@ -67,7 +67,7 @@
   <ItemGroup>
     <!-- Build script dependencies -->
     <!-- under Central Package Management the F# SDK adds no implicit FSharp.Core; the build references it itself -->
-    <PackageVersion Include="FSharp.Core" Version="11.0.101" />
+    <PackageVersion Include="FSharp.Core" Version="11.0.102" />
     <!-- brings Runna, and Proc.Fs 0.22 with Proc -->
     <PackageVersion Include="Runna.Fs" Version="0.2.1" />
     <!-- referenced directly because the build's own commands are Proc.Fs `sh` lines, and the gates that run
