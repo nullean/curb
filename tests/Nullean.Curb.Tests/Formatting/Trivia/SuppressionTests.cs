@@ -107,6 +107,86 @@ public class SuppressionTests : FormattingTest
 		""");
 
 	[Test]
+	public Task The_format_id_suppresses_like_IDE0055() => Unchanged(
+		// `format` is the id Roslyn's formatter reads, so Format Document and dotnet format whitespace
+		// honour it (issue #403).
+		"""
+		public class C
+		{
+		#pragma warning disable format
+		    private int    Kept   =   1;
+		#pragma warning restore format
+		}
+		""");
+
+	[Test]
+	public Task A_region_after_a_blank_line_or_a_comment_still_suppresses() => Formats(
+		// The leading trivia of the first suppressed member starts at the blank line or the comment, so
+		// the member is not "wholly inside" the region if its full span is tested (issue #403).
+		"""
+		public class C
+		{
+		    private int    plain   =   1;
+
+		#pragma warning disable IDE0055
+		    private int    AfterBlankLine   =   2;
+		#pragma warning restore IDE0055
+		    private int    between   =   3;
+		    // a comment
+		#pragma warning disable IDE0055
+		    private int    AfterComment   =   4;
+		#pragma warning restore IDE0055
+		}
+		""",
+		"""
+		public class C
+		{
+		    private int plain = 1;
+
+		#pragma warning disable IDE0055
+		    private int    AfterBlankLine   =   2;
+		#pragma warning restore IDE0055
+		    private int between = 3;
+		    // a comment
+		#pragma warning disable IDE0055
+		    private int    AfterComment   =   4;
+		#pragma warning restore IDE0055
+		}
+		""");
+
+	[Test]
+	public Task A_region_that_ends_inside_a_statement_keeps_the_whole_statement() => Unchanged(
+		// Printing works on whole statements, so a region that cuts through one widens to it. The part
+		// outside is already formatted, which keeps the case a fixed point of dotnet format (issue #403).
+		"""
+		public class C
+		{
+		    public void M(int a, int b)
+		    {
+		        System.Console.WriteLine(a + b,
+		#pragma warning disable format
+		            a   -   b);
+		#pragma warning restore format
+		    }
+		}
+		""");
+
+	[Test]
+	public Task A_region_that_starts_inside_a_member_keeps_the_whole_member() => Unchanged(
+		"""
+		public class C
+		{
+		    public int M(int a,
+		#pragma warning disable format
+		        int   b)
+		    {
+		        return a   +   b;
+		    }
+		#pragma warning restore format
+		}
+		""");
+
+	[Test]
 	public Task A_file_with_no_pragma_is_untouched_by_any_of_this() => Formats(
 		"""
 		public class C
