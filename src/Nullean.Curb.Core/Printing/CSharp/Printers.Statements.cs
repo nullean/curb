@@ -114,7 +114,8 @@ internal static partial class Printers
 	/// Roslyn braces the chain's bodies, not the chain.
 	///
 	/// <c>when_multiline</c> asks whether the <em>body</em> spans lines, not whether it sits on the
-	/// header's line. Those differ for the commonest shape in the language:
+	/// header's line, and braces it too when the header spans lines or a sibling clause of the same
+	/// <c>if</c> chain asks for braces or has them (issue #402). Those differ for the commonest shape in the language:
 	///
 	/// <code>
 	/// if (x)
@@ -147,11 +148,73 @@ internal static partial class Printers
 		var requested = context.Options.PreferBraces switch
 		{
 			BraceRequirement.Always => true,
-			BraceRequirement.WhenMultiline => !context.AuthorJoined(statement.SpanStart, statement.Span.End),
+			BraceRequirement.WhenMultiline => WhenMultilineWantsBraces(statement, context),
 			BraceRequirement.AsWritten => false,
 			_ => false,
 		};
 		return requested && (!context.HasDirectives || CanInsertBraces(statement));
+	}
+
+	/// <summary>
+	/// The <c>when_multiline</c> answer: the body spans lines, or the header does, or another clause
+	/// of the same <c>if</c> chain asks for braces or has them.
+	/// </summary>
+	/// <remarks>
+	/// Those are the three cases IDE0011 reports. The sibling rule has to look at what the author
+	/// wrote, braces included, or the file would not settle: the first run braces the clause that
+	/// spans lines, and the second would then brace its siblings, which it had left alone before.
+	/// Asking the whole chain from every clause gives both runs the same answer.
+	/// </remarks>
+	private static bool WhenMultilineWantsBraces(StatementSyntax statement, PrintContext context)
+	{
+		if (BodySpansLines(statement, context) || HeaderSpansLines(statement, context))
+			return true;
+
+		var root = ChainRoot(statement);
+		if (root is null)
+			return false;
+
+		for (var current = root; ;)
+		{
+			if (
+				current.Statement is BlockSyntax || BodySpansLines(current.Statement, context) ||
+				!context.AuthorJoined(current.IfKeyword.SpanStart, current.CloseParenToken.Span.End)
+			)
+				return true;
+
+			var next = current.Else?.Statement;
+			if (next is null)
+				return false;
+			if (next is not IfStatementSyntax nested)
+				return next is BlockSyntax || BodySpansLines(next, context);
+
+			current = nested;
+		}
+	}
+
+	private static bool BodySpansLines(StatementSyntax body, PrintContext context) => !context.AuthorJoined(body.SpanStart, body.Span.End);
+
+	/// <summary>True when the header a body hangs off, such as an <c>if</c> condition, spans lines.</summary>
+	private static bool HeaderSpansLines(StatementSyntax body, PrintContext context)
+	{
+		var headerEnd = EmbeddedHeaderEnd(body);
+		return headerEnd >= 0 && body.Parent is { } owner && !context.AuthorJoined(owner.SpanStart, headerEnd);
+	}
+
+	/// <summary>The first <c>if</c> of the chain a body belongs to, or null when it is not in one.</summary>
+	private static IfStatementSyntax? ChainRoot(StatementSyntax body)
+	{
+		var owner = body.Parent switch
+		{
+			IfStatementSyntax parent when parent.Statement == body => parent,
+			ElseClauseSyntax { Parent: IfStatementSyntax parent } => parent,
+			_ => null,
+		};
+
+		while (owner is { Parent: ElseClauseSyntax { Parent: IfStatementSyntax outer } })
+			owner = outer;
+
+		return owner;
 	}
 
 	private static bool CanInsertBraces(StatementSyntax statement)
