@@ -362,6 +362,162 @@ public class PreferBracesTests : FormattingTest
 		""",
 		editorConfig: "csharp_prefer_braces = when_multiline");
 
+	[Test]
+	public Task When_multiline_braces_a_body_under_a_header_that_spans_lines() => Formats(
+		// IDE0011 also reports a one-line body whose header spans lines (issue #402).
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a
+		            && b)
+		            return 4;
+		        return 0;
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a
+		            && b)
+		        {
+		            return 4;
+		        }
+		        return 0;
+		    }
+		}
+		""",
+		editorConfig: "csharp_prefer_braces = when_multiline");
+
+	[Test]
+	public Task When_multiline_braces_a_loop_body_under_a_header_that_spans_lines() => Formats(
+		"""
+		public class C
+		{
+		    public void M(bool a, bool b)
+		    {
+		        while (a
+		            && b)
+		            Call();
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public void M(bool a, bool b)
+		    {
+		        while (a
+		            && b)
+		        {
+		            Call();
+		        }
+		    }
+		}
+		""",
+		editorConfig: "csharp_prefer_braces = when_multiline");
+
+	[Test]
+	public Task When_multiline_braces_a_one_line_body_next_to_a_braced_else() => Formats(
+		// Roslyn reports each clause of the chain and its fix leaves the braced one alone, so what
+		// settles is the whole chain braced (issue #402).
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a)
+		            return 5;
+		        else
+		        {
+		            b = !b;
+		            return 6;
+		        }
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a)
+		        {
+		            return 5;
+		        }
+		        else
+		        {
+		            b = !b;
+		            return 6;
+		        }
+		    }
+		}
+		""",
+		editorConfig: "csharp_prefer_braces = when_multiline");
+
+	[Test]
+	public Task When_multiline_braces_the_whole_chain_when_one_clause_asks() => Formats(
+		// The same answer from every clause, or the second run would brace what the first left alone.
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a)
+		            return 1;
+		        else if (b)
+		            return
+		                2;
+		        else
+		            return 3;
+		    }
+		}
+		""",
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a)
+		        {
+		            return 1;
+		        }
+		        else if (b)
+		        {
+		            return
+		                2;
+		        }
+		        else
+		        {
+		            return 3;
+		        }
+		    }
+		}
+		""",
+		editorConfig: "csharp_prefer_braces = when_multiline");
+
+	[Test]
+	public Task When_multiline_leaves_a_chain_of_one_line_clauses_alone() => Unchanged(
+		"""
+		public class C
+		{
+		    public int M(bool a, bool b)
+		    {
+		        if (a)
+		            return 1;
+		        else if (b)
+		            return 2;
+		        else
+		            return 3;
+		    }
+		}
+		""",
+		editorConfig: "csharp_prefer_braces = when_multiline");
+
 	// ---- the option it has to cooperate with ------------------------------------------------------
 
 	[Test]
