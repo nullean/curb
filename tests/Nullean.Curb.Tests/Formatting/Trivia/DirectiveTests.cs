@@ -66,6 +66,59 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
+	[Arguments("")]
+	[Arguments("#define DEBUG\n")]
+	public Task An_empty_body_stays_below_endif_when_the_braces_collapse(string define)
+	{
+		var source = define +
+			"""
+			class C
+			{
+			#if DEBUG
+			    public void M(int a)
+			#else
+			    public void M(long a)
+			#endif
+			    {
+			    }
+			}
+			""";
+		var expected = define +
+			"""
+			class C
+			{
+			#if DEBUG
+			    public void M(int a)
+			#else
+			    public void M(long a)
+			#endif
+			    { }
+			}
+			""";
+
+		return WithAndWithout(source, source, expected, "max_line_length = 120");
+	}
+
+	[Test]
+	public Task A_blank_line_and_comment_after_endif_stay_above_the_flat_body() =>
+		Unchanged(
+			"""
+		class C
+		{
+		#if DEBUG
+		    public void M(int a)
+		#else
+		    public void M(long a)
+		#endif
+
+		    // Shared body
+		    { }
+		}
+		""",
+			"max_line_length = 120"
+		);
+
+	[Test]
 	public Task Elif_branch() => Unchanged(
 		"""
 		public class C
