@@ -25,8 +25,9 @@ namespace Nullean.Curb.Tests.Formatting.Trivia;
 public class ExperimentalBlankLineTests : FormattingTest
 {
 	[Test]
-	public Task IDE2000_a_run_of_blank_lines_collapses_to_one() => Formats(
-		"""
+	public Task IDE2000_a_run_of_blank_lines_collapses_to_one() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -38,7 +39,7 @@ public class ExperimentalBlankLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -49,11 +50,13 @@ public class ExperimentalBlankLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: LegacyBlankLines);
+			editorConfig: LegacyBlankLines
+		);
 
 	[Test]
-	public Task IDE2002_no_blank_line_between_consecutive_braces() => Formats(
-		"""
+	public Task IDE2002_no_blank_line_between_consecutive_braces() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -66,7 +69,7 @@ public class ExperimentalBlankLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -78,11 +81,13 @@ public class ExperimentalBlankLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: LegacyBlankLines);
+			editorConfig: LegacyBlankLines
+		);
 
 	[Test]
-	public Task IDE2004_no_blank_line_after_a_constructor_initializer_colon() => Formats(
-		"""
+	public Task IDE2004_no_blank_line_after_a_constructor_initializer_colon() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public C() :
@@ -91,20 +96,22 @@ public class ExperimentalBlankLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public C() : base()
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task IDE2005_no_blank_line_after_a_conditional_token() => Formats(
-		// A blank line, as IDE2006 below has it. This test used to feed plain breaks and assert Curb
-		// joined the ternary onto one line, which dotnet format does not do — issue #102.
-		"""
+	public Task IDE2005_no_blank_line_after_a_conditional_token() =>
+		Formats(
+			// A blank line, as IDE2006 below has it. This test used to feed plain breaks and assert Curb
+			// joined the ternary onto one line, which dotnet format does not do — issue #102.
+			"""
 		public class C
 		{
 		    public int M(bool b) => b ?
@@ -113,21 +120,23 @@ public class ExperimentalBlankLineTests : FormattingTest
 		        2;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(bool b) => b ?
 		        1 :
 		        2;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task IDE2006_no_blank_line_after_an_arrow() => Formats(
-		// A blank line, which is what IDE2006 is about — not a line break, which is the author's and
-		// is now kept. This test used to feed a plain break and assert Curb closed it up, conflating
-		// the two and quietly asserting that Curb joined lines the author had broken.
-		"""
+	public Task IDE2006_no_blank_line_after_an_arrow() =>
+		Formats(
+			// A blank line, which is what IDE2006 is about — not a line break, which is the author's and
+			// is now kept. This test used to feed a plain break and assert Curb closed it up, conflating
+			// the two and quietly asserting that Curb joined lines the author had broken.
+			"""
 		public class C
 		{
 		    public int M() =>
@@ -135,20 +144,22 @@ public class ExperimentalBlankLineTests : FormattingTest
 		        1;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M() =>
 		        1;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task IDE2003_no_blank_line_between_a_block_statement_and_what_follows() => Unchanged(
-		// Back to free ground, alongside the other six — see this class's own remarks for why
-		// csharp_blank_lines_after_block_statements's default reverted rather than staying the one
-		// rule here that added a blank line by default.
-		"""
+	public Task IDE2003_no_blank_line_between_a_block_statement_and_what_follows() =>
+		Unchanged(
+			// Back to free ground, alongside the other six — see this class's own remarks for why
+			// csharp_blank_lines_after_block_statements's default reverted rather than staying the one
+			// rule here that added a blank line by default.
+			"""
 		public class C
 		{
 		    public void M()
@@ -160,5 +171,6 @@ public class ExperimentalBlankLineTests : FormattingTest
 		        Next();
 		    }
 		}
-		""");
+		"""
+		);
 }

@@ -14,8 +14,9 @@ public class NewLineBeforeContinuationTests : FormattingTest
 	// ---- else ------------------------------------------------------------------------------------
 
 	[Test]
-	public Task Else_gets_its_own_line_by_default() => Formats(
-		"""
+	public Task Else_gets_its_own_line_by_default() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -28,7 +29,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -41,11 +42,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Else_joins_the_closing_brace_when_disabled() => Formats(
-		"""
+	public Task Else_joins_the_closing_brace_when_disabled() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -59,7 +62,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -72,11 +75,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_else = false");
+			editorConfig: "csharp_new_line_before_else = false"
+		);
 
 	[Test]
-	public Task Else_if_joins_the_closing_brace_when_disabled() => Formats(
-		"""
+	public Task Else_if_joins_the_closing_brace_when_disabled() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -90,7 +95,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -103,11 +108,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_else = false");
+			editorConfig: "csharp_new_line_before_else = false"
+		);
 
 	[Test]
-	public Task A_braceless_else_keeps_its_own_line_even_when_disabled() => Unchanged(
-		"""
+	public Task A_braceless_else_keeps_its_own_line_even_when_disabled() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -119,11 +126,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_else = false");
+			editorConfig: "csharp_new_line_before_else = false"
+		);
 
 	[Test]
-	public Task Disabling_else_does_not_move_the_opening_brace() => Formats(
-		"""
+	public Task Disabling_else_does_not_move_the_opening_brace() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -134,7 +143,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -147,11 +156,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_else = false");
+			editorConfig: "csharp_new_line_before_else = false"
+		);
 
 	[Test]
-	public Task Else_and_the_brace_can_both_be_pulled_up() => Formats(
-		"""
+	public Task Else_and_the_brace_can_both_be_pulled_up() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -165,7 +176,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -176,16 +187,18 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_new_line_before_else = false
 		csharp_new_line_before_open_brace = types,methods
-		""");
+		"""
+		);
 
 	// ---- catch -----------------------------------------------------------------------------------
 
 	[Test]
-	public Task Catch_gets_its_own_line_by_default() => Formats(
-		"""
+	public Task Catch_gets_its_own_line_by_default() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -198,7 +211,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -211,11 +224,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Catch_joins_the_closing_brace_when_disabled() => Formats(
-		"""
+	public Task Catch_joins_the_closing_brace_when_disabled() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -229,7 +244,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -242,11 +257,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_catch = false");
+			editorConfig: "csharp_new_line_before_catch = false"
+		);
 
 	[Test]
-	public Task Every_catch_in_a_chain_joins() => Formats(
-		"""
+	public Task Every_catch_in_a_chain_joins() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -266,7 +283,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -283,13 +300,15 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_catch = false");
+			editorConfig: "csharp_new_line_before_catch = false"
+		);
 
 	// ---- finally ---------------------------------------------------------------------------------
 
 	[Test]
-	public Task Finally_gets_its_own_line_by_default() => Formats(
-		"""
+	public Task Finally_gets_its_own_line_by_default() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -302,7 +321,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -315,11 +334,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Finally_joins_the_closing_brace_when_disabled() => Formats(
-		"""
+	public Task Finally_joins_the_closing_brace_when_disabled() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -333,7 +354,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -346,11 +367,13 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_finally = false");
+			editorConfig: "csharp_new_line_before_finally = false"
+		);
 
 	[Test]
-	public Task Finally_joins_the_last_catch_rather_than_the_try() => Formats(
-		"""
+	public Task Finally_joins_the_last_catch_rather_than_the_try() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -367,7 +390,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -383,13 +406,15 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_finally = false");
+			editorConfig: "csharp_new_line_before_finally = false"
+		);
 
 	// ---- the three together ----------------------------------------------------------------------
 
 	[Test]
-	public Task All_three_disabled_gives_the_compact_shape() => Formats(
-		"""
+	public Task All_three_disabled_gives_the_compact_shape() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -412,7 +437,7 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -432,15 +457,17 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_new_line_before_else = false
 		csharp_new_line_before_catch = false
 		csharp_new_line_before_finally = false
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_unrecognised_value_falls_back_to_the_default() => Unchanged(
-		"""
+	public Task An_unrecognised_value_falls_back_to_the_default() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -450,14 +477,16 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_finally = no");
+			editorConfig: "csharp_new_line_before_finally = no"
+		);
 
 	[Test]
-	public Task A_trailing_comment_after_a_one_line_block_keeps_the_next_keyword_off_its_line() => Unchanged(
-		// The `}` of a block kept on one line carries its comment inside the region that holds the block
-		// flat, which wrote a space where the comment ends its line, and the joined `catch`, `finally` or
-		// `else` landed inside the comment (issue #188). dotnet format leaves this as it is.
-		"""
+	public Task A_trailing_comment_after_a_one_line_block_keeps_the_next_keyword_off_its_line() =>
+		Unchanged(
+			// The `}` of a block kept on one line carries its comment inside the region that holds the block
+			// flat, which wrote a space where the comment ends its line, and the joined `catch`, `finally` or
+			// `else` landed inside the comment (issue #188). dotnet format leaves this as it is.
+			"""
 		public class C {
 		    void M() {
 		        try { A(); } // after try
@@ -469,10 +498,11 @@ public class NewLineBeforeContinuationTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_new_line_before_open_brace = none
 		csharp_new_line_before_else = false
 		csharp_new_line_before_catch = false
 		csharp_new_line_before_finally = false
-		""");
+		"""
+		);
 }

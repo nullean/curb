@@ -24,8 +24,9 @@ public class SquareBracketSpacingTests : FormattingTest
 	// ---- defaults --------------------------------------------------------------------------------
 
 	[Test]
-	public Task Brackets_hug_everything_by_default() => Formats(
-		"""
+	public Task Brackets_hug_everything_by_default() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int [ ] _a = new int [ 1 ];
@@ -36,7 +37,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[] _a = new int[1];
@@ -46,13 +47,15 @@ public class SquareBracketSpacingTests : FormattingTest
 		        var v = _a[0];
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- csharp_space_before_open_square_brackets ------------------------------------------------
 
 	[Test]
-	public Task A_space_can_precede_the_bracket_of_a_type_or_access() => Formats(
-		"""
+	public Task A_space_can_precede_the_bracket_of_a_type_or_access() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _a = new int[] { 1, 2 };
@@ -68,7 +71,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    public int this[int i] => 0;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int [] _a = new int [] { 1, 2 };
@@ -84,11 +87,13 @@ public class SquareBracketSpacingTests : FormattingTest
 		    public int this [int i] => 0;
 		}
 		""",
-		editorConfig: "csharp_space_before_open_square_brackets = true");
+			editorConfig: "csharp_space_before_open_square_brackets = true"
+		);
 
 	[Test]
-	public Task Brackets_that_start_an_expression_keep_their_position() => Formats(
-		"""
+	public Task Brackets_that_start_an_expression_keep_their_position() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [System.Obsolete]
@@ -101,9 +106,9 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		// The attribute list, the collection expression and the list pattern all keep their
-		// bracket; only `int[]`, which is an array type, takes the space.
-		"""
+			// The attribute list, the collection expression and the list pattern all keep their
+			// bracket; only `int[]`, which is an array type, takes the space.
+			"""
 		public class C
 		{
 		    [System.Obsolete]
@@ -116,13 +121,15 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_before_open_square_brackets = true");
+			editorConfig: "csharp_space_before_open_square_brackets = true"
+		);
 
 	// ---- csharp_space_between_empty_square_brackets ----------------------------------------------
 
 	[Test]
-	public Task Empty_brackets_can_be_spaced_open() => Formats(
-		"""
+	public Task Empty_brackets_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _a = new int[] { 1, 2 };
@@ -134,7 +141,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[ ] _a = new int[ ] { 1, 2 };
@@ -146,68 +153,76 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_empty_square_brackets = true");
+			editorConfig: "csharp_space_between_empty_square_brackets = true"
+		);
 
 	[Test]
-	public Task A_multidimensional_rank_counts_as_empty() => Formats(
-		"""
+	public Task A_multidimensional_rank_counts_as_empty() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[,] _b;
 		    private int[,,] _d;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[ , ] _b;
 		    private int[ , , ] _d;
 		}
 		""",
-		editorConfig: "csharp_space_between_empty_square_brackets = true");
+			editorConfig: "csharp_space_between_empty_square_brackets = true"
+		);
 
 	[Test]
-	public Task The_comma_options_do_not_reach_an_empty_rank() => Formats(
-		"""
+	public Task The_comma_options_do_not_reach_an_empty_rank() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[,] _b;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[ , ] _b;
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_space_between_empty_square_brackets = true
 		csharp_space_after_comma = false
 		csharp_space_before_comma = true
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_sized_rank_is_not_empty() => Formats(
-		"""
+	public Task A_sized_rank_is_not_empty() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _a = new int[2, 3];
 		}
 		""",
-		// `new int[2, 3]` holds sizes so it is left alone; the declaration's own `int[]` does not.
-		"""
+			// `new int[2, 3]` holds sizes so it is left alone; the declaration's own `int[]` does not.
+			"""
 		public class C
 		{
 		    private int[ ] _a = new int[2, 3];
 		}
 		""",
-		editorConfig: "csharp_space_between_empty_square_brackets = true");
+			editorConfig: "csharp_space_between_empty_square_brackets = true"
+		);
 
 	// ---- csharp_space_between_square_brackets ----------------------------------------------------
 
 	[Test]
-	public Task Occupied_brackets_can_be_spaced_open() => Formats(
-		"""
+	public Task Occupied_brackets_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _a = new int[2, 3];
@@ -221,7 +236,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    public int this[int i] => 0;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[] _a = new int[ 2, 3 ];
@@ -235,11 +250,13 @@ public class SquareBracketSpacingTests : FormattingTest
 		    public int this[ int i ] => 0;
 		}
 		""",
-		editorConfig: "csharp_space_between_square_brackets = true");
+			editorConfig: "csharp_space_between_square_brackets = true"
+		);
 
 	[Test]
-	public Task Collection_expressions_and_list_patterns_take_inner_spacing() => Formats(
-		"""
+	public Task Collection_expressions_and_list_patterns_take_inner_spacing() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -251,7 +268,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -263,11 +280,13 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_square_brackets = true");
+			editorConfig: "csharp_space_between_square_brackets = true"
+		);
 
 	[Test]
-	public Task Empty_brackets_are_not_touched_by_the_occupied_option() => Unchanged(
-		"""
+	public Task Empty_brackets_are_not_touched_by_the_occupied_option() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int[] _a;
@@ -279,13 +298,15 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_square_brackets = true");
+			editorConfig: "csharp_space_between_square_brackets = true"
+		);
 
 	// ---- interaction -----------------------------------------------------------------------------
 
 	[Test]
-	public Task All_three_together() => Formats(
-		"""
+	public Task All_three_together() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _a = new int[2, 3];
@@ -297,7 +318,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int [ ] _a = new int [ 2, 3 ];
@@ -309,15 +330,17 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_space_before_open_square_brackets = true
 		csharp_space_between_empty_square_brackets = true
 		csharp_space_between_square_brackets = true
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Inner_spacing_does_not_stop_a_collection_from_wrapping() => Formats(
-		"""
+	public Task Inner_spacing_does_not_stop_a_collection_from_wrapping() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -326,7 +349,7 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -340,8 +363,9 @@ public class SquareBracketSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 40
 		csharp_space_between_square_brackets = true
-		""");
+		"""
+		);
 }

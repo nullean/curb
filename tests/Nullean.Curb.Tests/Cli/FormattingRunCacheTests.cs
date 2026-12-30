@@ -28,11 +28,9 @@ public class FormattingRunCacheTests
 		return fs;
 	}
 
-	private static FormattingRunSummary Check(IFileSystem fs, string? cache = CachePath) =>
-		FormattingRun.Execute(fs, Root, write: false, cachePath: cache);
+	private static FormattingRunSummary Check(IFileSystem fs, string? cache = CachePath) => FormattingRun.Execute(fs, Root, write: false, cachePath: cache);
 
-	private static FormattingRunSummary Format(IFileSystem fs, string? cache = CachePath) =>
-		FormattingRun.Execute(fs, Root, write: true, cachePath: cache);
+	private static FormattingRunSummary Format(IFileSystem fs, string? cache = CachePath) => FormattingRun.Execute(fs, Root, write: true, cachePath: cache);
 
 	/// <summary>Formats until nothing moves, so a test can start from files Curb agrees with.</summary>
 	private static MockFileSystem Settled(params (string Name, string Source)[] files)

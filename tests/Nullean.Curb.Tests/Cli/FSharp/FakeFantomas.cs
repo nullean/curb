@@ -228,7 +228,11 @@ internal sealed class FakeFantomas(MockFileSystem fileSystem) : IToolLauncher
 				{
 					if (_owner.DaemonStalls)
 					{
-						await Task.Delay(Timeout.Infinite, KilledToken).ContinueWith(_ => { }, TaskScheduler.Default);
+						await Task.Delay(Timeout.Infinite, KilledToken).ContinueWith(
+							_ =>
+							{ },
+							TaskScheduler.Default
+						);
 						return;
 					}
 
@@ -281,25 +285,28 @@ internal sealed class FakeFantomas(MockFileSystem fileSystem) : IToolLauncher
 		}
 
 		private Task SendWarningAsync(string path) =>
-			SendAsync(writer =>
-			{
-				writer.WriteString("method", "fantomas/configurationWarning");
-				writer.WriteStartArray("params");
-				writer.WriteStartObject();
-				writer.WriteString("FilePath", path);
-				writer.WriteStartArray("Problems");
-				foreach (var setting in _owner.UnknownSettings)
+			SendAsync(
+				writer =>
 				{
+					writer.WriteString("method", "fantomas/configurationWarning");
+					writer.WriteStartArray("params");
 					writer.WriteStartObject();
-					writer.WriteNumber("Code", 1);
-					writer.WriteString("Setting", setting);
-					writer.WriteNull("Value");
+					writer.WriteString("FilePath", path);
+					writer.WriteStartArray("Problems");
+					foreach (var setting in _owner.UnknownSettings)
+					{
+						writer.WriteStartObject();
+						writer.WriteNumber("Code", 1);
+						writer.WriteString("Setting", setting);
+						writer.WriteNull("Value");
+						writer.WriteEndObject();
+					}
+					writer.WriteEndArray();
 					writer.WriteEndObject();
-				}
-				writer.WriteEndArray();
-				writer.WriteEndObject();
-				writer.WriteEndArray();
-			}, id: null);
+					writer.WriteEndArray();
+				},
+				id: null
+			);
 
 		private async Task SendAsync(Action<Utf8JsonWriter> write, long? id)
 		{
@@ -387,7 +394,8 @@ internal class FakeProcess(FakeFantomas owner) : IToolProcess
 		Exit(-1);
 	}
 
-	public void Dispose() { }
+	public void Dispose()
+	{ }
 }
 
 /// <summary>A one-way in-memory pipe: what is written is read in the same chunks; disposing the writer ends it.</summary>
@@ -446,7 +454,8 @@ internal sealed class ChannelStream : Stream
 
 	public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-	public override void Flush() { }
+	public override void Flush()
+	{ }
 
 	protected override void Dispose(bool disposing)
 	{

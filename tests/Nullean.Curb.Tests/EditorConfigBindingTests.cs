@@ -22,7 +22,8 @@ public class EditorConfigBindingTests
 	{
 		// The whole premise of Curb: the csharp_* / dotnet_* surface is available verbatim, not just
 		// the handful of keys editorconfig models as typed properties.
-		var fs = WithEditorConfig("""
+		var fs = WithEditorConfig(
+			"""
 			root = true
 
 			[*.cs]
@@ -32,7 +33,8 @@ public class EditorConfigBindingTests
 			csharp_space_after_cast = false
 			csharp_preserve_single_line_blocks = true
 			dotnet_sort_system_directives_first = true
-			""");
+			"""
+		);
 
 		var config = new CurbEditorConfig(fs).For($"{Root}/src/Foo.cs");
 
@@ -46,7 +48,8 @@ public class EditorConfigBindingTests
 	[Test]
 	public async Task Later_sections_win()
 	{
-		var fs = WithEditorConfig("""
+		var fs = WithEditorConfig(
+			"""
 			root = true
 
 			[*.cs]
@@ -54,7 +57,8 @@ public class EditorConfigBindingTests
 
 			[Foo.cs]
 			csharp_space_after_cast = true
-			""");
+			"""
+		);
 
 		var config = new CurbEditorConfig(fs).For($"{Root}/src/Foo.cs");
 
@@ -65,14 +69,16 @@ public class EditorConfigBindingTests
 	[Test]
 	public async Task Resolves_typed_core_properties()
 	{
-		var fs = WithEditorConfig("""
+		var fs = WithEditorConfig(
+			"""
 			root = true
 
 			[*.cs]
 			indent_style = tab
 			indent_size = 4
 			max_line_length = 120
-			""");
+			"""
+		);
 
 		var config = new CurbEditorConfig(fs).For($"{Root}/src/Foo.cs");
 

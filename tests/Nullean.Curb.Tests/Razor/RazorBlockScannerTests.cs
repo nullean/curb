@@ -14,8 +14,7 @@ public class RazorBlockScannerTests
 	}
 
 	/// <summary>The inner text the formatter would be handed, or null for a refused block.</summary>
-	private static string? Inner(string source, RazorBlock block) =>
-		block.Refusal == RazorBlockRefusal.None ? source[block.InnerStart..block.InnerEnd] : null;
+	private static string? Inner(string source, RazorBlock block) => block.Refusal == RazorBlockRefusal.None ? source[block.InnerStart..block.InnerEnd] : null;
 
 	[Test]
 	public async Task The_inner_text_is_whole_lines_between_the_brace_lines()
@@ -172,8 +171,10 @@ public class RazorBlockScannerTests
 	public async Task A_block_shaped_line_inside_csharp_is_never_a_block(string source)
 	{
 		// The `@{ }` around the line is a block of its own; the `@code` line inside it is not one.
-		Scan(source).Where(block => block.Refusal == RazorBlockRefusal.None)
-			.Should().OnlyContain(block => block.Kind == RazorBlockKind.Statements && block.Directive == 0);
+		Scan(source)
+			.Where(block => block.Refusal == RazorBlockRefusal.None)
+			.Should()
+			.OnlyContain(block => block.Kind == RazorBlockKind.Statements && block.Directive == 0);
 		await Task.CompletedTask;
 	}
 

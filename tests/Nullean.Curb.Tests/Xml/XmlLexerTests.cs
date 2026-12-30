@@ -17,7 +17,8 @@ public class XmlLexerTests
 	[Test]
 	public async Task Every_kind_of_token_is_cut_where_expected()
 	{
-		const string source = "<?xml version=\"1.0\"?>\n<!DOCTYPE a [<!ENTITY e \"]>\">]>\n<a x = 'y' z=\"&amp;\"\n  ><!-- c --><?p d?><![CDATA[<]]>t&e;<b/></a  >";
+		const string source =
+			"<?xml version=\"1.0\"?>\n<!DOCTYPE a [<!ENTITY e \"]>\">]>\n<a x = 'y' z=\"&amp;\"\n  ><!-- c --><?p d?><![CDATA[<]]>t&e;<b/></a  >";
 		using var tokens = new XmlTokenBuffer();
 
 		XmlLexer.Lex(source, tokens, out var error).Should().BeTrue(error.Message);
@@ -45,7 +46,8 @@ public class XmlLexerTests
 			"Text:t&e;",
 			"StartTagOpen:<b",
 			"EmptyTagClose:/>",
-			"EndTag:</a  >");
+			"EndTag:</a  >"
+		);
 		tokens[1].Is(XmlTokenFlags.WhitespaceOnly).Should().BeTrue();
 		tokens[13].Is(XmlTokenFlags.HasNewLine).Should().BeTrue();
 		await Task.CompletedTask;
@@ -55,11 +57,16 @@ public class XmlLexerTests
 	public async Task Every_xml_file_in_this_repository_lexes_losslessly_and_formats_safely()
 	{
 		var root = RepositoryRoot();
-		var files = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
-			.Where(path => !path.Contains("/.git/", StringComparison.Ordinal) && !path.Contains("/.artifacts/", StringComparison.Ordinal)
-				&& !path.Contains("/bin/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal)
-				&& !path.Contains("/build/output/", StringComparison.Ordinal))
-			.Where(path => XmlOptions.ProfileFor(path) != XmlProfile.Generic || Path.GetFileName(path).Equals("nuget.config", StringComparison.OrdinalIgnoreCase))
+		var files = Directory
+			.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+			.Where(
+				path => !path.Contains("/.git/", StringComparison.Ordinal) && !path.Contains("/.artifacts/", StringComparison.Ordinal) &&
+					!path.Contains("/bin/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal) &&
+					!path.Contains("/build/output/", StringComparison.Ordinal)
+			)
+			.Where(
+				path => XmlOptions.ProfileFor(path) != XmlProfile.Generic || Path.GetFileName(path).Equals("nuget.config", StringComparison.OrdinalIgnoreCase)
+			)
 			.ToArray();
 
 		files.Should().NotBeEmpty();
@@ -110,7 +117,11 @@ public class XmlLexerTests
 				MaxBlankLines = random.Next(3),
 				AttributeIndent = (AttributeIndent)random.Next(4),
 				SpaceBeforeSelfClosingOption = (SelfClosingSpace)random.Next(3),
-				Layout = XmlOptions.DefaultLayout with { MaxLineLength = random.Next(2) == 0 ? LayoutOptions.Off : random.Next(8, 60), UseTabs = random.Next(4) == 0 },
+				Layout = XmlOptions.DefaultLayout with
+				{
+					MaxLineLength = random.Next(2) == 0 ? LayoutOptions.Off : random.Next(8, 60),
+					UseTabs = random.Next(4) == 0
+				},
 			};
 			var result = formatter.Format(source, options);
 			if (result.Status == FormatStatus.SyntaxError)
@@ -132,9 +143,37 @@ public class XmlLexerTests
 
 	private static readonly string[] Pieces =
 	[
-		"<a>", "</a>", "<b x=\"1\">", "</b>", "<c/>", "<c />", "<d\n  y='2'\n  z=\"3\"/>", " ", "\n", "\n\n\n", "\t", "  \n    ",
-		"text", "&amp;", "&#x41;", "<!-- c -->", "<!--\n  multi\n-->", "<?p q?>", "<![CDATA[ <x> ]]>", "\r\n",
-		"<e xml:space=\"preserve\">", "</e>", "<n:f xmlns:n=\"u\">", "</n:f>", "<", ">", "&", "\"", "'", "=", "/",
+		"<a>",
+		"</a>",
+		"<b x=\"1\">",
+		"</b>",
+		"<c/>",
+		"<c />",
+		"<d\n  y='2'\n  z=\"3\"/>",
+		" ",
+		"\n",
+		"\n\n\n",
+		"\t",
+		"  \n    ",
+		"text",
+		"&amp;",
+		"&#x41;",
+		"<!-- c -->",
+		"<!--\n  multi\n-->",
+		"<?p q?>",
+		"<![CDATA[ <x> ]]>",
+		"\r\n",
+		"<e xml:space=\"preserve\">",
+		"</e>",
+		"<n:f xmlns:n=\"u\">",
+		"</n:f>",
+		"<",
+		">",
+		"&",
+		"\"",
+		"'",
+		"=",
+		"/",
 	];
 
 	private static string Generate(Random random)

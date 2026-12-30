@@ -12,8 +12,9 @@ namespace Nullean.Curb.Tests.Formatting.Expressions;
 public class ReflowTests : FormattingTest
 {
 	[Test]
-	public Task Fits_exactly_at_the_width() => Unchanged(
-		"""
+	public Task Fits_exactly_at_the_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -22,11 +23,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 20");
+			editorConfig: "max_line_length = 20"
+		);
 
 	[Test]
-	public Task One_column_over_the_width_breaks() => Formats(
-		"""
+	public Task One_column_over_the_width_breaks() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -35,7 +38,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -46,11 +49,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 20");
+			editorConfig: "max_line_length = 20"
+		);
 
 	[Test]
-	public Task Parameter_list_breaks_one_per_line() => Formats(
-		"""
+	public Task Parameter_list_breaks_one_per_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Method(int alpha, int beta, int gamma)
@@ -58,7 +63,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Method(
@@ -69,11 +74,13 @@ public class ReflowTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: "max_line_length = 30");
+			editorConfig: "max_line_length = 30"
+		);
 
 	[Test]
-	public Task Collection_expression_breaks_one_per_line() => Formats(
-		"""
+	public Task Collection_expression_breaks_one_per_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -82,7 +89,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -96,11 +103,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 30");
+			editorConfig: "max_line_length = 30"
+		);
 
 	[Test]
-	public Task A_reassigned_collection_expression_breaks_the_same_way() => Formats(
-		"""
+	public Task A_reassigned_collection_expression_breaks_the_same_way() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -110,7 +119,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -125,7 +134,8 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 30");
+			editorConfig: "max_line_length = 30"
+		);
 
 	/// <summary>
 	/// A ternary breaks at its own <c>?</c> and <c>:</c>, one indent in from wherever it starts. Curb
@@ -133,8 +143,9 @@ public class ReflowTests : FormattingTest
 	/// they belong to. See <see href="https://github.com/nullean/curb/issues/34">issue #34</see>.
 	/// </summary>
 	[Test]
-	public Task A_ternary_initializer_indents_once_not_twice() => Formats(
-		"""
+	public Task A_ternary_initializer_indents_once_not_twice() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool condition)
@@ -143,7 +154,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(bool condition)
@@ -154,11 +165,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 
 	[Test]
-	public Task A_ternary_reassignment_indents_once_not_twice() => Formats(
-		"""
+	public Task A_ternary_reassignment_indents_once_not_twice() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private object value;
@@ -169,7 +182,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private object value;
@@ -182,11 +195,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 
 	[Test]
-	public Task Nested_calls_break_from_the_outside_in() => Formats(
-		"""
+	public Task Nested_calls_break_from_the_outside_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -195,7 +210,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -207,11 +222,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 34");
+			editorConfig: "max_line_length = 34"
+		);
 
 	[Test]
-	public Task A_wide_width_leaves_everything_alone() => Unchanged(
-		"""
+	public Task A_wide_width_leaves_everything_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -220,11 +237,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 200");
+			editorConfig: "max_line_length = 200"
+		);
 
 	[Test]
-	public Task Indentation_counts_toward_the_width() => Formats(
-		"""
+	public Task Indentation_counts_toward_the_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -236,7 +255,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -251,11 +270,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 28");
+			editorConfig: "max_line_length = 28"
+		);
 
 	[Test]
-	public Task An_argument_list_that_still_does_not_fit_when_broken() => Formats(
-		"""
+	public Task An_argument_list_that_still_does_not_fit_when_broken() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -264,7 +285,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -275,11 +296,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 16");
+			editorConfig: "max_line_length = 16"
+		);
 
 	[Test]
-	public Task Empty_argument_list_never_breaks() => Unchanged(
-		"""
+	public Task Empty_argument_list_never_breaks() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -288,11 +311,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 8");
+			editorConfig: "max_line_length = 8"
+		);
 
 	[Test]
-	public Task A_single_long_token_cannot_be_broken() => Unchanged(
-		"""
+	public Task A_single_long_token_cannot_be_broken() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -301,11 +326,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 10");
+			editorConfig: "max_line_length = 10"
+		);
 
 	[Test]
-	public Task Reflow_is_idempotent_at_a_narrow_width() => Unchanged(
-		"""
+	public Task Reflow_is_idempotent_at_a_narrow_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -318,11 +345,13 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 30");
+			editorConfig: "max_line_length = 30"
+		);
 
 	[Test]
-	public Task Width_applies_inside_a_nested_type() => Formats(
-		"""
+	public Task Width_applies_inside_a_nested_type() =>
+		Formats(
+			"""
 		public class Outer
 		{
 		    public class Inner
@@ -334,7 +363,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class Outer
 		{
 		    public class Inner
@@ -349,16 +378,18 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 28");
+			editorConfig: "max_line_length = 28"
+		);
 
 	// ---- an operand with its own layout stays attached to the operator that precedes it -----------
 
 	[Test]
-	public Task An_assignments_chain_rhs_stays_attached_and_breaks_at_its_own_dots() => Formats(
-		// Without BreaksWithoutHelp, the RHS hung on its own indented line — which then measured as
-		// fitting flat at that shallower indent, so the chain never broke at its own dots either: the
-		// assignment ate the only break the line needed.
-		"""
+	public Task An_assignments_chain_rhs_stays_attached_and_breaks_at_its_own_dots() =>
+		Formats(
+			// Without BreaksWithoutHelp, the RHS hung on its own indented line — which then measured as
+			// fitting flat at that shallower indent, so the chain never broke at its own dots either: the
+			// assignment ate the only break the line needed.
+			"""
 		public class C
 		{
 		    public void M()
@@ -367,7 +398,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -379,13 +410,15 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 60");
+			editorConfig: "max_line_length = 60"
+		);
 
 	[Test]
-	public Task A_discard_assignments_awaited_call_stays_attached() => Formats(
-		// BreaksWithoutHelp looks through the await to the call it wraps — the keyword adds no break
-		// opportunity of its own and hides none of the call's.
-		"""
+	public Task A_discard_assignments_awaited_call_stays_attached() =>
+		Formats(
+			// BreaksWithoutHelp looks through the await to the call it wraps — the keyword adds no break
+			// opportunity of its own and hides none of the call's.
+			"""
 		public class C
 		{
 		    public async Task M()
@@ -394,7 +427,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public async Task M()
@@ -408,13 +441,15 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 60");
+			editorConfig: "max_line_length = 60"
+		);
 
 	[Test]
-	public Task A_lambda_body_that_is_a_chain_stays_attached_to_its_arrow() => Formats(
-		// Same reasoning as OperandOnRight, one step further out: a lambda arrow is an operator like
-		// any other, and a body that is itself a chain has somewhere to break already.
-		"""
+	public Task A_lambda_body_that_is_a_chain_stays_attached_to_its_arrow() =>
+		Formats(
+			// Same reasoning as OperandOnRight, one step further out: a lambda arrow is an operator like
+			// any other, and a body that is itself a chain has somewhere to break already.
+			"""
 		public class C
 		{
 		    public void M()
@@ -423,7 +458,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -437,15 +472,17 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 45");
+			editorConfig: "max_line_length = 45"
+		);
 
 	[Test]
-	public Task A_lambda_body_that_is_an_assignment_stays_attached_to_its_arrow() => Formats(
-		// An assignment prints its own left side, operator and OperandOnRight-driven right side —
-		// `context.EnvironmentVariables[k] = v` needs the arrow attached to it the same way a chain
-		// body does, not hung on a line of its own only for the assignment to then decide its own
-		// break from a level it does not belong at.
-		"""
+	public Task A_lambda_body_that_is_an_assignment_stays_attached_to_its_arrow() =>
+		Formats(
+			// An assignment prints its own left side, operator and OperandOnRight-driven right side —
+			// `context.EnvironmentVariables[k] = v` needs the arrow attached to it the same way a chain
+			// body does, not hung on a line of its own only for the assignment to then decide its own
+			// break from a level it does not belong at.
+			"""
 		public class C
 		{
 		    public void M()
@@ -454,7 +491,7 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -466,5 +503,6 @@ public class ReflowTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 }

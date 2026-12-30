@@ -45,10 +45,7 @@ namespace Nullean.Curb.Tests.Cleanup;
 /// </remarks>
 public class CleanupCorpusTests
 {
-	private static string? Corpus =>
-		Environment.GetEnvironmentVariable("CURB_CLEANUP_CORPUS") is { Length: > 0 } path && Directory.Exists(path)
-			? path
-			: null;
+	private static string? Corpus => Environment.GetEnvironmentVariable("CURB_CLEANUP_CORPUS") is { Length: > 0 } path && Directory.Exists(path) ? path : null;
 
 	[Test]
 	public async Task No_wrong_verdict_produces_damage()
@@ -78,80 +75,77 @@ public class CleanupCorpusTests
 
 		var stopwatch = Stopwatch.StartNew();
 
-		Parallel.ForEach(
-			files,
-			new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
-			() => new CSharpCleaner(),
-			(path, state, cleaner) =>
+		Parallel.ForEach(files, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, () => new CSharpCleaner(), (
+			path,
+			state,
+			cleaner
+		) =>
+		{
+			string source;
+			try
 			{
-				string source;
-				try
-				{
-					source = File.ReadAllText(path);
-				}
-				catch (IOException)
-				{
-					return cleaner;
-				}
-
-				if (!CSharpSource.TryParse(source, out var parsed, out _))
-				{
-					Interlocked.Increment(ref unparsable);
-					return cleaner;
-				}
-
-				var diagnostics = Synthesise(path, parsed.Root, parsed.Text);
-				if (diagnostics.Count == 0)
-					return cleaner;
-
-				Interlocked.Increment(ref considered);
-
-				var result = cleaner.Clean(source, diagnostics);
-				Interlocked.Add(ref refused, result.Refusals.Count);
-
-				// 1. Verification is never allowed to fail. A declared delta that does not describe the edit
-				//    would show up here and nowhere else.
-				if (result.Status == CleanupStatus.VerificationFailed)
-				{
-					failures.Add($"{path}: verification failed — {result.Message}");
-					return cleaner;
-				}
-
-				if (!result.Changed || result.Text is null)
-					return cleaner;
-
-				Interlocked.Increment(ref changed);
-				Interlocked.Add(ref applied, result.Applied);
-
-				// 2. The output has to parse. Wrong verdicts make files that do not compile; none of them
-				//    may make a file the parser rejects.
-				if (!CSharpSource.TryParse(result.Text, out _, out var errors))
-				{
-					var detail = errors.Count > 0
-						? errors[0].GetMessage(System.Globalization.CultureInfo.InvariantCulture)
-						: "unknown";
-
-					failures.Add($"{path}: output does not parse — {detail}");
-					return cleaner;
-				}
-
-				// 3. The same diagnostics against the output describe a file that has moved, so every one of
-				//    them has to be refused. This is the node-kind gate, at corpus scale.
-				var second = cleaner.Clean(result.Text, diagnostics);
-				if (second.Changed)
-					failures.Add($"{path}: a second pass with the same stale diagnostics changed the file again");
-
+				source = File.ReadAllText(path);
+			}
+			catch (IOException)
+			{
 				return cleaner;
-			},
-			// Nothing to release: a cleaner owns no pooled buffers, unlike a formatter.
-			_ => { });
+			}
+
+			if (!CSharpSource.TryParse(source, out var parsed, out _))
+			{
+				Interlocked.Increment(ref unparsable);
+				return cleaner;
+			}
+
+			var diagnostics = Synthesise(path, parsed.Root, parsed.Text);
+			if (diagnostics.Count == 0)
+				return cleaner;
+
+			Interlocked.Increment(ref considered);
+
+			var result = cleaner.Clean(source, diagnostics);
+			Interlocked.Add(ref refused, result.Refusals.Count);
+
+			// 1. Verification is never allowed to fail. A declared delta that does not describe the edit
+			//    would show up here and nowhere else.
+			if (result.Status == CleanupStatus.VerificationFailed)
+			{
+				failures.Add($"{path}: verification failed — {result.Message}");
+				return cleaner;
+			}
+
+			if (!result.Changed || result.Text is null)
+				return cleaner;
+
+			Interlocked.Increment(ref changed);
+			Interlocked.Add(ref applied, result.Applied);
+
+			// 2. The output has to parse. Wrong verdicts make files that do not compile; none of them
+			//    may make a file the parser rejects.
+			if (!CSharpSource.TryParse(result.Text, out _, out var errors))
+			{
+				var detail = errors.Count > 0 ? errors[0].GetMessage(System.Globalization.CultureInfo.InvariantCulture) : "unknown";
+
+				failures.Add($"{path}: output does not parse — {detail}");
+				return cleaner;
+			}
+
+			// 3. The same diagnostics against the output describe a file that has moved, so every one of
+			//    them has to be refused. This is the node-kind gate, at corpus scale.
+			var second = cleaner.Clean(result.Text, diagnostics);
+			if (second.Changed)
+				failures.Add($"{path}: a second pass with the same stale diagnostics changed the file again");
+
+			return cleaner;
+		},
+		// Nothing to release: a cleaner owns no pooled buffers, unlike a formatter.
+		_ =>
+		{ });
 
 		stopwatch.Stop();
 
-		var summary =
-			$"corpus: {files.Length} file(s), {considered} with candidate sites, {unparsable} unparsable, "
-			+ $"{applied} fix(es) applied across {changed} file(s), {refused} refused, "
-			+ $"in {stopwatch.ElapsedMilliseconds}ms";
+		var summary = $"corpus: {files.Length} file(s), {considered} with candidate sites, {unparsable} unparsable, " +
+			$"{applied} fix(es) applied across {changed} file(s), {refused} refused, " + $"in {stopwatch.ElapsedMilliseconds}ms";
 
 		Console.WriteLine(summary);
 
@@ -276,8 +270,7 @@ public class CleanupCorpusTests
 	}
 
 	/// <summary>True when nothing but trivia separates two directives, which is what makes them one run.</summary>
-	private static bool Adjacent(UsingDirectiveSyntax left, UsingDirectiveSyntax right) =>
-		right.Span.Start >= left.Span.End;
+	private static bool Adjacent(UsingDirectiveSyntax left, UsingDirectiveSyntax right) => right.Span.Start >= left.Span.End;
 
 	private static IEnumerable<IReadOnlyList<UsingDirectiveSyntax>> UsingLists(SyntaxNode root)
 	{

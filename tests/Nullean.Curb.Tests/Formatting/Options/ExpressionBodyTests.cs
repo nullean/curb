@@ -27,8 +27,8 @@ public class ExpressionBodyTests : FormattingTest
 	// ---- the default ------------------------------------------------------------------------------
 
 	[Test]
-	public Task Bodies_are_left_as_written_without_the_key() => Unchanged(
-		"""
+	public Task Bodies_are_left_as_written_without_the_key() =>
+		Unchanged("""
 		public class C
 		{
 		    public int Get()
@@ -39,20 +39,23 @@ public class ExpressionBodyTests : FormattingTest
 		""");
 
 	[Test]
-	public Task False_does_not_turn_expression_bodies_back_into_blocks() => Unchanged(
-		"""
+	public Task False_does_not_turn_expression_bodies_back_into_blocks() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Get() => _x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = false");
+			editorConfig: "csharp_style_expression_bodied_methods = false"
+		);
 
 	// ---- what converts ----------------------------------------------------------------------------
 
 	[Test]
-	public Task A_single_return_becomes_an_expression_body() => WithAndWithout(
-		"""
+	public Task A_single_return_becomes_an_expression_body() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public int Get()
@@ -61,7 +64,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Get()
@@ -70,17 +73,19 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Get() => _x;
 		}
 		""",
-		Methods);
+			Methods
+		);
 
 	[Test]
-	public Task A_void_body_keeps_its_call() => Formats(
-		"""
+	public Task A_void_body_keeps_its_call() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Run()
@@ -89,17 +94,19 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Run() => Call();
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_throw_keeps_its_keyword() => Formats(
-		"""
+	public Task A_throw_keeps_its_keyword() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int Get()
@@ -108,17 +115,19 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Get() => throw new NotSupportedException();
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_constructor_converts_on_its_own_key() => Formats(
-		"""
+	public Task A_constructor_converts_on_its_own_key() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public C(int x)
@@ -127,17 +136,19 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public C(int x) => _x = x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_constructors = true");
+			editorConfig: "csharp_style_expression_bodied_constructors = true"
+		);
 
 	[Test]
-	public Task A_local_function_converts_on_its_own_key() => Formats(
-		"""
+	public Task A_local_function_converts_on_its_own_key() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -149,7 +160,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -158,11 +169,13 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_local_functions = true");
+			editorConfig: "csharp_style_expression_bodied_local_functions = true"
+		);
 
 	[Test]
-	public Task An_operator_converts_on_its_own_key() => Formats(
-		"""
+	public Task An_operator_converts_on_its_own_key() =>
+		Formats(
+			"""
 		public struct Point
 		{
 		    public static Point operator +(Point a, Point b)
@@ -171,21 +184,23 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public struct Point
 		{
 		    public static Point operator +(Point a, Point b) => new Point(a.X + b.X, a.Y + b.Y);
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_operators = true");
+			editorConfig: "csharp_style_expression_bodied_operators = true"
+		);
 
 	// ---- indexers ---------------------------------------------------------------------------------
 
 	// Issue #260: the key was bound and never applied. Each getter shape converts as `dotnet format style`
 	// (IDE0026) converts it, and an indexer with a setter keeps its accessors.
 	[Test]
-	public Task A_get_only_indexer_converts_whatever_its_getter_looks_like() => Formats(
-		"""
+	public Task A_get_only_indexer_converts_whatever_its_getter_looks_like() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int[] _data = new int[10];
@@ -214,7 +229,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int[] _data = new int[10];
@@ -228,11 +243,13 @@ public class ExpressionBodyTests : FormattingTest
 		    public int this[short i] => _data[i];
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_indexers = true");
+			editorConfig: "csharp_style_expression_bodied_indexers = true"
+		);
 
 	[Test]
-	public Task An_indexer_with_a_setter_keeps_its_accessors() => Unchanged(
-		"""
+	public Task An_indexer_with_a_setter_keeps_its_accessors() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int[] _data = new int[10];
@@ -244,11 +261,13 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_indexers = true");
+			editorConfig: "csharp_style_expression_bodied_indexers = true"
+		);
 
 	[Test]
-	public Task The_property_key_does_not_reach_an_indexer() => Unchanged(
-		"""
+	public Task The_property_key_does_not_reach_an_indexer() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int[] _data = new int[10];
@@ -259,15 +278,17 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true"
+		);
 
 	// ---- accessors and whole properties -------------------------------------------------------------
 
 	// Issue #16: after a trailing comment the converted arrow starts the next line one level in. The
 	// comment's break left it at the member's column, and the next run moved it a level in.
 	[Test]
-	public Task A_converted_property_after_a_trailing_comment_puts_its_arrow_one_level_in() => Formats(
-		"""
+	public Task A_converted_property_after_a_trailing_comment_puts_its_arrow_one_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    internal object Compilation // not for correctness
@@ -276,18 +297,20 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    internal object Compilation // not for correctness
 		        => null;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true"
+		);
 
 	[Test]
-	public Task A_converted_method_after_a_trailing_comment_puts_its_arrow_one_level_in() => Formats(
-		"""
+	public Task A_converted_method_after_a_trailing_comment_puts_its_arrow_one_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    int M() // note
@@ -296,21 +319,23 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    int M() // note
 		        => 1;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = true");
+			editorConfig: "csharp_style_expression_bodied_methods = true"
+		);
 
 	// The braces of a switch or an initializer in the converted body sit at the indent of the arrow's
 	// line, where dotnet format puts them. That line starts with the arrow the conversion wrote, and the
 	// braces took the member's line instead, a level to the left (found by the corpus while fixing #229).
 	[Test]
-	public Task Braces_in_a_method_converted_after_a_trailing_comment_follow_the_arrow_line() => Formats(
-		"""
+	public Task Braces_in_a_method_converted_after_a_trailing_comment_follow_the_arrow_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    void M() // note
@@ -331,7 +356,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    void M() // note
@@ -348,12 +373,14 @@ public class ExpressionBodyTests : FormattingTest
 		        }, references);
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = true");
+			editorConfig: "csharp_style_expression_bodied_methods = true"
+		);
 
 	[Test]
-	public Task Accessors_convert_without_the_property_collapsing() => Formats(
-		// Two accessors, so there is a setter to keep and the accessor list has to stay.
-		"""
+	public Task Accessors_convert_without_the_property_collapsing() =>
+		Formats(
+			// Two accessors, so there is a setter to keep and the accessor list has to stay.
+			"""
 		public class C
 		{
 		    public int Value
@@ -369,9 +396,9 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		// The accessor list stays opened out, as the author wrote it: with no width Curb never joins
-		// lines (issue #24), and converting the bodies is no reason to start.
-		"""
+			// The accessor list stays opened out, as the author wrote it: with no width Curb never joins
+			// lines (issue #24), and converting the bodies is no reason to start.
+			"""
 		public class C
 		{
 		    public int Value
@@ -381,12 +408,14 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_accessors = true");
+			editorConfig: "csharp_style_expression_bodied_accessors = true"
+		);
 
 	[Test]
-	public Task A_getter_only_property_collapses_entirely() => Formats(
-		// The wider rewrite: the accessor list's own braces and the `get` keyword go too.
-		"""
+	public Task A_getter_only_property_collapses_entirely() =>
+		Formats(
+			// The wider rewrite: the accessor list's own braces and the `get` keyword go too.
+			"""
 		public class C
 		{
 		    public int Value
@@ -398,19 +427,21 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Value => _x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true"
+		);
 
 	[Test]
-	public Task A_getter_that_already_used_an_arrow_collapses_too() => Formats(
-		// And adds no arrow of its own — the source's carries across, which is why the printer counts
-		// arrows rather than inferring them from the braces it dropped.
-		"""
+	public Task A_getter_that_already_used_an_arrow_collapses_too() =>
+		Formats(
+			// And adds no arrow of its own — the source's carries across, which is why the printer counts
+			// arrows rather than inferring them from the braces it dropped.
+			"""
 		public class C
 		{
 		    public int Value
@@ -419,29 +450,33 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Value => _x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true"
+		);
 
 	[Test]
-	public Task An_auto_property_is_not_a_candidate() => Unchanged(
-		"""
+	public Task An_auto_property_is_not_a_candidate() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Value { get; set; }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true"
+		);
 
 	// ---- what it refuses ----------------------------------------------------------------------------
 
 	[Test]
-	public Task Two_statements_are_left_alone() => Unchanged(
-		"""
+	public Task Two_statements_are_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Get()
@@ -451,23 +486,24 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task An_empty_body_is_left_alone() => Unchanged(
-		"""
+	public Task An_empty_body_is_left_alone() =>
+		Unchanged("""
 		public class C
 		{
 		    public void Run()
 		    {
 		    }
 		}
-		""",
-		editorConfig: Methods);
+		""", editorConfig: Methods);
 
 	[Test]
-	public Task A_bare_return_has_no_expression_to_move() => Unchanged(
-		"""
+	public Task A_bare_return_has_no_expression_to_move() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void Run()
@@ -476,13 +512,15 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_comment_inside_the_body_stops_it() => Unchanged(
-		// The braces are what the comment hangs off. Losing it is not a trade worth making for a
-		// shorter member, so the block stays.
-		"""
+	public Task A_comment_inside_the_body_stops_it() =>
+		Unchanged(
+			// The braces are what the comment hangs off. Losing it is not a trade worth making for a
+			// shorter member, so the block stays.
+			"""
 		public class C
 		{
 		    public int Get()
@@ -492,11 +530,13 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_directive_inside_the_body_stops_it() => Unchanged(
-		"""
+	public Task A_directive_inside_the_body_stops_it() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Get()
@@ -507,31 +547,35 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	// ---- when_on_single_line ------------------------------------------------------------------------
 
 	[Test]
-	public Task When_on_single_line_takes_a_block_the_author_kept_on_one_line() => Formats(
-		"""
+	public Task When_on_single_line_takes_a_block_the_author_kept_on_one_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int Get() { return _x; }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Get() => _x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = when_on_single_line");
+			editorConfig: "csharp_style_expression_bodied_methods = when_on_single_line"
+		);
 
 	[Test]
-	public Task When_on_single_line_leaves_a_block_spread_over_several() => Unchanged(
-		// Keyed on the source, which reflow cannot move. Asking whether the *result* would fit would
-		// let one run's width decide the next run's tokens.
-		"""
+	public Task When_on_single_line_leaves_a_block_spread_over_several() =>
+		Unchanged(
+			// Keyed on the source, which reflow cannot move. Asking whether the *result* would fit would
+			// let one run's width decide the next run's tokens.
+			"""
 		public class C
 		{
 		    public int Get()
@@ -540,14 +584,16 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = when_on_single_line");
+			editorConfig: "csharp_style_expression_bodied_methods = when_on_single_line"
+		);
 
 	// ---- the severity suffix -------------------------------------------------------------------------
 
 	[Test]
-	public Task A_severity_suffix_is_not_part_of_the_value() => Formats(
-		// `true:suggestion` is how these are written, and how the corpus writes them.
-		"""
+	public Task A_severity_suffix_is_not_part_of_the_value() =>
+		Formats(
+			// `true:suggestion` is how these are written, and how the corpus writes them.
+			"""
 		public class C
 		{
 		    public int Get()
@@ -556,21 +602,23 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Get() => _x;
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = true:suggestion");
+			editorConfig: "csharp_style_expression_bodied_methods = true:suggestion"
+		);
 	[Test]
-	public Task A_throwing_getter_collapses_in_one_pass() => Formats(
-		// Two rewrites that have to compose on the same run: the accessor-level one turns the block
-		// into `get => throw …`, and the property-level one collapses `{ get => … }` to `=> …`. The
-		// property printer recognised a returning block and an arrow but not a throwing block, so the
-		// first run did half the job and the second did the rest — a file that never settled, on 120
-		// roslyn files' worth of shapes like this.
-		"""
+	public Task A_throwing_getter_collapses_in_one_pass() =>
+		Formats(
+			// Two rewrites that have to compose on the same run: the accessor-level one turns the block
+			// into `get => throw …`, and the property-level one collapses `{ get => … }` to `=> …`. The
+			// property printer recognised a returning block and an arrow but not a throwing block, so the
+			// first run did half the job and the second did the rest — a file that never settled, on 120
+			// roslyn files' worth of shapes like this.
+			"""
 		public class C
 		{
 		    public int Count
@@ -582,13 +630,14 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Count => throw new System.NotImplementedException();
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true\ncsharp_style_expression_bodied_accessors = true");
+			editorConfig: "csharp_style_expression_bodied_properties = true\ncsharp_style_expression_bodied_accessors = true"
+		);
 
 	// ---- settling in one pass (issue #186) --------------------------------------------------------
 	//
@@ -629,12 +678,12 @@ public class ExpressionBodyTests : FormattingTest
 	public Task A_converted_switch_hugs_the_arrow_on_the_run_that_converts_it() => Formats(Switch, SwitchOnTheArrow, editorConfig: Methods);
 
 	[Test]
-	public Task A_converted_switch_hugs_the_arrow_at_a_width_too() =>
-		Formats(Switch, SwitchOnTheArrow, editorConfig: Methods + "\nmax_line_length = 140");
+	public Task A_converted_switch_hugs_the_arrow_at_a_width_too() => Formats(Switch, SwitchOnTheArrow, editorConfig: Methods + "\nmax_line_length = 140");
 
 	[Test]
-	public Task A_converted_switch_after_a_hugging_paren_follows_the_arrow_a_level_in() => Formats(
-		"""
+	public Task A_converted_switch_after_a_hugging_paren_follows_the_arrow_a_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public string Name(
@@ -649,7 +698,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string Name(
@@ -661,11 +710,13 @@ public class ExpressionBodyTests : FormattingTest
 		        };
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_converted_getter_switch_hugs_the_arrow() => Formats(
-		"""
+	public Task A_converted_getter_switch_hugs_the_arrow() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public string Kind
@@ -681,7 +732,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string Kind => _x switch
@@ -691,11 +742,13 @@ public class ExpressionBodyTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_properties = true\ncsharp_style_expression_bodied_accessors = true\nmax_line_length = 140");
+			editorConfig: "csharp_style_expression_bodied_properties = true\ncsharp_style_expression_bodied_accessors = true\nmax_line_length = 140"
+		);
 
 	[Test]
-	public Task A_converted_local_function_switch_hugs_the_arrow() => Formats(
-		"""
+	public Task A_converted_local_function_switch_hugs_the_arrow() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M()
@@ -713,7 +766,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M()
@@ -728,13 +781,15 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_local_functions = true");
+			editorConfig: "csharp_style_expression_bodied_local_functions = true"
+		);
 
 	[Test]
-	public Task A_converted_call_the_author_opened_out_starts_on_the_arrow_line() => Formats(
-		// The arrow takes over the line `return` was on, so the value stays where the author started it,
-		// as it does after an arrow the author wrote.
-		"""
+	public Task A_converted_call_the_author_opened_out_starts_on_the_arrow_line() =>
+		Formats(
+			// The arrow takes over the line `return` was on, so the value stays where the author started it,
+			// as it does after an arrow the author wrote.
+			"""
 		public class C
 		{
 		    public string Call(int a, int b)
@@ -752,7 +807,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string Call(int a, int b) => string.Join(
@@ -764,13 +819,15 @@ public class ExpressionBodyTests : FormattingTest
 		            nameof(x));
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_converted_property_pattern_keeps_its_braces_at_the_member_column() => Formats(
-		// On the arrow's line, a body indents its own continuation lines a level, but a property pattern's
-		// braces stay at the member's column, as they stay at the statement's after `return`.
-		"""
+	public Task A_converted_property_pattern_keeps_its_braces_at_the_member_column() =>
+		Formats(
+			// On the arrow's line, a body indents its own continuation lines a level, but a property pattern's
+			// braces stay at the member's column, as they stay at the statement's after `return`.
+			"""
 		public class C
 		{
 		    public bool M(object value)
@@ -783,7 +840,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public bool M(object value) => value is System.Version
@@ -793,14 +850,16 @@ public class ExpressionBodyTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: Methods);
+			editorConfig: Methods
+		);
 
 	[Test]
-	public Task A_converted_body_measures_its_semicolon_as_the_next_run_does() => Formats(
-		// Curb's own layout, at a width dotnet format has no opinion on. The conversion printed the `;`
-		// inside the body's group, where the next run prints it after the clause, so at this width the
-		// first run broke the ternary and the second joined it back.
-		"""
+	public Task A_converted_body_measures_its_semicolon_as_the_next_run_does() =>
+		Formats(
+			// Curb's own layout, at a width dotnet format has no opinion on. The conversion printed the `;`
+			// inside the body's group, where the next run prints it after the clause, so at this width the
+			// first run broke the ternary and the second joined it back.
+			"""
 		public class C
 		{
 		    private object value;
@@ -810,7 +869,7 @@ public class ExpressionBodyTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private object value;
@@ -819,5 +878,6 @@ public class ExpressionBodyTests : FormattingTest
 		        value = condition ? alpha : beta;
 		}
 		""",
-		editorConfig: Methods + "\nmax_line_length = 40");
+			editorConfig: Methods + "\nmax_line_length = 40"
+		);
 }

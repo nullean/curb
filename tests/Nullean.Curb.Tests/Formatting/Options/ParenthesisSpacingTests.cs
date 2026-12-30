@@ -22,8 +22,9 @@ public class ParenthesisSpacingTests : FormattingTest
 	// ---- csharp_space_between_parentheses: control_flow_statements -------------------------------
 
 	[Test]
-	public Task Control_flow_parentheses_hug_their_condition_by_default() => Unchanged(
-		"""
+	public Task Control_flow_parentheses_hug_their_condition_by_default() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -33,11 +34,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Control_flow_parentheses_can_be_spaced_open() => Formats(
-		"""
+	public Task Control_flow_parentheses_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -66,7 +69,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -95,7 +98,8 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = control_flow_statements");
+			editorConfig: "csharp_space_between_parentheses = control_flow_statements"
+		);
 
 	/// <summary>
 	/// An empty incrementor gets the one space inside <c>)</c>, not that plus the one after its
@@ -104,8 +108,9 @@ public class ParenthesisSpacingTests : FormattingTest
 	/// <see href="https://github.com/nullean/curb/issues/133">issue #133</see>.
 	/// </summary>
 	[Test]
-	public Task Control_flow_parentheses_around_an_empty_for_clause() => Formats(
-		"""
+	public Task Control_flow_parentheses_around_an_empty_for_clause() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool a, int i)
@@ -118,7 +123,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(bool a, int i)
@@ -131,11 +136,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = control_flow_statements");
+			editorConfig: "csharp_space_between_parentheses = control_flow_statements"
+		);
 
 	[Test]
-	public Task Catch_its_filter_and_do_while_count_as_control_flow() => Formats(
-		"""
+	public Task Catch_its_filter_and_do_while_count_as_control_flow() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -154,7 +161,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -173,11 +180,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = control_flow_statements");
+			editorConfig: "csharp_space_between_parentheses = control_flow_statements"
+		);
 
 	[Test]
-	public Task Control_flow_spacing_leaves_calls_and_casts_alone() => Formats(
-		"""
+	public Task Control_flow_spacing_leaves_calls_and_casts_alone() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -188,7 +197,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -199,13 +208,15 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = control_flow_statements");
+			editorConfig: "csharp_space_between_parentheses = control_flow_statements"
+		);
 
 	// ---- csharp_space_between_parentheses: expressions and type_casts ----------------------------
 
 	[Test]
-	public Task A_parenthesised_expression_can_be_spaced_open() => Formats(
-		"""
+	public Task A_parenthesised_expression_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -215,7 +226,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -225,11 +236,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = expressions");
+			editorConfig: "csharp_space_between_parentheses = expressions"
+		);
 
 	[Test]
-	public Task A_cast_can_be_spaced_open_without_moving_its_operand() => Formats(
-		"""
+	public Task A_cast_can_be_spaced_open_without_moving_its_operand() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -238,7 +251,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -247,11 +260,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = type_casts");
+			editorConfig: "csharp_space_between_parentheses = type_casts"
+		);
 
 	[Test]
-	public Task All_three_can_be_listed_together() => Formats(
-		"""
+	public Task All_three_can_be_listed_together() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -264,7 +279,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -277,11 +292,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = control_flow_statements,expressions,type_casts");
+			editorConfig: "csharp_space_between_parentheses = control_flow_statements,expressions,type_casts"
+		);
 
 	[Test]
-	public Task An_unrecognised_value_falls_back_to_no_spacing() => Unchanged(
-		"""
+	public Task An_unrecognised_value_falls_back_to_no_spacing() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -292,13 +309,15 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_parentheses = statements");
+			editorConfig: "csharp_space_between_parentheses = statements"
+		);
 
 	// ---- method declaration parentheses -----------------------------------------------------------
 
 	[Test]
-	public Task An_occupied_parameter_list_can_be_spaced_open() => Formats(
-		"""
+	public Task An_occupied_parameter_list_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x, string y)
@@ -311,7 +330,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M( int x, string y )
@@ -324,11 +343,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_declaration_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_declaration_parameter_list_parentheses = true"
+		);
 
 	[Test]
-	public Task An_empty_parameter_list_has_its_own_option() => Formats(
-		"""
+	public Task An_empty_parameter_list_has_its_own_option() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -337,7 +358,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty( )
@@ -346,11 +367,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_declaration_empty_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_declaration_empty_parameter_list_parentheses = true"
+		);
 
 	[Test]
-	public Task The_space_before_a_parameter_list_skips_lambdas() => Formats(
-		"""
+	public Task The_space_before_a_parameter_list_skips_lambdas() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -363,7 +386,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M (int x)
@@ -376,11 +399,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_declaration_name_and_open_parenthesis = true");
+			editorConfig: "csharp_space_between_method_declaration_name_and_open_parenthesis = true"
+		);
 
 	[Test]
-	public Task Declaration_options_leave_calls_alone() => Formats(
-		"""
+	public Task Declaration_options_leave_calls_alone() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -390,7 +415,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M( int x )
@@ -400,13 +425,15 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_declaration_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_declaration_parameter_list_parentheses = true"
+		);
 
 	// ---- method call parentheses -----------------------------------------------------------------
 
 	[Test]
-	public Task An_occupied_argument_list_can_be_spaced_open() => Formats(
-		"""
+	public Task An_occupied_argument_list_can_be_spaced_open() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -420,7 +447,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -434,11 +461,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_call_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_call_parameter_list_parentheses = true"
+		);
 
 	[Test]
-	public Task An_empty_argument_list_has_its_own_option() => Formats(
-		"""
+	public Task An_empty_argument_list_has_its_own_option() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -448,7 +477,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -458,11 +487,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_call_empty_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_call_empty_parameter_list_parentheses = true"
+		);
 
 	[Test]
-	public Task The_space_before_an_argument_list_covers_creations_and_attributes() => Formats(
-		"""
+	public Task The_space_before_an_argument_list_covers_creations_and_attributes() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Obsolete("x")]
@@ -475,7 +506,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Obsolete ("x")]
@@ -488,11 +519,13 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_call_name_and_opening_parenthesis = true");
+			editorConfig: "csharp_space_between_method_call_name_and_opening_parenthesis = true"
+		);
 
 	[Test]
-	public Task An_attribute_argument_list_is_a_call() => Formats(
-		"""
+	public Task An_attribute_argument_list_is_a_call() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Obsolete("x", true)]
@@ -501,7 +534,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Obsolete( "x", true )]
@@ -510,13 +543,15 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_between_method_call_parameter_list_parentheses = true");
+			editorConfig: "csharp_space_between_method_call_parameter_list_parentheses = true"
+		);
 
 	// ---- interaction with reflow -----------------------------------------------------------------
 
 	[Test]
-	public Task Inner_spacing_does_not_stop_an_argument_list_from_wrapping() => Formats(
-		"""
+	public Task Inner_spacing_does_not_stop_an_argument_list_from_wrapping() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -525,7 +560,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -538,14 +573,16 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 40
 		csharp_space_between_method_call_parameter_list_parentheses = true
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_argument_list_that_fits_keeps_its_spacing() => Formats(
-		"""
+	public Task An_argument_list_that_fits_keeps_its_spacing() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -554,7 +591,7 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -563,8 +600,9 @@ public class ParenthesisSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 60
 		csharp_space_between_method_call_parameter_list_parentheses = true
-		""");
+		"""
+		);
 }

@@ -45,7 +45,8 @@ public class ParsingTests
 	public async Task Accepts_C15_closed_modifier()
 	{
 		// Roslyn 5.6.0 rejected `closed` as a modifier (nullean/curb#92); 5.9.0+ accepts it.
-		const string source = """
+		const string source =
+			"""
 			namespace Demo;
 			public closed record class Foo(string Name);
 			public sealed record Bar(string Name) : Foo(Name);

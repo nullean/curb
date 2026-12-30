@@ -49,7 +49,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    </section>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Code_blocks_nest_like_elements() =>
@@ -90,7 +91,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    @* a comment *@
 			</ul>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Html_does_not_indent_its_head_and_body() =>
@@ -123,7 +125,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			</body>
 			</html>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task An_element_opened_mid_line_does_not_indent_the_line_it_continues_on() =>
@@ -140,7 +143,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    that wraps</a>.
 			</p>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Script_style_and_pre_content_is_left_as_written() =>
@@ -171,7 +175,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			</pre>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task An_indented_code_block_moves_to_its_nesting_and_its_csharp_follows() =>
@@ -189,7 +194,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			}
 			""",
 			editorConfig: "",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task A_directive_with_a_generic_type_is_not_a_tag() =>
@@ -206,31 +212,20 @@ public class RazorMarkupTests : RazorFormattingTest
 			    <p>@Users</p>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Markup_follows_indent_style() =>
-		Formats(
-			"<div>\n<p>x</p>\n</div>\n",
-			"<div>\n\t<p>x</p>\n</div>\n",
-			editorConfig: "indent_style = tab",
-			markup: RazorMarkup.Indent);
+		Formats("<div>\n<p>x</p>\n</div>\n", "<div>\n\t<p>x</p>\n</div>\n", editorConfig: "indent_style = tab", markup: RazorMarkup.Indent);
 
 	[Test]
 	public Task Engine_quirks_indent_by_tab_width_rather_than_indent_size() =>
-		Formats(
-			"<div>\n<p>x</p>\n</div>\n",
-			"<div>\n    <p>x</p>\n</div>\n",
-			editorConfig: "indent_size = 2\ntab_width = 4",
-			markup: RazorMarkup.EngineQuirks);
+		Formats("<div>\n<p>x</p>\n</div>\n", "<div>\n    <p>x</p>\n</div>\n", editorConfig: "indent_size = 2\ntab_width = 4", markup: RazorMarkup.EngineQuirks);
 
 	[Test]
 	public Task By_default_markup_indents_by_indent_size() =>
-		Formats(
-			"<div>\n<p>x</p>\n</div>\n",
-			"<div>\n  <p>x</p>\n</div>\n",
-			editorConfig: "indent_size = 2\ntab_width = 4",
-			markup: RazorMarkup.Indent);
+		Formats("<div>\n<p>x</p>\n</div>\n", "<div>\n  <p>x</p>\n</div>\n", editorConfig: "indent_size = 2\ntab_width = 4", markup: RazorMarkup.Indent);
 
 	[Test]
 	public Task A_closing_tag_that_closes_nothing_leaves_the_markup_as_written() =>
@@ -241,17 +236,15 @@ public class RazorMarkupTests : RazorFormattingTest
 			</span>
 			""",
 			"markup left as written, </span> does not close the element it is in",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task An_element_left_open_leaves_the_markup_as_written() =>
-		Rejects(
-			"""
+		Rejects("""
 			<div>
 			  <p>x</p>
-			""",
-			"markup left as written, <div> is never closed",
-			markup: RazorMarkup.Indent);
+			""", "markup left as written, <div> is never closed", markup: RazorMarkup.Indent);
 
 	private const string Attributes =
 		"""
@@ -295,7 +288,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    >text</p>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Engine_quirks_align_attributes_with_a_tag_that_has_none_on_its_line() =>
@@ -319,7 +313,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    >text</p>
 			</div>
 			""",
-			markup: RazorMarkup.EngineQuirks);
+			markup: RazorMarkup.EngineQuirks
+		);
 
 	[Test]
 	public Task Indent_by_one_puts_continued_attributes_a_level_in_from_the_tags_line() =>
@@ -344,7 +339,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			</div>
 			""",
 			editorConfig: "razor_attribute_indent_style = indent_by_one",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Indent_by_two_puts_continued_attributes_two_levels_in() =>
@@ -369,7 +365,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			</div>
 			""",
 			editorConfig: "razor_attribute_indent_style = indent_by_two",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Csharp_in_a_value_moves_with_its_tag_and_text_in_a_value_is_kept() =>
@@ -400,7 +397,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			    />
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task An_explicit_expression_in_any_attributes_value_moves_with_its_tag() =>
@@ -417,7 +415,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			                  ? "busy" : "idle")">x</p>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Csharp_in_a_directive_attributes_value_moves_with_its_tag() =>
@@ -436,7 +435,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			            class="x">y</button>
 			</div>
 			""",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task A_tab_indented_tag_is_measured_by_tab_width_when_its_csharp_moves() =>
@@ -444,7 +444,8 @@ public class RazorMarkupTests : RazorFormattingTest
 			"<div>\n\t\t<button @onclick=\"@(() => Show(1,\n\t\t\t\t2))\">y</button>\n</div>\n",
 			"<div>\n    <button @onclick=\"@(() => Show(1,\n            2))\">y</button>\n</div>\n",
 			editorConfig: "tab_width = 4",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
 	public Task Aligned_attributes_use_tabs_then_spaces() =>
@@ -452,12 +453,11 @@ public class RazorMarkupTests : RazorFormattingTest
 			"<div>\n<button class=\"btn\" type=\"button\"\n@onclick=\"Go\">\nGo\n</button>\n<input @bind=\"x\"\n@bind:after=\"Done\" />\n</div>\n",
 			"<div>\n\t<button class=\"btn\" type=\"button\"\n\t\t\t@onclick=\"Go\">\n\t\tGo\n\t</button>\n\t<input @bind=\"x\"\n\t\t   @bind:after=\"Done\" />\n</div>\n",
 			editorConfig: "indent_style = tab\ntab_width = 4",
-			markup: RazorMarkup.Indent);
+			markup: RazorMarkup.Indent
+		);
 
 	[Test]
-	public Task Without_the_key_markup_is_left_as_written() =>
-		Unchanged(
-			"""
+	public Task Without_the_key_markup_is_left_as_written() => Unchanged("""
 			<div>
 			<p>x</p>
 			</div>

@@ -4,8 +4,9 @@ namespace Nullean.Curb.Tests.Formatting.Statements;
 public class SwitchTests : FormattingTest
 {
 	[Test]
-	public Task Switch_with_cases() => Unchanged(
-		"""
+	public Task Switch_with_cases() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -21,11 +22,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Case_keyword_keeps_its_space() => Formats(
-		"""
+	public Task Case_keyword_keeps_its_space() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -39,7 +42,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -52,11 +55,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Default_case() => Unchanged(
-		"""
+	public Task Default_case() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -72,11 +77,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Several_labels_on_one_section() => Unchanged(
-		"""
+	public Task Several_labels_on_one_section() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -90,15 +97,17 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <remarks>
 	/// The extra level is <c>csharp_indent_case_contents_when_block</c>, whose default is true:
 	/// when a case body is a block, both the braces and their contents indent under the label.
 	/// </remarks>
 	[Test]
-	public Task Case_with_a_braced_block_indents_the_braces_too() => Unchanged(
-		"""
+	public Task Case_with_a_braced_block_indents_the_braces_too() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -114,11 +123,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Empty_switch() => Unchanged(
-		"""
+	public Task Empty_switch() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -128,11 +139,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Pattern_case_label() => Unchanged(
-		"""
+	public Task Pattern_case_label() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -148,11 +161,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Case_label_with_a_when_clause() => Unchanged(
-		"""
+	public Task Case_label_with_a_when_clause() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -165,11 +180,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Case_returning_instead_of_breaking() => Unchanged(
-		"""
+	public Task Case_returning_instead_of_breaking() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -183,11 +200,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Switch_expression() => Unchanged(
-		"""
+	public Task Switch_expression() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string M(int value)
@@ -200,11 +219,13 @@ public class SwitchTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Switch_expression_with_patterns() => Unchanged(
-		"""
+	public Task Switch_expression_with_patterns() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string M(object value)
@@ -218,11 +239,13 @@ public class SwitchTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Switch_expression_arms_go_one_per_line() => Formats(
-		"""
+	public Task Switch_expression_arms_go_one_per_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public string M(int value)
@@ -231,7 +254,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string M(int value)
@@ -243,11 +266,13 @@ public class SwitchTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Switch_expression_with_a_throw_arm() => Unchanged(
-		"""
+	public Task Switch_expression_with_a_throw_arm() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string M(int value)
@@ -259,11 +284,13 @@ public class SwitchTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_switch() => Unchanged(
-		"""
+	public Task Nested_switch() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int outer, int inner)
@@ -281,11 +308,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Comment_inside_a_switch_section() => Unchanged(
-		"""
+	public Task Comment_inside_a_switch_section() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -299,14 +328,16 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Issue #238: a switch expression that is a lambda's body keeps a brace the author put on a line of its
 	// own at their offset, with the arms one level in from it, as dotnet format leaves it.
 
 	[Test]
-	public Task A_switch_lambda_body_keeps_the_offset_its_brace_was_given() => Unchanged(
-		"""
+	public Task A_switch_lambda_body_keeps_the_offset_its_brace_was_given() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public bool N(int[] xs)
@@ -339,11 +370,13 @@ public class SwitchTests : FormattingTest
 		                }.Equals(true));
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_switch_lambda_body_brace_lines_its_arms_and_closing_brace_up_from_it() => Formats(
-		"""
+	public Task A_switch_lambda_body_brace_lines_its_arms_and_closing_brace_up_from_it() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public bool N(int[] xs)
@@ -357,7 +390,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public bool N(int[] xs)
@@ -370,11 +403,13 @@ public class SwitchTests : FormattingTest
 		        return false;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_switch_elsewhere_in_a_lambda_body_still_takes_its_lines_indent() => Formats(
-		"""
+	public Task A_switch_elsewhere_in_a_lambda_body_still_takes_its_lines_indent() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -394,7 +429,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -413,11 +448,13 @@ public class SwitchTests : FormattingTest
 		        });
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Deterministic_layout_still_places_a_switch_lambda_body_brace() => Formats(
-		"""
+	public Task Deterministic_layout_still_places_a_switch_lambda_body_brace() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public bool N(int[] xs)
@@ -431,7 +468,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public bool N(int[] xs)
@@ -448,7 +485,8 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	/// <summary>
 	/// A comment after the last section's statements goes where those statements are, as dotnet format puts
@@ -456,8 +494,9 @@ public class SwitchTests : FormattingTest
 	/// <see href="https://github.com/nullean/curb/issues/230">issue #230</see>.
 	/// </summary>
 	[Test]
-	public Task A_comment_at_the_end_of_the_last_section_goes_with_its_statements() => Formats(
-		"""
+	public Task A_comment_at_the_end_of_the_last_section_goes_with_its_statements() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int x)
@@ -506,8 +545,8 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C
 		{
 		    public int M(int x)
@@ -555,15 +594,17 @@ public class SwitchTests : FormattingTest
 		        return 0;
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// The comment follows the indent options of the statements it goes with: a block's
 	/// <c>csharp_indent_case_contents_when_block</c>, anything else's <c>csharp_indent_case_contents</c>.
 	/// </summary>
 	[Test]
-	public Task A_comment_at_the_end_of_the_last_section_follows_the_case_contents_options() => WithAndWithout(
-		"""
+	public Task A_comment_at_the_end_of_the_last_section_follows_the_case_contents_options() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public int M(int x)
@@ -587,7 +628,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int x)
@@ -611,7 +652,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int x)
@@ -635,15 +676,17 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		opinionConfig: "csharp_indent_case_contents_when_block = false",
-		editorConfig: "csharp_indent_case_contents = false");
+			opinionConfig: "csharp_indent_case_contents_when_block = false",
+			editorConfig: "csharp_indent_case_contents = false"
+		);
 
 	// Issue #254: a `switch` keyword the author put below its governing expression stays on its own line,
 	// moved as far as the statement's first line moved, as dotnet format leaves it.
 
 	[Test]
-	public Task A_switch_keyword_on_a_line_of_its_own_stays_there() => Formats(
-		"""
+	public Task A_switch_keyword_on_a_line_of_its_own_stays_there() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int P => Q
@@ -688,7 +731,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int P => Q
@@ -732,11 +775,13 @@ public class SwitchTests : FormattingTest
 		        return a + c;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_brace_kept_on_a_switch_line_of_its_own_indents_the_arms_from_that_line() => Formats(
-		"""
+	public Task A_brace_kept_on_a_switch_line_of_its_own_indents_the_arms_from_that_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int s)
@@ -753,7 +798,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C {
 		    public int M(int s) {
 		        var a = s
@@ -768,11 +813,13 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_open_brace = none");
+			editorConfig: "csharp_new_line_before_open_brace = none"
+		);
 
 	[Test]
-	public Task Deterministic_layout_joins_a_switch_keyword_onto_its_expression() => Formats(
-		"""
+	public Task Deterministic_layout_joins_a_switch_keyword_onto_its_expression() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int s)
@@ -787,7 +834,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int s)
@@ -801,15 +848,17 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// An operand switch and a query's `select` switch in a lambda body, and a brace left on the `switch`
 	// line, take the indent of the line the governing expression starts on, as dotnet format places them.
 	// These came out a level deeper before the #229 fix and are kept here so they stay put.
 
 	[Test]
-	public Task An_operand_or_select_switch_takes_its_governing_lines_indent() => Formats(
-		"""
+	public Task An_operand_or_select_switch_takes_its_governing_lines_indent() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int[] xs)
@@ -839,7 +888,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int[] xs)
@@ -869,13 +918,15 @@ public class SwitchTests : FormattingTest
 		                };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// A break just inside the parentheses stays, as an `if` condition's does, and a `)` on a line of its own
 	// keeps its column. Curb joined both (issue #338).
 	[Test]
-	public Task A_break_inside_the_switch_parentheses_is_kept() => Formats(
-		"""
+	public Task A_break_inside_the_switch_parentheses_is_kept() =>
+		Formats(
+			"""
 		public class C
 		{
 		      public void M(int x)
@@ -893,7 +944,7 @@ public class SwitchTests : FormattingTest
 		      }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -910,11 +961,13 @@ public class SwitchTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_switch_header_is_joined_under_a_width() => Formats(
-		"""
+	public Task A_switch_header_is_joined_under_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -926,7 +979,7 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -937,5 +990,6 @@ public class SwitchTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 }

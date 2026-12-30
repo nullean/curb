@@ -15,8 +15,9 @@ public class SameLineBraceTests : FormattingTest
 	private const string Tabs = Braces + "\nindent_style = tab\ntab_width = 4\nindent_size = 4";
 
 	[Test]
-	public Task A_property_pattern_in_an_if_condition_keeps_its_members_one_level_in() => Unchanged(
-		"""
+	public Task A_property_pattern_in_an_if_condition_keeps_its_members_one_level_in() =>
+		Unchanged(
+			"""
 		class C
 		{
 		    bool M(object o)
@@ -32,16 +33,20 @@ public class SameLineBraceTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Braces);
+			editorConfig: Braces
+		);
 
 	[Test]
-	public Task A_property_pattern_in_an_if_condition_keeps_its_members_one_level_in_with_tabs() => Unchanged(
-		"class C\n{\n\tbool M(object o)\n\t{\n\t\tif (o is Node {\n\t\t\tName: \"x\",\n\t\t\tIsStatic: true\n\t\t} node)\n\t\t{\n\t\t\treturn node.Items != null;\n\t\t}\n\t\treturn false;\n\t}\n}",
-		editorConfig: Tabs);
+	public Task A_property_pattern_in_an_if_condition_keeps_its_members_one_level_in_with_tabs() =>
+		Unchanged(
+			"class C\n{\n\tbool M(object o)\n\t{\n\t\tif (o is Node {\n\t\t\tName: \"x\",\n\t\t\tIsStatic: true\n\t\t} node)\n\t\t{\n\t\t\treturn node.Items != null;\n\t\t}\n\t\treturn false;\n\t}\n}",
+			editorConfig: Tabs
+		);
 
 	[Test]
-	public Task A_creation_or_lambda_ending_an_if_condition_keeps_its_block_one_level_in() => Unchanged(
-		"""
+	public Task A_creation_or_lambda_ending_an_if_condition_keeps_its_block_one_level_in() =>
+		Unchanged(
+			"""
 		class C
 		{
 		    bool M(List<int> list)
@@ -63,11 +68,13 @@ public class SameLineBraceTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Braces);
+			editorConfig: Braces
+		);
 
 	[Test]
-	public Task A_block_lambda_as_a_tuple_element_in_an_argument_keeps_its_body_one_level_in() => Unchanged(
-		"""
+	public Task A_block_lambda_as_a_tuple_element_in_an_argument_keeps_its_body_one_level_in() =>
+		Unchanged(
+			"""
 		class C
 		{
 		    void M(List<(int, Func<int>)> list)
@@ -80,15 +87,20 @@ public class SameLineBraceTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Braces);
+			editorConfig: Braces
+		);
 
 	[Test]
-	public Task A_block_lambda_as_a_tuple_element_in_an_argument_keeps_its_body_one_level_in_with_tabs() => Unchanged(
-		"class C\n{\n\tvoid M(List<(int, Func<int>)> list)\n\t{\n\t\tlist.Add((1, () => {\n\t\t\tint x = 1;\n\t\t\treturn x;\n\t\t}\n\t\t));\n\t}\n}",
-		editorConfig: Tabs);
+	public Task A_block_lambda_as_a_tuple_element_in_an_argument_keeps_its_body_one_level_in_with_tabs() =>
+		Unchanged(
+			"class C\n{\n\tvoid M(List<(int, Func<int>)> list)\n\t{\n\t\tlist.Add((1, () => {\n\t\t\tint x = 1;\n\t\t\treturn x;\n\t\t}\n\t\t));\n\t}\n}",
+			editorConfig: Tabs
+		);
 
 	[Test]
-	public Task An_anonymous_type_after_select_keeps_the_alignment_of_its_query() => Unchanged(
-		"class C\n{\n\tobject M(int[] xs)\n\t{\n\t\treturn from x in xs\n\t\t\t   where x > 0\n\t\t\t   select new {\n\t\t\t\t   A = x,\n\t\t\t\t   B = Math.Abs(x)\n\t\t\t   };\n\t}\n}",
-		editorConfig: Tabs);
+	public Task An_anonymous_type_after_select_keeps_the_alignment_of_its_query() =>
+		Unchanged(
+			"class C\n{\n\tobject M(int[] xs)\n\t{\n\t\treturn from x in xs\n\t\t\t   where x > 0\n\t\t\t   select new {\n\t\t\t\t   A = x,\n\t\t\t\t   B = Math.Abs(x)\n\t\t\t   };\n\t}\n}",
+			editorConfig: Tabs
+		);
 }

@@ -37,11 +37,18 @@ public class FSharpRunTests
 			}
 		}
 
-		public LanguageRegistry Languages() =>
-			LanguageRegistry.Default(Fs, Fantomas, new ToolEnvironment(name => Variables.GetValueOrDefault(name), Home));
+		public LanguageRegistry Languages() => LanguageRegistry.Default(Fs, Fantomas, new ToolEnvironment(name => Variables.GetValueOrDefault(name), Home));
 
 		public FormattingRunSummary Run(bool write, string? cache = null, string? unformattedList = null, CancellationToken cancellationToken = default) =>
-			FormattingRun.Execute(Fs, Root, write, cachePath: cache, unformattedListPath: unformattedList, languages: Languages(), cancellationToken: cancellationToken);
+			FormattingRun.Execute(
+				Fs,
+				Root,
+				write,
+				cachePath: cache,
+				unformattedListPath: unformattedList,
+				languages: Languages(),
+				cancellationToken: cancellationToken
+			);
 
 		/// <summary>Runs, and hands back what the F# language said once for the run.</summary>
 		public (FormattingRunSummary Summary, IReadOnlyCollection<string> Errors) RunReporting(bool write)
@@ -88,8 +95,12 @@ public class FSharpRunTests
 		summary.Changed.Should().Be(1);
 		summary.ExitCode.Should().Be(0);
 		repo.Read("A.fs").Should().Be("let x = 1\n");
-		repo.Fantomas.Requests.Select(r => r.Source).Should().Equal(["let  x =  1\n", "let x = 1\n"],
-			"the formatted text goes back to the daemon before it is believed");
+		repo
+			.Fantomas
+			.Requests
+			.Select(r => r.Source)
+			.Should()
+			.Equal(["let  x =  1\n", "let x = 1\n"], "the formatted text goes back to the daemon before it is believed");
 		await Task.CompletedTask;
 	}
 
@@ -374,9 +385,13 @@ public class FSharpRunTests
 		repo.Add("A.fs", "let  x = 1\n");
 		repo.Add("C.cs", "class  C { }\n");
 
-		var summary = FormattingRun.Execute(repo.Fs, Root, write: true,
+		var summary = FormattingRun.Execute(
+			repo.Fs,
+			Root,
+			write: true,
 			explicitFiles: [$"{Root}/A.fs", $"{Root}/C.cs"],
-			languages: LanguageRegistry.FSharpOnly(repo.Fs, repo.Fantomas, new ToolEnvironment(_ => null, Home)));
+			languages: LanguageRegistry.FSharpOnly(repo.Fs, repo.Fantomas, new ToolEnvironment(_ => null, Home))
+		);
 
 		summary.Files.Should().Be(1);
 		repo.Read("A.fs").Should().Be("let x = 1\n");
@@ -580,8 +595,12 @@ public class FSharpRunTests
 		fs.AddFile($"{Root}/B.boom", new MockFileData("b\n"));
 		fs.AddFile($"{Root}/C.cs", new MockFileData("class C { }\n"));
 
-		var summary = FormattingRun.Execute(fs, Root, write: true, languages: new LanguageRegistry(
-			Nullean.Curb.Cli.Languages.CSharp.CSharpLanguage.Instance, new Boom()));
+		var summary = FormattingRun.Execute(
+			fs,
+			Root,
+			write: true,
+			languages: new LanguageRegistry(Nullean.Curb.Cli.Languages.CSharp.CSharpLanguage.Instance, new Boom())
+		);
 
 		summary.Failed.Should().Be(2);
 		summary.ExitCode.Should().Be(3);
@@ -596,7 +615,10 @@ public class FSharpRunTests
 
 		public string[] Extensions { get; } = [".boom"];
 
-		public LanguageOptions BindOptions(global::EditorConfig.Core.FileConfiguration configuration, global::Nullean.Curb.EditorConfig.CurbEditorConfig editorConfig) => new Options();
+		public LanguageOptions BindOptions(
+			global::EditorConfig.Core.FileConfiguration configuration,
+			global::Nullean.Curb.EditorConfig.CurbEditorConfig editorConfig
+		) => new Options();
 
 		public bool SkipSource(string source) => false;
 

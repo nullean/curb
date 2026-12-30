@@ -142,8 +142,7 @@ public class FormattingCacheTests
 		cache.IsFixedPoint("/repo/A.cs", Content, Options).Should().BeTrue();
 		cache.Save();
 
-		FormattingCache.Load(fs, CachePath, Now.AddDays(12)).Count
-			.Should().Be(1, "it was last seen on day six, not day zero");
+		FormattingCache.Load(fs, CachePath, Now.AddDays(12)).Count.Should().Be(1, "it was last seen on day six, not day zero");
 		await Task.CompletedTask;
 	}
 

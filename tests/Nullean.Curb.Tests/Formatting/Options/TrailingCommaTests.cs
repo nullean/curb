@@ -32,8 +32,9 @@ public class TrailingCommaTests : FormattingTest
 	// ---- the default ------------------------------------------------------------------------------
 
 	[Test]
-	public Task Nothing_happens_unless_asked() => Unchanged(
-		"""
+	public Task Nothing_happens_unless_asked() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -42,13 +43,15 @@ public class TrailingCommaTests : FormattingTest
 		        2
 		    };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_existing_trailing_comma_is_kept_by_default() => Unchanged(
-		// The default preserves what the author wrote in both directions, so a repository that already
-		// uses trailing commas keeps them without setting anything.
-		"""
+	public Task An_existing_trailing_comma_is_kept_by_default() =>
+		Unchanged(
+			// The default preserves what the author wrote in both directions, so a repository that already
+			// uses trailing commas keeps them without setting anything.
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -57,13 +60,15 @@ public class TrailingCommaTests : FormattingTest
 		        2,
 		    };
 		}
-		""");
+		"""
+		);
 
 	// ---- multiline --------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_broken_initializer_gains_one() => WithAndWithout(
-		"""
+	public Task A_broken_initializer_gains_one() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -73,7 +78,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -83,7 +88,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -93,36 +98,40 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		Multiline);
+			Multiline
+		);
 
 	[Test]
-	public Task An_enum_body_gains_one() => WithAndWithout(
-		"""
+	public Task An_enum_body_gains_one() =>
+		WithAndWithout(
+			"""
 		public enum E
 		{
 		    Alpha,
 		    Beta
 		}
 		""",
-		"""
+			"""
 		public enum E
 		{
 		    Alpha,
 		    Beta
 		}
 		""",
-		"""
+			"""
 		public enum E
 		{
 		    Alpha,
 		    Beta,
 		}
 		""",
-		Multiline);
+			Multiline
+		);
 
 	[Test]
-	public Task A_switch_expression_gains_one() => WithAndWithout(
-		"""
+	public Task A_switch_expression_gains_one() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public int M(int x) => x switch
@@ -132,7 +141,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int x) => x switch
@@ -142,7 +151,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int x) => x switch
@@ -152,11 +161,13 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		Multiline);
+			Multiline
+		);
 
 	[Test]
-	public Task An_anonymous_type_gains_one() => WithAndWithout(
-		"""
+	public Task An_anonymous_type_gains_one() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public void M()
@@ -169,7 +180,7 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -182,7 +193,7 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -195,31 +206,35 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		Multiline);
+			Multiline
+		);
 
 	[Test]
-	public Task A_list_that_stays_on_one_line_does_not() => Unchanged(
-		// `multiline` means what it says. The flat rendering is the other option's business.
-		"""
+	public Task A_list_that_stays_on_one_line_does_not() =>
+		Unchanged(
+			// `multiline` means what it says. The flat rendering is the other option's business.
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[] { 1, 2 };
 		}
 		""",
-		editorConfig: Multiline);
+			editorConfig: Multiline
+		);
 
 	[Test]
-	public Task The_decision_follows_the_printed_layout_not_the_source() => Formats(
-		// This list arrives on one line and leaves on several, and the comma follows the layout it ends
-		// up with. Whether it breaks is reflow's answer, taken on this same run, which is why the comma
-		// goes in as an IfBreak against the list's own group rather than being chosen from the source.
-		"""
+	public Task The_decision_follows_the_printed_layout_not_the_source() =>
+		Formats(
+			// This list arrives on one line and leaves on several, and the comma follows the layout it ends
+			// up with. Whether it breaks is reflow's answer, taken on this same run, which is why the comma
+			// goes in as an IfBreak against the list's own group rather than being chosen from the source.
+			"""
 		public class C
 		{
 		    private static readonly string[] Values = new[] { "alpha", "beta", "gamma", "delta" };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly string[] Values = new[]
@@ -231,37 +246,41 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "max_line_length = 60\n" + Multiline);
+			editorConfig: "max_line_length = 60\n" + Multiline
+		);
 
 	// ---- singleline -------------------------------------------------------------------------------
 
 	[Test]
-	public Task The_singleline_option_covers_the_flat_rendering() => WithAndWithout(
-		"""
+	public Task The_singleline_option_covers_the_flat_rendering() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[] { 1, 2 };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[] { 1, 2 };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[] { 1, 2, };
 		}
 		""",
-		Singleline);
+			Singleline
+		);
 
 	[Test]
-	public Task The_two_options_are_independent() => Formats(
-		// Singleline alone: flat lists get one, broken ones lose theirs. An odd state to want, but it
-		// is one ReSharper allows, and it is the reason these are two keys rather than one.
-		"""
+	public Task The_two_options_are_independent() =>
+		Formats(
+			// Singleline alone: flat lists get one, broken ones lose theirs. An odd state to want, but it
+			// is one ReSharper allows, and it is the reason these are two keys rather than one.
+			"""
 		public class C
 		{
 		    private static readonly int[] Flat = new[] { 1, 2 };
@@ -272,7 +291,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Flat = new[] { 1, 2, };
@@ -283,11 +302,13 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: Singleline);
+			editorConfig: Singleline
+		);
 
 	[Test]
-	public Task Both_together_mean_always() => Formats(
-		"""
+	public Task Both_together_mean_always() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private static readonly int[] Flat = new[] { 1, 2 };
@@ -298,7 +319,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Flat = new[] { 1, 2, };
@@ -309,14 +330,16 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: Multiline + "\n" + Singleline);
+			editorConfig: Multiline + "\n" + Singleline
+		);
 
 	[Test]
-	public Task Setting_it_false_removes_one_the_author_wrote() => Formats(
-		// Explicitly false is an instruction, not an absence. This is the direction that makes the rule
-		// canonicalising rather than merely permissive: with the key set either way, the two spellings
-		// of the same list converge on one.
-		"""
+	public Task Setting_it_false_removes_one_the_author_wrote() =>
+		Formats(
+			// Explicitly false is an instruction, not an absence. This is the direction that makes the rule
+			// canonicalising rather than merely permissive: with the key set either way, the two spellings
+			// of the same list converge on one.
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -326,7 +349,7 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -336,15 +359,17 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "csharp_trailing_comma_in_multiline_lists = false\n" + Singleline);
+			editorConfig: "csharp_trailing_comma_in_multiline_lists = false\n" + Singleline
+		);
 
 	// ---- the constructs that forbid one -----------------------------------------------------------
 
 	[Test]
-	public Task An_argument_list_never_gets_one() => Formats(
-		// `Call(a, b,)` does not compile. Both keys are on and the list is broken, which is exactly the
-		// condition that produces a comma everywhere it is legal.
-		"""
+	public Task An_argument_list_never_gets_one() =>
+		Formats(
+			// `Call(a, b,)` does not compile. Both keys are on and the list is broken, which is exactly the
+			// condition that produces a comma everywhere it is legal.
+			"""
 		public class C
 		{
 		    public void M()
@@ -353,7 +378,7 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -367,11 +392,13 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 40\n" + Multiline + "\n" + Singleline);
+			editorConfig: "max_line_length = 40\n" + Multiline + "\n" + Singleline
+		);
 
 	[Test]
-	public Task A_parameter_list_never_gets_one() => Formats(
-		"""
+	public Task A_parameter_list_never_gets_one() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Method(int parameterOne, string parameterTwo, bool three)
@@ -379,7 +406,7 @@ public class TrailingCommaTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Method(
@@ -390,35 +417,41 @@ public class TrailingCommaTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: "max_line_length = 40\n" + Multiline + "\n" + Singleline);
+			editorConfig: "max_line_length = 40\n" + Multiline + "\n" + Singleline
+		);
 
 	[Test]
-	public Task A_tuple_never_gets_one() => Unchanged(
-		"""
+	public Task A_tuple_never_gets_one() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public (int First, int Second) M() => (1, 2);
 		}
 		""",
-		editorConfig: Multiline + "\n" + Singleline);
+			editorConfig: Multiline + "\n" + Singleline
+		);
 
 	[Test]
-	public Task A_type_argument_list_never_gets_one() => Unchanged(
-		"""
+	public Task A_type_argument_list_never_gets_one() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private Dictionary<string, int> Map = null;
 		}
 		""",
-		editorConfig: Multiline + "\n" + Singleline);
+			editorConfig: Multiline + "\n" + Singleline
+		);
 
 	// ---- comments ---------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_trailing_comma_carrying_a_comment_is_left_as_written() => Unchanged(
-		// Rewriting the comma means dropping the token, and dropping it takes its trivia along. A comma
-		// is not worth losing a comment over, so such a list is printed as it arrived.
-		"""
+	public Task A_trailing_comma_carrying_a_comment_is_left_as_written() =>
+		Unchanged(
+			// Rewriting the comma means dropping the token, and dropping it takes its trivia along. A comma
+			// is not worth losing a comment over, so such a list is printed as it arrived.
+			"""
 		public class C
 		{
 		    private static readonly int[] Values = new[]
@@ -428,5 +461,6 @@ public class TrailingCommaTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "csharp_trailing_comma_in_multiline_lists = false");
+			editorConfig: "csharp_trailing_comma_in_multiline_lists = false"
+		);
 }

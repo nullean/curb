@@ -16,12 +16,12 @@ public class DocDumperTests
 
 		using (arena.Group(groupId))
 		{
-			arena.SourceText(0, 2);           // "if"
+			arena.SourceText(0, 2); // "if"
 			arena.Synthetic(SyntheticText.Space);
 			using (arena.Indent())
 			{
 				arena.SoftLine();
-				arena.SourceText(4, 1);       // "a"
+				arena.SourceText(4, 1); // "a"
 			}
 			using var ifBreak = arena.IfBreak(groupId);
 			using (ifBreak.Branch())
@@ -48,7 +48,10 @@ public class DocDumperTests
 						concat
 							syn ","
 
-			""".ReplaceLineEndings("\n"));
+			""".ReplaceLineEndings(
+				"\n"
+			)
+		);
 	}
 
 	[Test]

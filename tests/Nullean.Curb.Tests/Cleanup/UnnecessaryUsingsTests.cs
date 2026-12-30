@@ -62,7 +62,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task A_single_unnecessary_directive_is_removed_with_its_line()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 			using System.Collections.Generic;
 
@@ -79,7 +80,11 @@ public class UnnecessaryUsingsTests
 
 		result.Status.Should().Be(CleanupStatus.Cleaned);
 		result.Applied.Should().Be(1);
-		result.Text.Should().Be("""
+		result
+			.Text
+			.Should()
+			.Be(
+				"""
 			using System.Collections.Generic;
 
 			namespace N;
@@ -89,7 +94,9 @@ public class UnnecessaryUsingsTests
 				public List<string> Items { get; } = [];
 			}
 
-			""", "the line goes, not just the tokens, so no hole is left behind");
+			""",
+				"the line goes, not just the tokens, so no hole is left behind"
+			);
 
 		await Task.CompletedTask;
 	}
@@ -98,7 +105,8 @@ public class UnnecessaryUsingsTests
 	public async Task A_run_of_directives_is_removed_together()
 	{
 		// One diagnostic, two directives. This is the shape that makes SARIF the primary format.
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 			using System.Globalization;
 			using System.Collections.Generic;
@@ -126,7 +134,8 @@ public class UnnecessaryUsingsTests
 	{
 		// The measured case: five directives where the third is needed, so the compiler reports two
 		// diagnostics rather than one span over all five.
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 			using System.Globalization;
 			using System.Collections.Generic;
@@ -154,7 +163,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task A_directive_inside_a_namespace_is_removed()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N
 			{
 				using System.Text;
@@ -178,7 +188,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task An_alias_directive_is_removed()
 	{
-		const string source = """
+		const string source =
+			"""
 			using Sb = System.Text.StringBuilder;
 
 			namespace N;
@@ -198,7 +209,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task A_comment_above_the_directive_survives()
 	{
-		const string source = """
+		const string source =
+			"""
 			// Needed on Mono. Probably.
 			using System.Text;
 
@@ -213,8 +225,7 @@ public class UnnecessaryUsingsTests
 		var result = Clean(source, Ide0005(source, 2));
 
 		result.Applied.Should().Be(1);
-		result.Text.Should().Contain("// Needed on Mono. Probably.",
-			"the comment is content, and losing it would fail the content verifier anyway");
+		result.Text.Should().Contain("// Needed on Mono. Probably.", "the comment is content, and losing it would fail the content verifier anyway");
 		result.Text.Should().NotContain("using System.Text;");
 
 		await Task.CompletedTask;
@@ -223,7 +234,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task A_comment_after_the_directive_on_the_same_line_survives()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Text; // why though
 			using System.Collections.Generic;
 
@@ -236,10 +248,7 @@ public class UnnecessaryUsingsTests
 
 			""";
 
-		var result = Clean(source, Ide0005(source, 1, 1) with
-		{
-			End = new LinePosition(0, "using System.Text;".Length),
-		});
+		var result = Clean(source, Ide0005(source, 1, 1) with { End = new LinePosition(0, "using System.Text;".Length), });
 
 		result.Applied.Should().Be(1);
 		result.Text.Should().Contain("// why though", "widening stops at anything that is not whitespace");
@@ -255,7 +264,8 @@ public class UnnecessaryUsingsTests
 	{
 		// The compiler decided for one symbol set. A directive needed only under another would be
 		// reported here and then lost, so this is a refusal rather than a guess.
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 
 			namespace N;
@@ -341,7 +351,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task A_span_reaching_past_the_directives_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 
 			namespace N;
@@ -411,7 +422,8 @@ public class UnnecessaryUsingsTests
 	[Test]
 	public async Task Cleaning_the_output_again_changes_nothing()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Text;
 			using System.Globalization;
 

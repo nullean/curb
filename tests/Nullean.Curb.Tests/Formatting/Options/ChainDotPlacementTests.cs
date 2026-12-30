@@ -21,12 +21,13 @@ public class ChainDotPlacementTests : FormattingTest
 	// ---- the predicate ---------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_break_is_kept_whichever_side_the_dot_was_on() => Formats(
-		// Both chains are broken; they differ only in where the author left the dot. Curb used to keep
-		// the first and join the second, because it asked about the dot's line rather than the link's
-		// — against its own rule that nothing joins lines the author broke. The dot normalises to the
-		// head of the line, which is Curb's rendering; the break itself is the author's and stays.
-		"""
+	public Task A_break_is_kept_whichever_side_the_dot_was_on() =>
+		Formats(
+			// Both chains are broken; they differ only in where the author left the dot. Curb used to keep
+			// the first and join the second, because it asked about the dot's line rather than the link's
+			// — against its own rule that nothing joins lines the author broke. The dot normalises to the
+			// head of the line, which is Curb's rendering; the break itself is the author's and stays.
+			"""
 		public class C
 		{
 		    void Leading()
@@ -46,7 +47,7 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    void Leading()
@@ -65,24 +66,28 @@ public class ChainDotPlacementTests : FormattingTest
 		            .Qux();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_chain_the_author_kept_on_one_line_still_stays_there() => Unchanged(
-		// The predicate decides where breaks are, not whether to introduce them. A short chain has
-		// none either way.
-		"""
+	public Task A_chain_the_author_kept_on_one_line_still_stays_there() =>
+		Unchanged(
+			// The predicate decides where breaks are, not whether to introduce them. A short chain has
+			// none either way.
+			"""
 		public class C
 		{
 		    void M() => foo.Bar().Baz().Qux();
 		}
-		""");
+		"""
+		);
 
 	// ---- the option ------------------------------------------------------------------------------------
 
 	[Test]
-	public Task The_key_moves_the_dot_to_the_end_of_the_line() => WithAndWithout(
-		"""
+	public Task The_key_moves_the_dot_to_the_end_of_the_line() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    void M()
@@ -94,7 +99,7 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    void M()
@@ -106,7 +111,7 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    void M()
@@ -118,24 +123,28 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		DotTrails);
+			DotTrails
+		);
 
 	[Test]
-	public Task A_chain_that_does_not_break_keeps_its_dots_where_they_were() => Unchanged(
-		// Only the dots at a break move, so a chain printed flat is untouched by the option.
-		"""
+	public Task A_chain_that_does_not_break_keeps_its_dots_where_they_were() =>
+		Unchanged(
+			// Only the dots at a break move, so a chain printed flat is untouched by the option.
+			"""
 		public class C
 		{
 		    void M() => foo.Bar().Baz().Qux();
 		}
 		""",
-		editorConfig: DotTrails);
+			editorConfig: DotTrails
+		);
 
 	[Test]
-	public Task A_receiver_that_keeps_its_first_call_keeps_that_dot_glued() => Formats(
-		// csharp_wrap_before_first_method_call = false is the one way left to attach a first call —
-		// and that link has no break for its dot to sit on either side of, so the dot stays glued.
-		"""
+	public Task A_receiver_that_keeps_its_first_call_keeps_that_dot_glued() =>
+		Formats(
+			// csharp_wrap_before_first_method_call = false is the one way left to attach a first call —
+			// and that link has no break for its dot to sit on either side of, so the dot stays glued.
+			"""
 		public class C
 		{
 		    void M()
@@ -144,7 +153,7 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    void M()
@@ -155,5 +164,6 @@ public class ChainDotPlacementTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: DotTrails + "\ncsharp_wrap_before_first_method_call = false\nmax_line_length = 45");
+			editorConfig: DotTrails + "\ncsharp_wrap_before_first_method_call = false\nmax_line_length = 45"
+		);
 }

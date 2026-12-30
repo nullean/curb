@@ -6,8 +6,8 @@ public class InitializerTests : FormattingTest
 	// ---- object creation ----------------------------------------------------------------------
 
 	[Test]
-	public Task Object_creation() => Unchanged(
-		"""
+	public Task Object_creation() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -21,8 +21,9 @@ public class InitializerTests : FormattingTest
 	// two breaks ahead of that brace: one aimed at the list's group, one for where the author put it.
 	// Printed together they left a blank line, issue #195.
 	[Test]
-	public Task Broken_arguments_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static Settings Create() =>
@@ -32,11 +33,13 @@ public class InitializerTests : FormattingTest
 		            Value = 1,
 		        };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Broken_arguments_of_a_creation_passed_as_an_argument_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_of_a_creation_passed_as_an_argument_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -48,11 +51,13 @@ public class InitializerTests : FormattingTest
 		        });
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Broken_arguments_of_an_implicit_creation_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_of_an_implicit_creation_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -64,11 +69,13 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Broken_arguments_of_a_with_expression_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_of_a_with_expression_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public Settings M()
@@ -80,14 +87,16 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// A creation that hugs a block-bodied lambda spans lines because the block does, and dotnet format then
 	// puts the initializer's brace on a line of its own. The hugged list gives the brace no group to aim at,
 	// so with a width it stayed on the `}))` line, where dotnet format moved it (issue #240).
 	[Test]
-	public Task Issue_240_an_initializer_after_a_hugged_block_lambda_keeps_its_own_line_at_a_width() => Unchanged(
-		"""
+	public Task Issue_240_an_initializer_after_a_hugged_block_lambda_keeps_its_own_line_at_a_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public HttpClient M()
@@ -101,12 +110,14 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// The block opens out at a width wherever the author put it, and the brace follows it down.
 	[Test]
-	public Task Issue_240_an_initializer_follows_a_block_lambda_the_width_opened_out() => Formats(
-		"""
+	public Task Issue_240_an_initializer_follows_a_block_lambda_the_width_opened_out() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public HttpClient M()
@@ -115,7 +126,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public HttpClient M()
@@ -129,14 +140,16 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// The same question through each other path a hugged block reaches the creation by: a trailing callback
 	// after other arguments, an anonymous method, a callback inside an expression-bodied lambda, a `with`,
 	// and an empty block, which deterministic layout opens below its arrow too.
 	[Test]
-	public Task Issue_240_every_hugged_block_sends_the_initializer_below_at_a_width() => Formats(
-		"""
+	public Task Issue_240_every_hugged_block_sends_the_initializer_below_at_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -161,7 +174,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -192,12 +205,14 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// The block stays on the arrow's line here, so the creation does not span lines and the brace stays.
 	[Test]
-	public Task Issue_240_an_initializer_after_a_one_line_block_stays_on_its_line_at_a_width() => Unchanged(
-		"""
+	public Task Issue_240_an_initializer_after_a_one_line_block_stays_on_its_line_at_a_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -206,14 +221,16 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 			max_line_length = 120
 			csharp_new_line_before_open_brace = types,methods,object_collection_array_initializers
-			""");
+			"""
+		);
 
 	[Test]
-	public Task Broken_arguments_followed_by_a_comment_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_followed_by_a_comment_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public Settings M()
@@ -225,11 +242,13 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Broken_arguments_with_one_member_per_line_keep_the_initializer_brace_on_the_next_line() => Unchanged(
-		"""
+	public Task Broken_arguments_with_one_member_per_line_keep_the_initializer_brace_on_the_next_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public Settings M()
@@ -242,11 +261,13 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_members_in_object_initializers = true");
+			editorConfig: "csharp_new_line_before_members_in_object_initializers = true"
+		);
 
 	[Test]
-	public Task Object_creation_with_arguments() => Unchanged(
-		"""
+	public Task Object_creation_with_arguments() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -254,11 +275,12 @@ public class InitializerTests : FormattingTest
 		        var value = new Thing(first, second);
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Implicit_object_creation() => Unchanged(
-		"""
+	public Task Implicit_object_creation() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -269,8 +291,9 @@ public class InitializerTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Object_initializer_on_one_line() => Unchanged(
-		"""
+	public Task Object_initializer_on_one_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -278,11 +301,13 @@ public class InitializerTests : FormattingTest
 		        var value = new Thing { First = 1, Second = 2 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Object_initializer_across_lines_puts_the_brace_on_its_own_line() => Unchanged(
-		"""
+	public Task Object_initializer_across_lines_puts_the_brace_on_its_own_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -294,11 +319,13 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_object_initializer() => Unchanged(
-		"""
+	public Task Nested_object_initializer() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -306,11 +333,13 @@ public class InitializerTests : FormattingTest
 		        var value = new Thing { Inner = new Other { Value = 1 } };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Collection_initializer() => Unchanged(
-		"""
+	public Task Collection_initializer() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -318,11 +347,13 @@ public class InitializerTests : FormattingTest
 		        var value = new List<int> { 1, 2, 3 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Dictionary_initializer() => Unchanged(
-		"""
+	public Task Dictionary_initializer() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -330,11 +361,13 @@ public class InitializerTests : FormattingTest
 		        var value = new Dictionary<string, int> { ["a"] = 1, ["b"] = 2 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Array_creation() => Unchanged(
-		"""
+	public Task Array_creation() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -342,11 +375,13 @@ public class InitializerTests : FormattingTest
 		        var value = new int[] { 1, 2, 3 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Implicit_array_creation() => Unchanged(
-		"""
+	public Task Implicit_array_creation() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -354,11 +389,12 @@ public class InitializerTests : FormattingTest
 		        var value = new[] { 1, 2, 3 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Empty_array_creation() => Unchanged(
-		"""
+	public Task Empty_array_creation() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -369,8 +405,9 @@ public class InitializerTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Array_size_expression_keeps_operator_spacing() => Formats(
-		"""
+	public Task Array_size_expression_keeps_operator_spacing() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -379,7 +416,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -387,11 +424,12 @@ public class InitializerTests : FormattingTest
 		        var value = new int[count + 1];
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Collection_expression() => Unchanged(
-		"""
+	public Task Collection_expression() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -402,8 +440,8 @@ public class InitializerTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Empty_collection_expression() => Unchanged(
-		"""
+	public Task Empty_collection_expression() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -414,8 +452,9 @@ public class InitializerTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Spread_element_keeps_its_space() => Unchanged(
-		"""
+	public Task Spread_element_keeps_its_space() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -423,11 +462,13 @@ public class InitializerTests : FormattingTest
 		        int[] value = [first, .. rest];
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_collection_expressions() => Unchanged(
-		"""
+	public Task Nested_collection_expressions() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -435,11 +476,13 @@ public class InitializerTests : FormattingTest
 		        int[][] value = [[1, 2], [3, 4]];
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_author_broken_collection_expression_keeps_its_bracket_on_its_own_line() => Unchanged(
-		"""
+	public Task An_author_broken_collection_expression_keeps_its_bracket_on_its_own_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -451,11 +494,13 @@ public class InitializerTests : FormattingTest
 		        ];
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_reassigned_collection_expression_keeps_its_bracket_hugged_when_it_fits() => Unchanged(
-		"""
+	public Task A_reassigned_collection_expression_keeps_its_bracket_hugged_when_it_fits() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int[] values)
@@ -463,11 +508,13 @@ public class InitializerTests : FormattingTest
 		        values = [alpha, beta];
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Anonymous_object() => Unchanged(
-		"""
+	public Task Anonymous_object() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -475,11 +522,13 @@ public class InitializerTests : FormattingTest
 		        var value = new { First = 1, Second = 2 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task With_expression() => Unchanged(
-		"""
+	public Task With_expression() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -487,11 +536,13 @@ public class InitializerTests : FormattingTest
 		        var updated = original with { Value = 1 };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task With_initializers_expand_when_single_line_wrapping_is_disabled() => Formats(
-		"""
+	public Task With_initializers_expand_when_single_line_wrapping_is_disabled() =>
+		Formats(
+			"""
 		record Person(string Name, int Age);
 
 		static class Example
@@ -507,7 +558,7 @@ public class InitializerTests : FormattingTest
 		    public static Person RenameInline(Person person) => person with { Name = "Sam" };
 		}
 		""",
-		"""
+			"""
 		record Person(string Name, int Age);
 
 		static class Example
@@ -535,19 +586,21 @@ public class InitializerTests : FormattingTest
 		    public static Person RenameInline(Person person) => person with { Name = "Sam" };
 		}
 		""",
-		"""
+			"""
 		csharp_keep_existing_linebreaks = true
 		csharp_new_line_before_open_brace = all
 		csharp_new_line_before_members_in_object_initializers = true
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = false
-		""");
+		"""
+		);
 
 	[Test]
 	[Arguments(true, false)]
 	[Arguments(false, true)]
-	public Task Either_single_line_option_keeps_a_with_initializer_inline(bool preserveBlocks, bool preserveStatements) => Unchanged(
-		"""
+	public Task Either_single_line_option_keeps_a_with_initializer_inline(bool preserveBlocks, bool preserveStatements) =>
+		Unchanged(
+			"""
 		record Person(string Name);
 
 		class Example
@@ -558,14 +611,16 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		$"""
+			$"""
 		csharp_preserve_single_line_blocks = {preserveBlocks}
 		csharp_preserve_single_line_statements = {preserveStatements}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task With_members_expand_after_a_break_before_the_brace_even_when_statements_are_preserved() => Formats(
-		"""
+	public Task With_members_expand_after_a_break_before_the_brace_even_when_statements_are_preserved() =>
+		Formats(
+			"""
 		record Person(string Name, int Age);
 
 		class Example
@@ -577,7 +632,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		record Person(string Name, int Age);
 
 		class Example
@@ -592,16 +647,18 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		csharp_keep_existing_linebreaks = true
 		csharp_new_line_before_members_in_object_initializers = false
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = true
-		""");
+		"""
+		);
 
 	[Test]
-	public Task With_initializers_expand_on_the_same_pass_as_their_containing_blocks() => Formats(
-		"""
+	public Task With_initializers_expand_on_the_same_pass_as_their_containing_blocks() =>
+		Formats(
+			"""
 		record Person(string Name);
 
 		class Example
@@ -610,7 +667,7 @@ public class InitializerTests : FormattingTest
 		    System.Func<Person> Factory() => () => { return new Person("Sam") with { }; };
 		}
 		""",
-		"""
+			"""
 		record Person(string Name);
 
 		class Example
@@ -629,15 +686,17 @@ public class InitializerTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		csharp_keep_existing_linebreaks = true
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = false
-		""");
+		"""
+		);
 
 	[Test]
-	public Task With_initializer_stays_inline_in_a_converted_single_line_expression_body() => Formats(
-		"""
+	public Task With_initializer_stays_inline_in_a_converted_single_line_expression_body() =>
+		Formats(
+			"""
 		record Person(string Name);
 
 		class Example
@@ -645,7 +704,7 @@ public class InitializerTests : FormattingTest
 		    Person Copy(Person person) { return person with { }; }
 		}
 		""",
-		"""
+			"""
 		record Person(string Name);
 
 		class Example
@@ -653,12 +712,13 @@ public class InitializerTests : FormattingTest
 		    Person Copy(Person person) => person with { };
 		}
 		""",
-		"""
+			"""
 		csharp_keep_existing_linebreaks = true
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = false
 		csharp_style_expression_bodied_methods = when_on_single_line
-		""");
+		"""
+		);
 
 	[Test]
 	public Task With_initializer_in_an_object_member_stays_compact_when_the_object_wraps() =>
@@ -834,8 +894,9 @@ public class InitializerTests : FormattingTest
 	// with csharp_new_line_before_members_in_object_initializers off: the key reaches object initializers
 	// only. One on a single line stays there.
 	[Test]
-	public Task A_with_initializer_that_spans_lines_puts_each_member_on_its_own_line() => Formats(
-		"""
+	public Task A_with_initializer_that_spans_lines_puts_each_member_on_its_own_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(Customer customer)
@@ -853,7 +914,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(Customer customer)
@@ -872,15 +933,17 @@ public class InitializerTests : FormattingTest
 		        var c = customer with { Name = "a", Email = "x" };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Issue #213: a creation's brace on a line of its own goes to the indent of the line its `new` (or
 	// `with` receiver) is on, and what it holds follows it. In a query that is the `select` line; on the
 	// statement's own line it is the statement's indent, as before. The members of `o` open out, which puts
 	// `Nested = new` on a line of its own: the brace follows that line, not the one the source had it on.
 	[Test]
-	public Task A_brace_on_its_own_line_sits_at_the_indent_of_the_line_new_is_on() => Formats(
-		"""
+	public Task A_brace_on_its_own_line_sits_at_the_indent_of_the_line_new_is_on() =>
+		Formats(
+			"""
 		class C
 		{
 		    void M(int[] xs, Customer customer)
@@ -910,7 +973,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		class C
 		{
 		    void M(int[] xs, Customer customer)
@@ -943,14 +1006,16 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Issue #241: the same rule when it is the width, not the source, that puts the brace on its own line.
 	// Deterministic layout never reads where the author put the brace, so the brace went to the statement's
 	// indent and dotnet format moved it back under the `select`.
 	[Test]
-	public Task Issue_241_an_initializer_below_select_new_stays_under_the_select_at_a_width() => Unchanged(
-		"""
+	public Task Issue_241_an_initializer_below_select_new_stays_under_the_select_at_a_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public List<Row> M(IEnumerable<KeyValuePair<int, string>> items, int minimum)
@@ -968,13 +1033,15 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// The width opens these out wherever the author put the brace: an object initializer and an anonymous
 	// type below `select new`, with `let` and `orderby` ahead of the `select` too.
 	[Test]
-	public Task Issue_241_a_brace_the_width_opens_out_sits_under_the_select() => Formats(
-		"""
+	public Task Issue_241_a_brace_the_width_opens_out_sits_under_the_select() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(IEnumerable<KeyValuePair<int, string>> items, int minimum)
@@ -985,7 +1052,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(IEnumerable<KeyValuePair<int, string>> items, int minimum)
@@ -1020,13 +1087,15 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// The anchor's scope must not hide what trails the initializer from the width: joined, this line runs
 	// to 143 columns once its trailing comment is counted.
 	[Test]
-	public Task Issue_241_an_initializer_measures_the_comment_after_it() => Unchanged(
-		"""
+	public Task Issue_241_an_initializer_measures_the_comment_after_it() =>
+		Unchanged(
+			"""
 		class C
 		{
 		    object M()
@@ -1041,13 +1110,15 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 140");
+			editorConfig: "max_line_length = 140"
+		);
 
 	// ---- tuples -------------------------------------------------------------------------------
 
 	[Test]
-	public Task Tuple_expression() => Formats(
-		"""
+	public Task Tuple_expression() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1056,7 +1127,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1064,11 +1135,13 @@ public class InitializerTests : FormattingTest
 		        var value = (first, second);
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Named_tuple_elements() => Unchanged(
-		"""
+	public Task Named_tuple_elements() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1076,11 +1149,13 @@ public class InitializerTests : FormattingTest
 		        var value = (First: 1, Second: 2);
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Tuple_type() => Unchanged(
-		"""
+	public Task Tuple_type() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public (int First, string Second) M()
@@ -1088,13 +1163,15 @@ public class InitializerTests : FormattingTest
 		        return (1, "two");
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- patterns -----------------------------------------------------------------------------
 
 	[Test]
-	public Task Is_pattern_with_a_declaration() => Unchanged(
-		"""
+	public Task Is_pattern_with_a_declaration() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1105,11 +1182,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Property_pattern() => Unchanged(
-		"""
+	public Task Property_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1120,11 +1199,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_property_pattern() => Unchanged(
-		"""
+	public Task Nested_property_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1135,11 +1216,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Combined_patterns() => Unchanged(
-		"""
+	public Task Combined_patterns() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1150,11 +1233,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Negated_pattern() => Unchanged(
-		"""
+	public Task Negated_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1165,11 +1250,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Or_pattern() => Unchanged(
-		"""
+	public Task Or_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1180,11 +1267,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task List_pattern() => Unchanged(
-		"""
+	public Task List_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int[] value)
@@ -1195,11 +1284,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Positional_pattern() => Unchanged(
-		"""
+	public Task Positional_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1210,11 +1301,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Var_pattern() => Unchanged(
-		"""
+	public Task Var_pattern() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(object value)
@@ -1225,11 +1318,13 @@ public class InitializerTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Discard_pattern_in_a_switch_expression() => Unchanged(
-		"""
+	public Task Discard_pattern_in_a_switch_expression() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string M(object value)
@@ -1241,7 +1336,8 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- LINQ ---------------------------------------------------------------------------------
 
@@ -1252,8 +1348,9 @@ public class InitializerTests : FormattingTest
 	/// human is likely to type first) is therefore the input, not the expectation.
 	/// </summary>
 	[Test]
-	public Task Query_expression_clauses_go_one_per_line() => Formats(
-		"""
+	public Task Query_expression_clauses_go_one_per_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1265,7 +1362,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1276,11 +1373,13 @@ public class InitializerTests : FormattingTest
 		                     select item;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Query_with_a_let_clause() => Formats(
-		"""
+	public Task Query_with_a_let_clause() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1291,7 +1390,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1301,11 +1400,13 @@ public class InitializerTests : FormattingTest
 		                     select doubled;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Query_with_a_group_clause() => Formats(
-		"""
+	public Task Query_with_a_group_clause() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1315,7 +1416,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1324,15 +1425,17 @@ public class InitializerTests : FormattingTest
 		                     group item by item.Key;
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- comment-only initializers -----------------------------------------------------------
 
 	[Test]
-	public Task Object_initializer_holding_only_comments_keeps_them() => Unchanged(
-		// The comments are the closing brace's leading trivia. The empty `{ }` shape skipped it, so
-		// they were dropped and the verifier refused the file rather than format it.
-		"""
+	public Task Object_initializer_holding_only_comments_keeps_them() =>
+		Unchanged(
+			// The comments are the closing brace's leading trivia. The empty `{ }` shape skipped it, so
+			// they were dropped and the verifier refused the file rather than format it.
+			"""
 		public class C
 		{
 		    public void M()
@@ -1345,11 +1448,13 @@ public class InitializerTests : FormattingTest
 		        Enqueue(args);
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Array_initializer_holding_only_a_block_comment_keeps_it() => Unchanged(
-		"""
+	public Task Array_initializer_holding_only_a_block_comment_keeps_it() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int[] _values = new int[]
@@ -1357,11 +1462,13 @@ public class InitializerTests : FormattingTest
 		        /* none yet */
 		    };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Comment_only_initializer_is_reindented_to_member_level() => Formats(
-		"""
+	public Task Comment_only_initializer_is_reindented_to_member_level() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1373,7 +1480,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1384,14 +1491,16 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- an initializer after an expression body's arrow (issue #197) -------------------------------
 
 	[Test]
-	public Task Issue_197_an_initializer_below_a_hugging_paren_is_a_level_in() => Formats(
-		// The arrow's line is a level deeper than the member, and dotnet format places the braces from it.
-		"""
+	public Task Issue_197_an_initializer_below_a_hugging_paren_is_a_level_in() =>
+		Formats(
+			// The arrow's line is a level deeper than the member, and dotnet format places the braces from it.
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1405,7 +1514,7 @@ public class InitializerTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1418,11 +1527,13 @@ public class InitializerTests : FormattingTest
 		            },
 		        };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_an_initializer_below_a_paren_on_its_own_line_stays_at_the_member() => Unchanged(
-		"""
+	public Task Issue_197_an_initializer_below_a_paren_on_its_own_line_stays_at_the_member() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1442,11 +1553,13 @@ public class InitializerTests : FormattingTest
 		        Id = "",
 		    };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_every_owner_with_a_parameter_list_follows_the_arrow_line() => Unchanged(
-		"""
+	public Task Issue_197_every_owner_with_a_parameter_list_follows_the_arrow_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public C(
@@ -1476,11 +1589,13 @@ public class InitializerTests : FormattingTest
 		            };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_other_bodies_with_braces_of_their_own_follow_the_arrow_line() => Unchanged(
-		"""
+	public Task Issue_197_other_bodies_with_braces_of_their_own_follow_the_arrow_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public C With(
@@ -1531,12 +1646,14 @@ public class InitializerTests : FormattingTest
 		            Id = id,
 		        };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_collection_and_array_initializers_stay_where_the_author_put_them() => Unchanged(
-		// dotnet format moves an object initializer with the arrow's line and leaves these two alone.
-		"""
+	public Task Issue_197_collection_and_array_initializers_stay_where_the_author_put_them() =>
+		Unchanged(
+			// dotnet format moves an object initializer with the arrow's line and leaves these two alone.
+			"""
 		public class C
 		{
 		    public static List<int> Items(
@@ -1551,12 +1668,14 @@ public class InitializerTests : FormattingTest
 		        1,
 		    };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_a_body_ending_in_an_initializer_stays_at_a_one_line_member() => Unchanged(
-		// The other half of the same disagreement: Curb hung these a level in and dotnet format took them back.
-		"""
+	public Task Issue_197_a_body_ending_in_an_initializer_stays_at_a_one_line_member() =>
+		Unchanged(
+			// The other half of the same disagreement: Curb hung these a level in and dotnet format took them back.
+			"""
 		public class C
 		{
 		    public C Fallback(string id) => id ?? new()
@@ -1574,12 +1693,14 @@ public class InitializerTests : FormattingTest
 		        Id = id,
 		    };
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Issue_197_a_forced_hug_indents_only_a_list_that_broke() => Formats(
-		// The empty list and the property print no group of their own, so they must not read an earlier member's.
-		"""
+	public Task Issue_197_a_forced_hug_indents_only_a_list_that_broke() =>
+		Formats(
+			// The empty list and the property print no group of their own, so they must not read an earlier member's.
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1600,7 +1721,7 @@ public class InitializerTests : FormattingTest
 		    };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1620,11 +1741,13 @@ public class InitializerTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "csharp_wrap_before_declaration_rpar = false");
+			editorConfig: "csharp_wrap_before_declaration_rpar = false"
+		);
 
 	[Test]
-	public Task Issue_197_a_converted_body_settles_where_the_next_run_puts_it() => Formats(
-		"""
+	public Task Issue_197_a_converted_body_settles_where_the_next_run_puts_it() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1637,7 +1760,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static C For(
@@ -1647,16 +1770,18 @@ public class InitializerTests : FormattingTest
 		        };
 		}
 		""",
-		editorConfig: "csharp_style_expression_bodied_methods = true");
+			editorConfig: "csharp_style_expression_bodied_methods = true"
+		);
 
 	// ---- a with expression after a comment ------------------------------------------------------------
 
 	[Test]
-	public Task A_with_after_a_comment_puts_its_brace_on_the_next_line_with_a_width() => Formats(
-		// The comment starts `with` on a line of its own, and dotnet format then moves the `{` to the next one.
-		// Deterministic layout cannot read the author's break, so it left `with { A = 1 }` on the line, which
-		// dotnet format rewrote (issue #275). Without a comment the expression still joins.
-		"""
+	public Task A_with_after_a_comment_puts_its_brace_on_the_next_line_with_a_width() =>
+		Formats(
+			// The comment starts `with` on a line of its own, and dotnet format then moves the `{` to the next one.
+			// Deterministic layout cannot read the author's break, so it left `with { A = 1 }` on the line, which
+			// dotnet format rewrote (issue #275). Without a comment the expression still joins.
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1674,7 +1799,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1693,11 +1818,13 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	[Test]
-	public Task A_with_after_a_comment_puts_its_brace_on_the_next_line() => Formats(
-		"""
+	public Task A_with_after_a_comment_puts_its_brace_on_the_next_line() =>
+		Formats(
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1715,7 +1842,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1735,14 +1862,16 @@ public class InitializerTests : FormattingTest
 		        return g;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_with_the_author_broke_onto_its_own_line_stays_there() => Formats(
-		// dotnet format leaves the `with` line where the author put it, at any column, and only moves the `{`
-		// below it. Curb joined `with` onto the line above, or pulled it back to the statement's indent (issue
-		// #305). A statement Curb re-indents takes its `with` line along with it.
-		"""
+	public Task A_with_the_author_broke_onto_its_own_line_stays_there() =>
+		Formats(
+			// dotnet format leaves the `with` line where the author put it, at any column, and only moves the `{`
+			// below it. Curb joined `with` onto the line above, or pulled it back to the statement's indent (issue
+			// #305). A statement Curb re-indents takes its `with` line along with it.
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1775,7 +1904,7 @@ public class InitializerTests : FormattingTest
 		    void Take(R r) { }
 		}
 		""",
-		"""
+			"""
 		public record R(int A, int B);
 
 		public class C
@@ -1813,7 +1942,8 @@ public class InitializerTests : FormattingTest
 
 		    void Take(R r) { }
 		}
-		""");
+		"""
+		);
 
 	// ---- empty initializers (issue #356) -------------------------------------------------------
 
@@ -1866,15 +1996,15 @@ public class InitializerTests : FormattingTest
 	public Task Issue_356_an_empty_initializer_the_author_opened_out_stays_opened_out() => Unchanged(OpenedOutEmptyInitializers);
 
 	[Test]
-	public Task Issue_356_an_empty_initializer_the_author_opened_out_stays_opened_out_without_single_line_blocks() => Unchanged(
-		OpenedOutEmptyInitializers,
-		editorConfig: "csharp_preserve_single_line_blocks = false");
+	public Task Issue_356_an_empty_initializer_the_author_opened_out_stays_opened_out_without_single_line_blocks() =>
+		Unchanged(OpenedOutEmptyInitializers, editorConfig: "csharp_preserve_single_line_blocks = false");
 
 	// dotnet format moves the brace of an opened-out object or collection initializer below the `new`, and
 	// leaves an array's where it is.
 	[Test]
-	public Task Issue_356_an_empty_initializer_opened_out_on_the_new_line_takes_its_brace_below() => Formats(
-		"""
+	public Task Issue_356_an_empty_initializer_opened_out_on_the_new_line_takes_its_brace_below() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1888,7 +2018,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1903,13 +2033,15 @@ public class InitializerTests : FormattingTest
 		        };
 		    }
 		}
-		""");
+		"""
+		);
 
 	// The closing bracket of an opened-out empty collection keeps the offset the author gave it, and a
 	// comment inside keeps its own, as dotnet format leaves both.
 	[Test]
-	public Task Issue_356_an_empty_collection_expression_keeps_its_lines_as_written() => Unchanged(
-		"""
+	public Task Issue_356_an_empty_collection_expression_keeps_its_lines_as_written() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1922,14 +2054,16 @@ public class InitializerTests : FormattingTest
 		        ];
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Under a width, an empty initializer whose brace has to go to a line of its own opens out, as an
 	// anonymous type's does: dotnet format opens out a `{ }` on a line of its own under
 	// csharp_preserve_single_line_blocks = false. One that fits stays `{ }`.
 	[Test]
-	public Task Issue_356_an_empty_initializer_moved_below_its_creation_opens_out_at_a_width() => WithAndWithout(
-		"""
+	public Task Issue_356_an_empty_initializer_moved_below_its_creation_opens_out_at_a_width() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1939,7 +2073,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1951,7 +2085,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1963,15 +2097,17 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"csharp_preserve_single_line_blocks = false",
-		editorConfig: "max_line_length = 30");
+			"csharp_preserve_single_line_blocks = false",
+			editorConfig: "max_line_length = 30"
+		);
 
 	// The brace goes below the creation because its argument list opened out, from outside the
 	// initializer's own group, which stays flat. The line inside the braces is aimed at that list too, so
 	// the `}` follows the brace down rather than leaving `{ }` for dotnet format to open out.
 	[Test]
-	public Task Issue_356_an_empty_initializer_below_opened_out_arguments_opens_out_at_a_width() => WithAndWithout(
-		"""
+	public Task Issue_356_an_empty_initializer_below_opened_out_arguments_opens_out_at_a_width() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1981,7 +2117,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -2001,7 +2137,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -2021,6 +2157,7 @@ public class InitializerTests : FormattingTest
 		    }
 		}
 		""",
-		"csharp_preserve_single_line_blocks = false",
-		editorConfig: "max_line_length = 30");
+			"csharp_preserve_single_line_blocks = false",
+			editorConfig: "max_line_length = 30"
+		);
 }

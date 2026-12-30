@@ -6,8 +6,7 @@ public class MemberTests : FormattingTest
 	// ---- fields -------------------------------------------------------------------------------
 
 	[Test]
-	public Task Field() => Unchanged(
-		"""
+	public Task Field() => Unchanged("""
 		public class C
 		{
 		    public int Value;
@@ -15,38 +14,41 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Field_with_an_initializer() => Formats(
-		"""
+	public Task Field_with_an_initializer() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int Value=1;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int Value = 1;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Several_declarators_on_one_field() => Formats(
-		"""
+	public Task Several_declarators_on_one_field() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int First,Second;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int First, Second;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Const_field() => Unchanged(
-		"""
+	public Task Const_field() => Unchanged("""
 		public class C
 		{
 		    public const int Value = 1;
@@ -54,8 +56,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Static_readonly_field() => Unchanged(
-		"""
+	public Task Static_readonly_field() => Unchanged("""
 		public class C
 		{
 		    private static readonly int Value = 1;
@@ -65,8 +66,7 @@ public class MemberTests : FormattingTest
 	// ---- properties ---------------------------------------------------------------------------
 
 	[Test]
-	public Task Auto_property_stays_on_one_line() => Unchanged(
-		"""
+	public Task Auto_property_stays_on_one_line() => Unchanged("""
 		public class C
 		{
 		    public int Value { get; set; }
@@ -74,8 +74,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Auto_property_with_init() => Unchanged(
-		"""
+	public Task Auto_property_with_init() => Unchanged("""
 		public class C
 		{
 		    public int Value { get; init; }
@@ -83,8 +82,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Get_only_property() => Unchanged(
-		"""
+	public Task Get_only_property() => Unchanged("""
 		public class C
 		{
 		    public int Value { get; }
@@ -92,8 +90,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Property_with_an_initializer() => Unchanged(
-		"""
+	public Task Property_with_an_initializer() => Unchanged("""
 		public class C
 		{
 		    public int Value { get; set; } = 1;
@@ -101,8 +98,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Expression_bodied_property() => Unchanged(
-		"""
+	public Task Expression_bodied_property() => Unchanged("""
 		public class C
 		{
 		    public int Value => 1;
@@ -110,8 +106,9 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Property_with_accessor_bodies() => Unchanged(
-		"""
+	public Task Property_with_accessor_bodies() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int _value;
@@ -128,11 +125,13 @@ public class MemberTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Property_with_expression_bodied_accessors() => Unchanged(
-		"""
+	public Task Property_with_expression_bodied_accessors() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int _value;
@@ -143,13 +142,15 @@ public class MemberTests : FormattingTest
 		        set => _value = value;
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Issue #24: with no width an accessor list the author opened out stays opened out. dotnet format
 	// puts its braces on lines of their own and keeps the accessors' own breaks.
 	[Test]
-	public Task Accessor_list_opened_out_keeps_accessors_the_author_joined() => Unchanged(
-		"""
+	public Task Accessor_list_opened_out_keeps_accessors_the_author_joined() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int _value;
@@ -165,11 +166,13 @@ public class MemberTests : FormattingTest
 		        remove { }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Accessor_list_spanning_lines_gets_its_braces_on_lines_of_their_own() => Formats(
-		"""
+	public Task Accessor_list_spanning_lines_gets_its_braces_on_lines_of_their_own() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int _value;
@@ -186,7 +189,7 @@ public class MemberTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int _value;
@@ -208,11 +211,12 @@ public class MemberTests : FormattingTest
 		        get; set;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task One_line_accessor_list_on_a_line_of_its_own_stays_there() => Unchanged(
-		"""
+	public Task One_line_accessor_list_on_a_line_of_its_own_stays_there() =>
+		Unchanged("""
 		public class C
 		{
 		    public int Value
@@ -221,8 +225,9 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task One_line_accessor_list_below_its_declaration_joins_it_with_braces_on_the_same_line() => Formats(
-		"""
+	public Task One_line_accessor_list_below_its_declaration_joins_it_with_braces_on_the_same_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int Value
@@ -232,7 +237,7 @@ public class MemberTests : FormattingTest
 		        get; set; }
 		}
 		""",
-		"""
+			"""
 		public class C {
 		    public int Value { get; set; }
 
@@ -241,11 +246,11 @@ public class MemberTests : FormattingTest
 		    }
 		}
 		""",
-		"csharp_new_line_before_open_brace = none");
+			"csharp_new_line_before_open_brace = none"
+		);
 
 	[Test]
-	public Task Property_with_a_private_setter() => Unchanged(
-		"""
+	public Task Property_with_a_private_setter() => Unchanged("""
 		public class C
 		{
 		    public int Value { get; private set; }
@@ -253,8 +258,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Required_property() => Unchanged(
-		"""
+	public Task Required_property() => Unchanged("""
 		public class C
 		{
 		    public required int Value { get; set; }
@@ -264,8 +268,7 @@ public class MemberTests : FormattingTest
 	// ---- constructors -------------------------------------------------------------------------
 
 	[Test]
-	public Task Constructor() => Unchanged(
-		"""
+	public Task Constructor() => Unchanged("""
 		public class C
 		{
 		    public C()
@@ -275,8 +278,9 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Constructor_with_parameters() => Unchanged(
-		"""
+	public Task Constructor_with_parameters() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public C(int value)
@@ -286,11 +290,12 @@ public class MemberTests : FormattingTest
 
 		    public int Value;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Constructor_with_a_base_initializer() => Unchanged(
-		"""
+	public Task Constructor_with_a_base_initializer() =>
+		Unchanged("""
 		public class C : Base
 		{
 		    public C(int value) : base(value)
@@ -300,8 +305,9 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Constructor_with_a_this_initializer() => Unchanged(
-		"""
+	public Task Constructor_with_a_this_initializer() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public C() : this(0)
@@ -312,11 +318,11 @@ public class MemberTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Static_constructor() => Unchanged(
-		"""
+	public Task Static_constructor() => Unchanged("""
 		public class C
 		{
 		    static C()
@@ -326,8 +332,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Destructor() => Unchanged(
-		"""
+	public Task Destructor() => Unchanged("""
 		public class C
 		{
 		    ~C()
@@ -337,11 +342,12 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_destructor_is_actually_reformatted() => Formats(
-		// Destructors went entirely unprinted until this test existed — Unchanged above passed either
-		// way, since UnhandledNode's verbatim fallback reproduces already-correct input identically to
-		// a real printer. This one needs genuine reformatting to tell the two apart.
-		"""
+	public Task A_destructor_is_actually_reformatted() =>
+		Formats(
+			// Destructors went entirely unprinted until this test existed — Unchanged above passed either
+			// way, since UnhandledNode's verbatim fallback reproduces already-correct input identically to
+			// a real printer. This one needs genuine reformatting to tell the two apart.
+			"""
 		public class C
 		{
 		~C(  )
@@ -350,7 +356,7 @@ public class MemberTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    ~C()
@@ -358,13 +364,13 @@ public class MemberTests : FormattingTest
 		        Cleanup();
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- indexers, operators, events, delegates -----------------------------------------------
 
 	[Test]
-	public Task Indexer() => Unchanged(
-		"""
+	public Task Indexer() => Unchanged("""
 		public class C
 		{
 		    public int this[int index] => index;
@@ -372,8 +378,9 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Indexer_with_accessors() => Unchanged(
-		"""
+	public Task Indexer_with_accessors() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int this[int index]
@@ -384,13 +391,15 @@ public class MemberTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Issue #201: dotnet format leaves each of these lines where the author broke them, and with no width
 	// there is no reason to join them.
 	[Test]
-	public Task A_declaration_the_author_wrapped_stays_wrapped() => Unchanged(
-		"""
+	public Task A_declaration_the_author_wrapped_stays_wrapped() =>
+		Unchanged(
+			"""
 		public class T
 		{
 		    public int this[
@@ -415,30 +424,33 @@ public class MemberTests : FormattingTest
 		        static
 		        int D4() => 0;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_wrapped_declaration_line_moves_to_one_level_in() => Formats(
-		"""
+	public Task A_wrapped_declaration_line_moves_to_one_level_in() =>
+		Formats(
+			"""
 		public class T
 		{
 		    public static
 		 T D2(string id) => null;
 		}
 		""",
-		"""
+			"""
 		public class T
 		{
 		    public static
 		        T D2(string id) => null;
 		}
-		""");
+		"""
+		);
 
 	// A type parameter list's lines stay at the author's column instead, as a type argument list's do and
 	// as dotnet format leaves them (#232).
 	[Test]
-	public Task A_wrapped_type_parameter_line_keeps_its_column() => Unchanged(
-		"""
+	public Task A_wrapped_type_parameter_line_keeps_its_column() =>
+		Unchanged("""
 		public class T
 		{
 		    public static T D1<
@@ -449,8 +461,9 @@ public class MemberTests : FormattingTest
 	// An indexer's parameter lines keep the author's column too, as a method's do and as dotnet format
 	// leaves them (#256).
 	[Test]
-	public Task A_wrapped_indexer_parameter_line_keeps_its_column() => Unchanged(
-		"""
+	public Task A_wrapped_indexer_parameter_line_keeps_its_column() =>
+		Unchanged(
+			"""
 		public class T
 		{
 		    public int this[
@@ -464,11 +477,13 @@ public class MemberTests : FormattingTest
 		                  , long b
 		    ] => 0;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_width_still_joins_a_wrapped_declaration_line() => Formats(
-		"""
+	public Task A_width_still_joins_a_wrapped_declaration_line() =>
+		Formats(
+			"""
 		public class T
 		{
 		    public int this[
@@ -482,7 +497,7 @@ public class MemberTests : FormattingTest
 		        T D2(string id) => null;
 		}
 		""",
-		"""
+			"""
 		public class T
 		{
 		    public int this[int i, int j] => i;
@@ -492,13 +507,15 @@ public class MemberTests : FormattingTest
 		    public static T D2(string id) => null;
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// Issue #219: a C# 14 extension block's receiver has no name when the block holds static members only,
 	// and nothing follows its type for a space to separate.
 	[Test]
-	public Task An_extension_block_with_an_unnamed_receiver_keeps_its_parenthesis() => Unchanged(
-		"""
+	public Task An_extension_block_with_an_unnamed_receiver_keeps_its_parenthesis() =>
+		Unchanged(
+			"""
 		public static class Boxes
 		{
 		    extension<T>(Box<T>)
@@ -511,11 +528,13 @@ public class MemberTests : FormattingTest
 		        public bool IsEmpty => box.Count == 0;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Operator() => Unchanged(
-		"""
+	public Task Operator() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static C operator +(C left, C right)
@@ -523,11 +542,13 @@ public class MemberTests : FormattingTest
 		        return left;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Implicit_conversion_operator() => Unchanged(
-		"""
+	public Task Implicit_conversion_operator() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static implicit operator int(C value)
@@ -535,11 +556,13 @@ public class MemberTests : FormattingTest
 		        return 0;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Explicit_conversion_operator() => Unchanged(
-		"""
+	public Task Explicit_conversion_operator() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static explicit operator string(C value)
@@ -547,11 +570,11 @@ public class MemberTests : FormattingTest
 		        return null;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Event_field() => Unchanged(
-		"""
+	public Task Event_field() => Unchanged("""
 		public class C
 		{
 		    public event EventHandler Changed;
@@ -559,22 +582,19 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Delegate_declaration() => Unchanged(
-		"""
+	public Task Delegate_declaration() => Unchanged("""
 		public delegate int Transform(int value);
 		""");
 
 	[Test]
-	public Task Generic_delegate_declaration() => Unchanged(
-		"""
+	public Task Generic_delegate_declaration() => Unchanged("""
 		public delegate TResult Transform<T, TResult>(T value);
 		""");
 
 	// ---- enums --------------------------------------------------------------------------------
 
 	[Test]
-	public Task Enum_members_one_per_line() => Unchanged(
-		"""
+	public Task Enum_members_one_per_line() => Unchanged("""
 		public enum Colour
 		{
 		    Red,
@@ -584,8 +604,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Enum_with_explicit_values() => Unchanged(
-		"""
+	public Task Enum_with_explicit_values() => Unchanged("""
 		public enum Colour
 		{
 		    Red = 1,
@@ -594,8 +613,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Enum_with_a_base_type() => Unchanged(
-		"""
+	public Task Enum_with_a_base_type() => Unchanged("""
 		public enum Colour : byte
 		{
 		    Red,
@@ -603,16 +621,15 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Empty_enum() => Unchanged(
-		"""
+	public Task Empty_enum() => Unchanged("""
 		public enum Colour
 		{
 		}
 		""");
 
 	[Test]
-	public Task Enum_member_with_an_attribute() => Unchanged(
-		"""
+	public Task Enum_member_with_an_attribute() =>
+		Unchanged("""
 		public enum Colour
 		{
 		    [Obsolete]
@@ -622,8 +639,7 @@ public class MemberTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Blank_line_between_enum_members_is_kept() => Unchanged(
-		"""
+	public Task Blank_line_between_enum_members_is_kept() => Unchanged("""
 		public enum Colour
 		{
 		    Red,
@@ -635,8 +651,9 @@ public class MemberTests : FormattingTest
 	// Issue #287: an empty parameter list read the group of the last list that had parameters, so a
 	// one-line body after a wrapped `M(int x,` moved below every later parameterless signature.
 	[Test]
-	public Task A_parameterless_members_body_ignores_an_earlier_wrapped_parameter_list() => Unchanged(
-		"""
+	public Task A_parameterless_members_body_ignores_an_earlier_wrapped_parameter_list() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int x,
@@ -650,13 +667,15 @@ public class MemberTests : FormattingTest
 
 		    public int P() => 1;
 		}
-		""");
+		"""
+		);
 
 	// Issue #365: a break the author put between a member's type and its name stays, at the column they gave
 	// the name, moved as far as the type's line moved. So does one in a local declaration or local function.
 	[Test]
-	public Task A_break_between_a_type_and_its_name_is_kept() => Formats(
-		"""
+	public Task A_break_between_a_type_and_its_name_is_kept() =>
+		Formats(
+			"""
 		using System.Collections.Generic;
 
 		public class C
@@ -695,7 +714,7 @@ public class MemberTests : FormattingTest
 		        D();
 		}
 		""",
-		"""
+			"""
 		using System.Collections.Generic;
 
 		public class C
@@ -733,11 +752,13 @@ public class MemberTests : FormattingTest
 		    public delegate int
 		        D();
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_type_and_its_name_are_joined_under_a_width() => Formats(
-		"""
+	public Task A_type_and_its_name_are_joined_under_a_width() =>
+		Formats(
+			"""
 		using System.Collections.Generic;
 
 		public class C
@@ -753,7 +774,7 @@ public class MemberTests : FormattingTest
 		        Field;
 		}
 		""",
-		"""
+			"""
 		using System.Collections.Generic;
 
 		public class C
@@ -765,5 +786,6 @@ public class MemberTests : FormattingTest
 		    public int Field;
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 }

@@ -18,7 +18,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			      </Xml>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Item_metadata_keeps_its_inner_xml() =>
@@ -32,7 +33,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </None>
 			  </ItemGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Item_metadata_elements_are_reindented_as_children_of_the_item() =>
@@ -54,7 +56,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </None>
 			  </ItemGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_empty_value_of_whitespace_is_a_value() =>
@@ -65,7 +68,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <NoWarn> </NoWarn>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Project_extensions_are_left_as_written() =>
@@ -78,7 +82,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			        </VisualStudio>
 			  </ProjectExtensions>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_inline_task_body_is_left_as_written() =>
@@ -91,7 +96,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </Task>
 			  </UsingTask>
 			</Project>
-			""");
+			"""
+		);
 
 	/// <summary>nuget.config is generic XML: only MSBuild reads inner XML as a value.</summary>
 	[Test]
@@ -111,7 +117,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  </packageSources>
 			</configuration>
 			""",
-			fileName: "nuget.config");
+			fileName: "nuget.config"
+		);
 
 	[Test]
 	public Task Element_only_content_is_reindented_line_by_line() =>
@@ -131,13 +138,13 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <B>2</B>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	/// <summary>A break is never added where the source had no whitespace.</summary>
 	[Test]
 	public Task Nodes_the_author_wrote_on_one_line_stay_on_one_line() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			  <ItemGroup><A Include="a" /><B Include="b" /></ItemGroup>
 			</Project>
@@ -145,8 +152,7 @@ public class XmlFormattingTests : XmlFormattingTest
 
 	[Test]
 	public Task Whitespace_without_a_line_break_is_kept_as_written() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			  <ItemGroup><A Include="a" />   <B Include="b" /></ItemGroup>
 			</Project>
@@ -170,7 +176,8 @@ public class XmlFormattingTests : XmlFormattingTest
 
 			  <ItemGroup />
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Blank_lines_follow_xml_max_blank_lines_between_tags() =>
@@ -193,7 +200,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Target Name="T" />
 			</Project>
 			""",
-			editorConfig: "xml_max_blank_lines_between_tags = 0");
+			editorConfig: "xml_max_blank_lines_between_tags = 0"
+		);
 
 	[Test]
 	public Task Two_blank_lines_kept_when_asked() =>
@@ -215,7 +223,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <ItemGroup />
 			</Project>
 			""",
-			editorConfig: "xml_max_blank_lines_between_tags = 2");
+			editorConfig: "xml_max_blank_lines_between_tags = 2"
+		);
 
 	[Test]
 	public Task Indent_follows_indent_size() =>
@@ -234,7 +243,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </PropertyGroup>
 			</Project>
 			""",
-			editorConfig: "indent_size = 4");
+			editorConfig: "indent_size = 4"
+		);
 
 	[Test]
 	public Task Tabs_indent_when_asked() =>
@@ -247,21 +257,19 @@ public class XmlFormattingTests : XmlFormattingTest
 			</Project>
 			""",
 			"<Project>\n\t<PropertyGroup>\n\t\t<A>1</A>\n\t</PropertyGroup>\n</Project>",
-			editorConfig: "indent_style = tab");
+			editorConfig: "indent_style = tab"
+		);
 
 	[Test]
 	public Task Leading_whitespace_before_the_root_is_dropped() =>
-		Formats(
-			"\n\n<Project>\n</Project>",
-			"""
+		Formats("\n\n<Project>\n</Project>", """
 			<Project>
 			</Project>
 			""");
 
 	[Test]
 	public Task A_comment_after_a_node_on_its_line_stays_there() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			  <PropertyGroup /> <!-- why -->
 			</Project>
@@ -277,7 +285,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			</doc>
 			""",
 			editorConfig: "curb_xml_extensions = .xml",
-			fileName: "Test.xml");
+			fileName: "Test.xml"
+		);
 
 	[Test]
 	public Task Cdata_is_left_as_written() =>
@@ -291,7 +300,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    ]]></Message>
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Entity_references_stay_raw() =>
@@ -302,7 +312,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <A>a &amp; b &lt; &#x41; &#65; &quot;</A>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_defined_entity_is_accepted_when_there_is_a_doctype() =>
@@ -315,7 +326,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			<doc>&e;</doc>
 			""",
 			editorConfig: "curb_xml_extensions = .xml",
-			fileName: "Test.xml");
+			fileName: "Test.xml"
+		);
 
 	[Test]
 	public Task Declaration_and_processing_instructions_are_left_as_written() =>
@@ -325,13 +337,12 @@ public class XmlFormattingTests : XmlFormattingTest
 			<?xml-stylesheet  href="a.xsl"?>
 			<Project>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Crlf_is_kept_when_end_of_line_is_unset() =>
-		Formats(
-			"<Project>\r\n<PropertyGroup />\r\n</Project>\r\n",
-			"<Project>\r\n  <PropertyGroup />\r\n</Project>\r\n");
+		Formats("<Project>\r\n<PropertyGroup />\r\n</Project>\r\n", "<Project>\r\n  <PropertyGroup />\r\n</Project>\r\n");
 
 	/// <summary>An XML parser reads every line ending as \n, so rewriting the ones inside text changes nothing it reports.</summary>
 	[Test]
@@ -339,35 +350,28 @@ public class XmlFormattingTests : XmlFormattingTest
 		Formats(
 			"<Project>\r\n  <PropertyGroup>\r\n    <A>a\r\nb</A>\r\n  </PropertyGroup>\r\n</Project>\r\n",
 			"<Project>\n  <PropertyGroup>\n    <A>a\nb</A>\n  </PropertyGroup>\n</Project>\n",
-			editorConfig: "end_of_line = lf");
+			editorConfig: "end_of_line = lf"
+		);
 
 	[Test]
-	public Task A_missing_final_newline_stays_missing_when_unset() =>
-		Unchanged(
-			"""
+	public Task A_missing_final_newline_stays_missing_when_unset() => Unchanged("""
 			<Project>
 			</Project>
 			""");
 
 	[Test]
 	public Task Insert_final_newline_adds_one() =>
-		Formats(
-			"""
+		Formats("""
 			<Project>
 			</Project>
-			""",
-			"<Project>\n</Project>\n",
-			editorConfig: "insert_final_newline = true");
+			""", "<Project>\n</Project>\n", editorConfig: "insert_final_newline = true");
 
 	[Test]
 	public Task Insert_final_newline_false_removes_it() =>
-		Formats(
-			"<Project>\n</Project>\n\n",
-			"""
+		Formats("<Project>\n</Project>\n\n", """
 			<Project>
 			</Project>
-			""",
-			editorConfig: "insert_final_newline = false");
+			""", editorConfig: "insert_final_newline = false");
 
 	[Test]
 	public Task Spaces_between_attributes_on_one_line_collapse() =>
@@ -385,7 +389,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Target Name="T">
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Attribute_values_and_quotes_are_left_as_written() =>
@@ -396,12 +401,12 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <Exec Command="echo &quot;x&quot;   y" />
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Aligned_attributes_under_an_element_that_did_not_move_are_unchanged() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			  <Target Name="T"
 			          DependsOnTargets="X" />
@@ -425,7 +430,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    Inputs="I" />
 			</Project>
 			""",
-			editorConfig: "xml_attribute_indent = single_indent");
+			editorConfig: "xml_attribute_indent = single_indent"
+		);
 
 	[Test]
 	public Task Double_indent_puts_broken_attributes_two_levels_in() =>
@@ -442,7 +448,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			      DependsOnTargets="X" />
 			</Project>
 			""",
-			editorConfig: "xml_attribute_indent = double_indent");
+			editorConfig: "xml_attribute_indent = double_indent"
+		);
 
 	[Test]
 	public Task Align_by_first_attribute_lines_attributes_up() =>
@@ -461,7 +468,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			          Inputs="I" />
 			</Project>
 			""",
-			editorConfig: "xml_attribute_indent = align_by_first_attribute");
+			editorConfig: "xml_attribute_indent = align_by_first_attribute"
+		);
 
 	[Test]
 	public Task A_close_on_its_own_line_stays_there() =>
@@ -481,13 +489,13 @@ public class XmlFormattingTests : XmlFormattingTest
 			  >
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	/// <summary>On by default, so a project file keeps the author's choice rather than gaining a space on every reference.</summary>
 	[Test]
 	public Task Self_closing_is_kept_as_written_in_msbuild_files() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			  <Import Project="a"/>
 			  <Import Project="b" />
@@ -507,18 +515,17 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Import Project="a" />
 			</Project>
 			""",
-			editorConfig: "xml_space_before_self_closing = true");
+			editorConfig: "xml_space_before_self_closing = true"
+		);
 
 	[Test]
 	public Task Self_closing_is_kept_as_written_in_generic_xml() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<configuration>
 			  <a/>
 			  <b />
 			</configuration>
-			""",
-			fileName: "nuget.config");
+			""", fileName: "nuget.config");
 
 	[Test]
 	public Task Self_closing_space_can_be_removed() =>
@@ -533,7 +540,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Import Project="a"/>
 			</Project>
 			""",
-			editorConfig: "xml_space_before_self_closing = false");
+			editorConfig: "xml_space_before_self_closing = false"
+		);
 
 	[Test]
 	public Task Self_closing_space_can_be_added_to_generic_xml() =>
@@ -549,7 +557,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			</configuration>
 			""",
 			editorConfig: "xml_space_before_self_closing = true",
-			fileName: "nuget.config");
+			fileName: "nuget.config"
+		);
 
 	[Test]
 	public Task A_start_tag_that_does_not_fit_breaks_one_attribute_per_line() =>
@@ -569,7 +578,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Short A="1" />
 			</Project>
 			""",
-			editorConfig: "max_line_length = 60");
+			editorConfig: "max_line_length = 60"
+		);
 
 	[Test]
 	public Task Width_aligned_by_first_attribute() =>
@@ -589,7 +599,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			editorConfig: """
 			max_line_length = 60
 			xml_attribute_indent = align_by_first_attribute
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Width_never_joins_a_tag_the_author_broke() =>
@@ -600,7 +611,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			          Condition="true" />
 			</Project>
 			""",
-			editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	[Test]
 	public Task Width_leaves_a_tag_with_a_multi_line_value_alone() =>
@@ -611,7 +623,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			          or '$(E)' == 'f'" />
 			</Project>
 			""",
-			editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 
 	[Test]
 	public Task Width_does_not_touch_content() =>
@@ -623,7 +636,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  </PropertyGroup>
 			</Project>
 			""",
-			editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 
 	[Test]
 	public Task A_solution_in_visual_studios_shape_is_unchanged() =>
@@ -639,7 +653,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  </Project>
 			</Solution>
 			""",
-			fileName: "Test.slnx");
+			fileName: "Test.slnx"
+		);
 
 	/// <summary>Visual Studio rewrites solution files in this shape, so any other indent would be undone.</summary>
 	[Test]
@@ -657,7 +672,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			indent_style = tab
 			indent_size = 4
 			""",
-			fileName: "Test.slnx");
+			fileName: "Test.slnx"
+		);
 
 	[Test]
 	public Task A_solution_is_never_reordered() =>
@@ -668,134 +684,97 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Project Path="a.csproj" />
 			</Solution>
 			""",
-			fileName: "Test.slnx");
+			fileName: "Test.slnx"
+		);
 
 	[Test]
-	public Task A_mismatched_end_tag_is_refused() =>
-		Rejects(
-			"""
+	public Task A_mismatched_end_tag_is_refused() => Rejects("""
 			<Project><A></B></Project>
 			""");
 
 	[Test]
-	public Task An_unterminated_element_is_refused() =>
-		Rejects(
-			"""
+	public Task An_unterminated_element_is_refused() => Rejects("""
 			<Project><A></Project>
 			""");
 
 	[Test]
-	public Task An_unterminated_tag_is_refused() =>
-		Rejects(
-			"""
+	public Task An_unterminated_tag_is_refused() => Rejects("""
 			<Project><A x="1"
 			""");
 
 	[Test]
-	public Task A_duplicate_attribute_is_refused() =>
-		Rejects(
-			"""
+	public Task A_duplicate_attribute_is_refused() => Rejects("""
 			<Project><A x="1" x="2"/></Project>
 			""");
 
 	[Test]
-	public Task A_document_without_a_root_is_refused() =>
-		Rejects(
-			"""
+	public Task A_document_without_a_root_is_refused() => Rejects("""
 			<!-- nothing -->
 			""");
 
 	[Test]
-	public Task Two_roots_are_refused() =>
-		Rejects(
-			"""
+	public Task Two_roots_are_refused() => Rejects("""
 			<A/><B/>
 			""");
 
 	[Test]
-	public Task Text_outside_the_root_is_refused() =>
-		Rejects(
-			"""
+	public Task Text_outside_the_root_is_refused() => Rejects("""
 			<A/>text
 			""");
 
 	[Test]
-	public Task A_comment_between_attributes_is_refused() =>
-		Rejects(
-			"""
+	public Task A_comment_between_attributes_is_refused() => Rejects("""
 			<Project><A x="1" <!-- c --> y="2"/></Project>
 			""");
 
 	[Test]
-	public Task Double_hyphen_in_a_comment_is_refused() =>
-		Rejects(
-			"""
+	public Task Double_hyphen_in_a_comment_is_refused() => Rejects("""
 			<Project><!-- a -- b --></Project>
 			""");
 
 	[Test]
-	public Task A_less_than_in_an_attribute_value_is_refused() =>
-		Rejects(
-			"""
+	public Task A_less_than_in_an_attribute_value_is_refused() => Rejects("""
 			<Project><A x="a<b"/></Project>
 			""");
 
 	[Test]
-	public Task An_unquoted_attribute_is_refused() =>
-		Rejects(
-			"""
+	public Task An_unquoted_attribute_is_refused() => Rejects("""
 			<Project><A x=1/></Project>
 			""");
 
 	[Test]
-	public Task Attributes_without_whitespace_between_them_are_refused() =>
-		Rejects(
-			"""
+	public Task Attributes_without_whitespace_between_them_are_refused() => Rejects("""
 			<Project><A x="1"y="2"/></Project>
 			""");
 
 	[Test]
-	public Task An_undefined_entity_is_refused() =>
-		Rejects(
-			"""
+	public Task An_undefined_entity_is_refused() => Rejects("""
 			<Project><A>&nbsp;</A></Project>
 			""");
 
 	[Test]
-	public Task A_bare_ampersand_is_refused() =>
-		Rejects(
-			"""
+	public Task A_bare_ampersand_is_refused() => Rejects("""
 			<Project><A>a & b</A></Project>
 			""");
 
 	[Test]
-	public Task An_undeclared_prefix_is_refused() =>
-		Rejects(
-			"""
+	public Task An_undeclared_prefix_is_refused() => Rejects("""
 			<Project><x:A/></Project>
 			""");
 
 	[Test]
-	public Task A_declaration_after_the_start_is_refused() =>
-		Rejects(
-			"\n<?xml version=\"1.0\"?><Project/>");
+	public Task A_declaration_after_the_start_is_refused() => Rejects("\n<?xml version=\"1.0\"?><Project/>");
 
 	[Test]
-	public Task A_forbidden_character_is_refused() =>
-		Rejects(
-			"<Project>\u0001</Project>");
+	public Task A_forbidden_character_is_refused() => Rejects("<Project>\u0001</Project>");
 
 	[Test]
-	public Task An_end_tag_with_nothing_open_is_refused() =>
-		Rejects(
-			"""
+	public Task An_end_tag_with_nothing_open_is_refused() => Rejects("""
 			<Project/></Project>
 			""");
 
 	[Test]
-	public Task A_cdata_end_in_text_is_refused() =>
-		Rejects(
-			"""
+	public Task A_cdata_end_in_text_is_refused() => Rejects("""
 			<Project>a ]]> b</Project>
 			""");
 
@@ -822,7 +801,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <Other>x</Other>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_depends_on_list_keeps_its_columns() =>
@@ -848,7 +828,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    <A>1</A>
 			  </PropertyGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_inline_task_keeps_its_columns() =>
@@ -870,7 +851,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			      </Task>
 			  </UsingTask>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_empty_element_opened_across_lines_moves_with_its_end_tag() =>
@@ -890,7 +872,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Empty>
 			  </Empty>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Multi_line_metadata_keeps_its_columns() =>
@@ -916,13 +899,13 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </None>
 			  </ItemGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	/// <summary>Moving a comment's first line alone would strand the rest of it.</summary>
 	[Test]
 	public Task A_multi_line_comment_keeps_its_columns() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<Project>
 			      <!-- one
 			           two -->
@@ -944,7 +927,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <!-- one -->
 			  <PropertyGroup />
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Xml_space_preserve_keeps_a_subtree_as_written() =>
@@ -970,7 +954,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			</root>
 			""",
 			editorConfig: "curb_xml_extensions = .xml",
-			fileName: "Test.xml");
+			fileName: "Test.xml"
+		);
 
 	/// <summary>A value's continuation lines are content. Its element, and the children laid out from it, stay put.</summary>
 	[Test]
@@ -985,7 +970,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			        <Message Text="m" />
 			      </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task The_children_of_a_pinned_element_are_laid_out_from_its_column() =>
@@ -1005,7 +991,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			        <Message Text="m" />
 			      </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Aligned_attributes_move_with_their_element() =>
@@ -1023,7 +1010,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			          DependsOnTargets="X">
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	/// <summary>The attribute keeps its offset from the element, and an offset that would land left of column 0 lands on it.</summary>
 	[Test]
@@ -1040,13 +1028,12 @@ public class XmlFormattingTests : XmlFormattingTest
 			  <Target Name="T"
 			Inputs="I" />
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Trailing_whitespace_on_layout_lines_is_kept_by_default() =>
-		Formats(
-			"<Project>   \n<PropertyGroup />  \n  \n</Project>",
-			"<Project>   \n  <PropertyGroup />  \n  \n</Project>");
+		Formats("<Project>   \n<PropertyGroup />  \n  \n</Project>", "<Project>   \n  <PropertyGroup />  \n  \n</Project>");
 
 	[Test]
 	public Task Trim_trailing_whitespace_drops_it_from_layout_lines() =>
@@ -1058,7 +1045,8 @@ public class XmlFormattingTests : XmlFormattingTest
 
 			</Project>
 			""",
-			editorConfig: "trim_trailing_whitespace = true");
+			editorConfig: "trim_trailing_whitespace = true"
+		);
 
 	/// <summary>The printer trims only whitespace it owns; a text node's trailing spaces are content.</summary>
 	[Test]
@@ -1066,13 +1054,12 @@ public class XmlFormattingTests : XmlFormattingTest
 		Formats(
 			"<Project>\n<PropertyGroup>\n<A>x   \n  y</A>\n<B>z</B>\n</PropertyGroup>\n</Project>",
 			"<Project>\n  <PropertyGroup>\n<A>x   \n  y</A>\n    <B>z</B>\n  </PropertyGroup>\n</Project>",
-			editorConfig: "trim_trailing_whitespace = true");
+			editorConfig: "trim_trailing_whitespace = true"
+		);
 
 	[Test]
 	public Task Cr_only_line_endings_are_kept_when_end_of_line_is_unset() =>
-		Formats(
-			"<Project>\r<PropertyGroup />\r</Project>\r",
-			"<Project>\r  <PropertyGroup />\r</Project>\r");
+		Formats("<Project>\r<PropertyGroup />\r</Project>\r", "<Project>\r  <PropertyGroup />\r</Project>\r");
 
 	[Test]
 	public Task Item_metadata_holding_elements_keeps_its_inner_xml() =>
@@ -1088,7 +1075,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </None>
 			  </ItemGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Item_definition_metadata_keeps_its_inner_xml() =>
@@ -1104,7 +1092,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </Compile>
 			  </ItemDefinitionGroup>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Metadata_inside_a_target_keeps_its_inner_xml() =>
@@ -1121,7 +1110,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </ItemGroup>
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_property_inside_a_target_keeps_its_inner_xml() =>
@@ -1137,7 +1127,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </PropertyGroup>
 			  </Target>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_property_under_choose_keeps_its_inner_xml() =>
@@ -1155,7 +1146,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </When>
 			  </Choose>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Project_extensions_nested_deep_are_left_as_written() =>
@@ -1170,7 +1162,8 @@ public class XmlFormattingTests : XmlFormattingTest
 			    </VisualStudio>
 			  </ProjectExtensions>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Project_extensions_holding_a_comment_and_text_are_left_as_written() =>
@@ -1182,12 +1175,12 @@ public class XmlFormattingTests : XmlFormattingTest
 			     <State>  on  </State>
 			  </ProjectExtensions>
 			</Project>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_utf8_declaration_in_any_case_is_accepted() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<?xml version="1.0" encoding="UTF8"?>
 			<Project>
 			</Project>
@@ -1200,11 +1193,9 @@ public class XmlFormattingTests : XmlFormattingTest
 	/// </summary>
 	[Test]
 	public Task A_declaration_naming_another_encoding_is_refused() =>
-		Rejects(
-			"""
+		Rejects("""
 			<?xml version="1.0" encoding="windows-1252"?>
 			<Project>
 			</Project>
-			""",
-			parserAgrees: false);
+			""", parserAgrees: false);
 }

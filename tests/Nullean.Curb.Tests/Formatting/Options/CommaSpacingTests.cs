@@ -26,8 +26,9 @@ public class CommaSpacingTests : FormattingTest
 	// ---- defaults --------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_comma_takes_a_trailing_space_by_default() => Formats(
-		"""
+	public Task A_comma_takes_a_trailing_space_by_default() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x , string y)
@@ -36,7 +37,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x, string y)
@@ -44,13 +45,15 @@ public class CommaSpacingTests : FormattingTest
 		        Call(x, y);
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- the governed positions ------------------------------------------------------------------
 
 	[Test]
-	public Task Parameter_and_argument_lists_are_governed() => Formats(
-		"""
+	public Task Parameter_and_argument_lists_are_governed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x, string y)
@@ -60,7 +63,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x ,string y)
@@ -70,11 +73,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Type_argument_lists_are_governed() => Formats(
-		"""
+	public Task Type_argument_lists_are_governed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -84,7 +89,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -94,11 +99,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Initializers_and_anonymous_types_are_governed() => Formats(
-		"""
+	public Task Initializers_and_anonymous_types_are_governed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -108,7 +115,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -118,11 +125,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Tuples_are_governed_in_both_expression_and_type_position() => Formats(
-		"""
+	public Task Tuples_are_governed_in_both_expression_and_type_position() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public (int a, string b) M((int x, int y) p)
@@ -131,7 +140,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public (int a ,string b) M((int x ,int y) p)
@@ -140,11 +149,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Array_ranks_and_element_access_are_governed() => Formats(
-		"""
+	public Task Array_ranks_and_element_access_are_governed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -154,7 +165,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -164,11 +175,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Deconstruction_and_list_patterns_are_governed() => Formats(
-		"""
+	public Task Deconstruction_and_list_patterns_are_governed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -180,7 +193,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -192,11 +205,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Attribute_arguments_are_governed_even_though_the_list_is_not() => Formats(
-		"""
+	public Task Attribute_arguments_are_governed_even_though_the_list_is_not() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Obsolete("x", true), Serializable]
@@ -205,7 +220,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Obsolete("x" ,true), Serializable]
@@ -214,31 +229,30 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	// ---- the positions these options do not reach -------------------------------------------------
 
 	[Test]
-	public Task Type_parameter_lists_and_constraints_are_left_alone() => Unchanged(
-		"""
+	public Task Type_parameter_lists_and_constraints_are_left_alone() =>
+		Unchanged("""
 		public class C<T, U> where T : IThing, IOther
 		{
 		}
-		""",
-		editorConfig: Swapped);
+		""", editorConfig: Swapped);
 
 	[Test]
-	public Task Base_lists_are_left_alone() => Unchanged(
-		"""
+	public Task Base_lists_are_left_alone() => Unchanged("""
 		public class C : Base, IThing
 		{
 		}
-		""",
-		editorConfig: Swapped);
+		""", editorConfig: Swapped);
 
 	[Test]
-	public Task Declarator_lists_and_enum_bodies_are_left_alone() => Unchanged(
-		"""
+	public Task Declarator_lists_and_enum_bodies_are_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private int a = 1, b = 2;
@@ -250,11 +264,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Switch_expression_arms_are_left_alone() => Unchanged(
-		"""
+	public Task Switch_expression_arms_are_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(int x) => x switch
@@ -264,11 +280,13 @@ public class CommaSpacingTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task For_headers_are_left_alone() => Unchanged(
-		"""
+	public Task For_headers_are_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -279,11 +297,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Orderby_is_left_alone() => Unchanged(
-		"""
+	public Task Orderby_is_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -292,11 +312,13 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	[Test]
-	public Task Pattern_subpatterns_are_left_alone() => Unchanged(
-		"""
+	public Task Pattern_subpatterns_are_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -311,13 +333,15 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Swapped);
+			editorConfig: Swapped
+		);
 
 	// ---- interaction with reflow -----------------------------------------------------------------
 
 	[Test]
-	public Task Dropping_the_space_does_not_stop_a_list_from_wrapping() => Formats(
-		"""
+	public Task Dropping_the_space_does_not_stop_a_list_from_wrapping() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -326,7 +350,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -339,14 +363,16 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 40
 		csharp_space_after_comma = false
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_list_that_fits_keeps_its_commas_tight() => Formats(
-		"""
+	public Task A_list_that_fits_keeps_its_commas_tight() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -355,7 +381,7 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -364,8 +390,9 @@ public class CommaSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 40
 		csharp_space_after_comma = false
-		""");
+		"""
+		);
 }
