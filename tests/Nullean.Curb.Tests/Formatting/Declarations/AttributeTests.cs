@@ -412,4 +412,60 @@ public class AttributeTests : FormattingTest
 		""",
 			editorConfig: "max_line_length = 120"
 		);
+
+	// Issue #413: with a width, an attribute's argument list was joined onto one line and nothing in it could
+	// break, so it ran past the limit however long.
+
+	[Test]
+	public Task An_attribute_argument_list_wraps_to_the_width() =>
+		Formats(
+			"""
+		[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable",
+		    Justification = "The field is disposed by the tear-down method of the fixture.")]
+		class C
+		{
+		}
+		""",
+			"""
+		[SuppressMessage(
+		    "Design",
+		    "CA1001:Types that own disposable fields should be disposable",
+		    Justification = "The field is disposed by the tear-down method of the fixture."
+		)]
+		class C
+		{
+		}
+		""",
+			editorConfig: "max_line_length = 100"
+		);
+
+	[Test]
+	public Task An_attribute_argument_list_that_fits_the_width_stays_on_one_line() =>
+		Formats(
+			"""
+		[SuppressMessage("Design",
+		    "CA1001")]
+		class C
+		{
+		}
+		""",
+			"""
+		[SuppressMessage("Design", "CA1001")]
+		class C
+		{
+		}
+		""",
+			editorConfig: "max_line_length = 100"
+		);
+
+	[Test]
+	public Task An_attribute_argument_list_stays_on_one_line_with_no_width() =>
+		Unchanged(
+			"""
+		[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The field is disposed by the tear-down method of the fixture.")]
+		class C
+		{
+		}
+		"""
+		);
 }
