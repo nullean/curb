@@ -308,6 +308,30 @@ internal static partial class Printers
 	}
 
 	/// <summary>
+	/// True when <paramref name="token"/> starts a body that is about to be given braces and
+	/// <paramref name="previous"/> ends the header it hangs off.
+	/// </summary>
+	/// <remarks>
+	/// The mirror of <see cref="ClosesSynthesisedBlock"/>: a synthesised <c>{</c> lands between the header's
+	/// trailing comment and a comment ahead of the body, so the two are no longer on consecutive lines.
+	/// Aligning the second under the first put it at the column the first run left it, and the second run,
+	/// which finds the braces written, moved it into the block.
+	/// </remarks>
+	internal static bool OpensSynthesisedBlock(SyntaxToken previous, SyntaxToken token, PrintContext context)
+	{
+		if (context.Options.PreferBraces == BraceRequirement.AsWritten)
+			return false;
+
+		for (var node = token.Parent; node is not null && node.SpanStart == token.SpanStart; node = node.Parent)
+		{
+			if (node is StatementSyntax statement && EmbeddedHeaderEnd(statement) == previous.Span.End)
+				return WantsBraces(statement, context);
+		}
+
+		return false;
+	}
+
+	/// <summary>
 	/// End of the header a statement hangs off, or -1 when it is not an embedded body.
 	/// </summary>
 	private static int EmbeddedHeaderEnd(StatementSyntax statement) => statement.Parent switch
