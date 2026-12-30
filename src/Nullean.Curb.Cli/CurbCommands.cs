@@ -69,7 +69,7 @@ internal sealed class CurbCommands
 
 	/// <summary>Exit non-zero if anything would change.</summary>
 	/// <param name="paths">
-	/// Files and directories to format. Without a path, the current directory. <c>--files</c> replaces them.
+	/// Files and directories to check. Without a path, the current directory. <c>--files</c> replaces them.
 	/// </param>
 	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
