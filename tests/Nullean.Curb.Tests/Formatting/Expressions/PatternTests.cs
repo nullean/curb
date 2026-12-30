@@ -1771,4 +1771,146 @@ public class PatternTests : FormattingTest
 		""",
 			editorConfig: "max_line_length = 120"
 		);
+
+	[Test]
+	public Task A_positional_pattern_opening_with_a_relational_operator_gets_a_space_after_the_paren() =>
+		Formats(
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is (>=5, _);
+		        return o is (<5, _);
+		        return o is (<=5, _);
+		        return o is (>5, _);
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is ( >= 5, _);
+		        return o is ( < 5, _);
+		        return o is ( <= 5, _);
+		        return o is ( > 5, _);
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_relational_operator_after_the_first_element_or_not_gets_no_space() =>
+		Formats(
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is (_, >=5);
+		        return o is (not 5, _);
+		        return o is (1 or >=5, _);
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is (_, >= 5);
+		        return o is (not 5, _);
+		        return o is (1 or >= 5, _);
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_parenthesized_pattern_or_a_typed_positional_pattern_gets_no_space() =>
+		Formats(
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is ( >=5);
+		        return o is (>=5 and <9);
+		        return o is Foo( >=5, _);
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is (>= 5);
+		        return o is (>= 5 and < 9);
+		        return o is Foo(>= 5, _);
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_relational_positional_pattern_gets_a_space_in_switch_arms_and_case_labels() =>
+		Formats(
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o switch { (>=5, _) => 1, (>=5) => 2, _ => 0 };
+		        switch (o) { case (<5, >=3): break; }
+		        return 0;
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o switch
+		        {
+		            ( >= 5, _) => 1,
+		            (>= 5) => 2,
+		            _ => 0
+		        };
+		        switch (o) { case ( < 5, >= 3): break; }
+		        return 0;
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_relational_positional_pattern_gets_a_space_when_nested() =>
+		Formats(
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is ((>=5, _), _);
+		        return o is { X: (>=5, _) };
+		        return o is ((>=5) or 3);
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public object M(object o)
+		    {
+		        return o is (( >= 5, _), _);
+		        return o is { X: ( >= 5, _) };
+		        return o is ((>= 5) or 3);
+		    }
+		}
+		"""
+		);
 }
