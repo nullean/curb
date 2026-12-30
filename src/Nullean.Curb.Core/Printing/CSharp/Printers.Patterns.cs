@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Nullean.Curb.Documents;
 using Nullean.Curb.Options;
@@ -277,6 +278,15 @@ internal static partial class Printers
 			{
 				if (subpatterns.Count > 0 && positionalBroken && context.AuthorBroke(positional.OpenParenToken.Span.End, subpatterns[0].SpanStart))
 					SubpatternLine(subpatterns[0], positional.OpenParenToken, anchor, context);
+				else if (
+					node.Type is null && subpatterns.Count > 0 &&
+					subpatterns[0]
+						.GetFirstToken()
+						.Kind() is SyntaxKind.LessThanToken or SyntaxKind.LessThanEqualsToken or SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanEqualsToken
+				)
+					// dotnet format leaves one space after the "(" of a bare positional pattern that opens with a relational
+					// operator ("( >= 5, _)"), but not after "not", not for a parenthesized pattern and not after a type.
+					arena.Synthetic(SyntheticText.Space);
 
 				for (var i = 0; i < subpatterns.Count; i++)
 				{
