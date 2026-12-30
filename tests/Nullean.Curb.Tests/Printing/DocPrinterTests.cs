@@ -753,4 +753,38 @@ public class DocPrinterTests
 		Render(arena).Should().Be("0,\n1");
 		await Task.CompletedTask;
 	}
+
+	[Test]
+	public async Task A_watched_offset_reports_the_output_line_its_text_landed_on()
+	{
+		var arena = new DocArena();
+		arena.Watch(Source.IndexOf("abc", StringComparison.Ordinal));
+		arena.Watch(Source.IndexOf("012", StringComparison.Ordinal));
+		arena.Watch(Source.IndexOf("xyz", StringComparison.Ordinal));
+		arena.Watch(Source.IndexOf("abc", StringComparison.Ordinal));
+		using (arena.Group())
+		{
+			Text(arena, "012");
+			arena.Line();
+			Text(arena, "abc");
+		}
+
+		Text(arena, "m");
+
+		var printer = new DocPrinter<CSharpLayout>();
+		using var output = new OutputBuffer();
+
+		// Too narrow for one line: the break is real, so `abc` is on the second line and `012` on the first.
+		printer.Print(arena, Source.AsMemory(), Options(width: 4), output);
+		printer.WatchedLine(Source.IndexOf("012", StringComparison.Ordinal)).Should().Be(0);
+		printer.WatchedLine(Source.IndexOf("abc", StringComparison.Ordinal)).Should().Be(1);
+		printer.WatchedLine(Source.IndexOf("xyz", StringComparison.Ordinal)).Should().Be(-1, "it was never printed");
+		printer.WatchedLine(5).Should().Be(-1, "nobody asked");
+
+		// Wide enough: one line.
+		output.Reset();
+		printer.Print(arena, Source.AsMemory(), Options(width: 80), output);
+		printer.WatchedLine(Source.IndexOf("abc", StringComparison.Ordinal)).Should().Be(0);
+		await Task.CompletedTask;
+	}
 }

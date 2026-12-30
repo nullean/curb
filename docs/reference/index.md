@@ -143,7 +143,7 @@ Use the filter above to search by name. Each group below links to its own index.
 ## [Modifiers and Braces](modifiers-and-braces/index.md)
 
 - [csharp_preferred_modifier_order](modifiers-and-braces/csharp_preferred_modifier_order.md) — Reorder modifiers to the specified preference. IDE0036. Applied without a compilation.
-- [csharp_prefer_braces](modifiers-and-braces/csharp_prefer_braces.md) — Add braces to unbraced control-flow bodies. IDE0011. Applied without a compilation.
+- [csharp_prefer_braces](modifiers-and-braces/csharp_prefer_braces.md) — Add braces to unbraced control-flow bodies. IDE0011. Applied without a compilation. `when_multiline` braces a body that spans lines, or sits under a header that does, and braces every clause of an `if` chain when one is braced. With `max_line_length` that is a body or header the printer wraps, decided from the printed layout, so the first run writes what a second would.
 - [csharp_style_namespace_declarations](modifiers-and-braces/csharp_style_namespace_declarations.md) — Convert block namespaces to file-scoped. IDE0161. Applied without a compilation, and skipped where the project compiles below C# 10.
 
 ## [Trailing Commas](trailing-commas/index.md)

@@ -41,6 +41,9 @@ internal static partial class Printers
 			return;
 		}
 
+		if (context.BracesFollowLayout && statement is not BlockSyntax)
+			WatchBody(statement, context);
+
 		// A statement that shared its header's line keeps sharing it, braces and all. This beats
 		// csharp_preserve_single_line_blocks: `if (a) { return; }` stays whole even with that off.
 		if (context.Options.PreserveSingleLineStatements && context.AuthorJoined(headerEnd, statement.Span.End))
@@ -130,14 +133,15 @@ internal static partial class Printers
 	/// Measured against `dotnet format style` with the option at warning severity, which is how the
 	/// roslyn repository sets it — and where this was costing thousands of files of churn.
 	///
-	/// Either way it is a fact about the source and cannot change under reflow; asking whether the
-	/// printed body breaks would let one run's layout decide the next run's tokens.
+	/// Without a width either is a fact about the source that cannot change under reflow.
 	/// </para>
 	/// <para>
-	/// Under deterministic layout there is no such fact, and <c>when_multiline</c> degrades to
-	/// <c>always</c> — every unbraced body gets braces. That is the conservative direction and, more to
-	/// the point, the stable one: leaving it reading the source would let run 1 join a body onto one line
-	/// and run 2 unbrace it. Reported rather than silent; see CURB1004.
+	/// With a width, the printer decides where a body breaks, and a body it wraps is multi-line in the
+	/// output whatever the source looked like. Reading only the source would let run 1 wrap a body and
+	/// run 2 brace it. So those bodies are also braced when the previous layout of this file printed them
+	/// across lines: see <see cref="PrintContext.BraceCandidates"/>. Without a width there is nothing to
+	/// wrap, and under deterministic layout the source has no line breaks of its own to ask about, so the
+	/// source facts are not consulted at all and the layout alone decides.
 	/// </para>
 	/// </remarks>
 	private static bool WantsBraces(StatementSyntax statement, PrintContext context)
@@ -148,7 +152,8 @@ internal static partial class Printers
 		var requested = context.Options.PreferBraces switch
 		{
 			BraceRequirement.Always => true,
-			BraceRequirement.WhenMultiline => WhenMultilineWantsBraces(statement, context),
+			BraceRequirement.WhenMultiline =>
+				WhenMultilineWantsBraces(statement, context) || (context.ForcedBraces is { } forced && forced.Contains(BraceKey(statement))),
 			BraceRequirement.AsWritten => false,
 			_ => false,
 		};
@@ -177,8 +182,11 @@ internal static partial class Printers
 		for (var current = root; ;)
 		{
 			if (
-				current.Statement is BlockSyntax || BodySpansLines(current.Statement, context) ||
-				!context.AuthorJoined(current.IfKeyword.SpanStart, current.CloseParenToken.Span.End)
+				current.Statement is BlockSyntax || BodySpansLines(current.Statement, context) || BrokenInSource(
+					current.IfKeyword.SpanStart,
+					current.CloseParenToken.Span.End,
+					context
+				)
 			)
 				return true;
 
@@ -192,13 +200,36 @@ internal static partial class Printers
 		}
 	}
 
-	private static bool BodySpansLines(StatementSyntax body, PrintContext context) => !context.AuthorJoined(body.SpanStart, body.Span.End);
+	private static bool BodySpansLines(StatementSyntax body, PrintContext context) => BrokenInSource(body.SpanStart, body.Span.End, context);
+
+	/// <summary>
+	/// Whether the source put a line break between two positions, where that is a fact the printer may read.
+	/// </summary>
+	/// <remarks>
+	/// Without a width, deterministic layout has no author breaks to ask about and every span counts as multi-line,
+	/// which braces everything. With one, the layout decides instead, so there is only what the author wrote under
+	/// <c>csharp_keep_existing_linebreaks = true</c>, and none at all otherwise.
+	/// </remarks>
+	private static bool BrokenInSource(int start, int end, PrintContext context) =>
+		context.BracesFollowLayout ? context.AuthorBroke(start, end) : !context.AuthorJoined(start, end);
+
+	/// <summary>Names a body, or the whole <c>if</c> chain it belongs to, for <see cref="PrintContext.ForcedBraces"/>.</summary>
+	/// <remarks>The low bit tells a chain from a lone body that starts at the same position, such as the <c>if</c> under a <c>while</c>.</remarks>
+	private static int BraceKey(StatementSyntax body) => ChainRoot(body) is { } root ? (root.SpanStart << 1) | 1 : body.SpanStart << 1;
+
+	/// <summary>Asks the printer where the header and body of an unbraced statement land, to see whether they wrapped.</summary>
+	private static void WatchBody(StatementSyntax body, PrintContext context)
+	{
+		var headerLast = body.GetFirstToken().GetPreviousToken();
+		var headerFirst = body.Parent is ElseClauseSyntax || body.Parent is not { } owner ? -1 : owner.GetFirstToken().SpanStart;
+		context.AddBraceCandidate(BraceKey(body), headerFirst, headerLast.SpanStart, body.GetFirstToken().SpanStart, body.GetLastToken().SpanStart);
+	}
 
 	/// <summary>True when the header a body hangs off, such as an <c>if</c> condition, spans lines.</summary>
 	private static bool HeaderSpansLines(StatementSyntax body, PrintContext context)
 	{
 		var headerEnd = EmbeddedHeaderEnd(body);
-		return headerEnd >= 0 && body.Parent is { } owner && !context.AuthorJoined(owner.SpanStart, headerEnd);
+		return headerEnd >= 0 && body.Parent is { } owner && BrokenInSource(owner.SpanStart, headerEnd, context);
 	}
 
 	/// <summary>The first <c>if</c> of the chain a body belongs to, or null when it is not in one.</summary>

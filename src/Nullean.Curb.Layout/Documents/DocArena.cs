@@ -38,11 +38,33 @@ internal sealed class DocArena
 	{
 		_count = 0;
 		_nextGroupId = 1;
+		_watchedCount = 0;
 		_externalTexts?.Clear();
 
 		var wanted = (int)(sourceLength * SlotsPerSourceChar);
 		if (wanted > _docs.Length)
 			Grow(wanted);
+	}
+
+	private int[] _watched = [];
+	private int _watchedCount;
+
+	/// <summary>Source offsets whose output line the caller wants to know after printing, in no particular order.</summary>
+	internal ReadOnlySpan<int> Watched => _watched.AsSpan(0, _watchedCount);
+
+	/// <summary>
+	/// Asks the printer to remember the output line the source text starting at <paramref name="offset"/> lands on.
+	/// </summary>
+	/// <remarks>
+	/// A decision that depends on how the printer laid something out, such as whether a body wrapped, cannot be
+	/// taken while the document is built. The caller watches the positions it will need, prints, and reads the
+	/// answers back with <c>DocPrinter.WatchedLine</c>. Costs nothing for a file that watches nothing.
+	/// </remarks>
+	public void Watch(int offset)
+	{
+		if (_watchedCount == _watched.Length)
+			Array.Resize(ref _watched, Math.Max(16, _watched.Length * 2));
+		_watched[_watchedCount++] = offset;
 	}
 
 	/// <summary>Allocates a fresh group id. Ids are dense so the printer can map them to modes with an array.</summary>

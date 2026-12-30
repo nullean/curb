@@ -624,6 +624,26 @@ public class OptionsBindingTests
 	}
 
 	[Test]
+	public async Task When_multiline_braces_are_admissible_under_deterministic_layout()
+	{
+		// With a width the printed layout decides, so the key is no longer inert there (issues #411 and #412).
+		var options = Bind(
+			"""
+			root = true
+
+			[*.cs]
+			max_line_length = 120
+			csharp_prefer_braces = when_multiline
+			""",
+			out var diagnostics
+		);
+
+		diagnostics.Should().BeEmpty();
+		options.PreferBraces.Should().Be(BraceRequirement.WhenMultiline);
+		await Task.CompletedTask;
+	}
+
+	[Test]
 	public async Task Empty_block_style_binds_under_all_four_resharper_spellings()
 	{
 		foreach (var key in new[] { "resharper_csharp_empty_block_style", "csharp_empty_block_style", "resharper_empty_block_style", "empty_block_style", })

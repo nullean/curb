@@ -28,6 +28,9 @@ public sealed class CSharpFormatter : IDisposable
 	/// <summary>How many files this formatter actually re-parsed, for reporting how often it was needed.</summary>
 	public int RoundTripsChecked { get; private set; }
 
+	/// <summary>The most times one file is laid out to settle which bodies a width makes <c>when_multiline</c> brace.</summary>
+	private const int MaxLayoutRuns = 16;
+
 	/// <summary>Set to collect which syntax kinds are still falling through to verbatim emission.</summary>
 	public Dictionary<int, int>? UnhandledByKind { get; set; }
 
@@ -75,36 +78,52 @@ public sealed class CSharpFormatter : IDisposable
 			);
 		}
 
-		_arena.Reset(source.Length);
-		_output.Reset(source.Length + 64);
+		var suppressed = FormattingSuppression.Scan(parsed.Root, source.AsSpan());
 
-		var context = new PrintContext(_arena, parsed, source, options)
-		{
-			FileName = fileName,
-			ExpandUnhandled = expandUnhandled,
-			UnhandledByKind = UnhandledByKind,
-			Suppressed = FormattingSuppression.Scan(parsed.Root, source.AsSpan()),
-		};
+		// A layout is printed again when `csharp_prefer_braces = when_multiline` found a body the width made it wrap:
+		// that body is braced, and it is a fact only the printed layout can give. See PrintContext.BraceCandidates.
+		var forced = options.PreferBraces == BraceRequirement.WhenMultiline && options.MaxLineLength != FormatOptions.Off ? new HashSet<int>() : null;
+		PrintContext context;
+		var layout = options.Layout;
 
-		try
+		for (var run = 0; ; run++)
 		{
-			Node.Print(parsed.Root, context);
-		}
-		catch (PrintTooDeepException exception)
-		{
-			return new FormatResult(FormatStatus.TooDeep, false, null, context.Coverage, exception.Message);
-		}
+			_arena.Reset(source.Length);
+			_output.Reset(source.Length + 64);
+
+			context = new PrintContext(_arena, parsed, source, options)
+			{
+				FileName = fileName,
+				ExpandUnhandled = expandUnhandled,
+				UnhandledByKind = UnhandledByKind,
+				Suppressed = suppressed,
+				ForcedBraces = forced,
+			};
+
+			try
+			{
+				Node.Print(parsed.Root, context);
+			}
+			catch (PrintTooDeepException exception)
+			{
+				return new FormatResult(FormatStatus.TooDeep, false, null, context.Coverage, exception.Message);
+			}
 
 #if DEBUG
-		DocValidator.Validate<CSharpLayout>(_arena, source.Length);
+			DocValidator.Validate<CSharpLayout>(_arena, source.Length);
 #endif
 
-		// An unset insert_final_newline is the file's own. A disable that is never restored runs to the end
-		// of the file, and dotnet format leaves the blank lines there as they are.
-		var layout = options.Layout.WithFinalNewLineOf(source, options.FinalNewLineSet);
-		if (context.Suppressed is { } suppressed && suppressed[^1].End >= parsed.Root.FullSpan.End)
-			layout = layout with { KeepTrailingNewLines = true };
-		_printer.Print(_arena, source.AsMemory(), layout, _output);
+			// An unset insert_final_newline is the file's own. A disable that is never restored runs to the end
+			// of the file, and dotnet format leaves the blank lines there as they are.
+			layout = options.Layout.WithFinalNewLineOf(source, options.FinalNewLineSet);
+			if (context.Suppressed is { } suppressedRegions && suppressedRegions[^1].End >= parsed.Root.FullSpan.End)
+				layout = layout with { KeepTrailingNewLines = true };
+			_printer.Print(_arena, source.AsMemory(), layout, _output);
+
+			// Braces only ever accumulate, so this ends. The bound is a guard against a layout that does not settle.
+			if (forced is null || run >= MaxLayoutRuns || !context.ForceWrappedBodies(_printer, forced))
+				break;
+		}
 
 		var written = _output.Written;
 
