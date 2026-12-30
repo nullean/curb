@@ -347,44 +347,61 @@ internal static partial class Printers
 
 					TokenPrinter.Print(property.OpenBraceToken, context);
 
-					// Under csharp_indent_braces dotnet format puts the members a level in from the indented
-					// brace and the closing brace at their column, not back under the opening one.
-					using (arena.IndentIf(context.Options.IndentBraces))
-					using (arena.Indent())
+					// A brace that stays on the line it follows hangs its members off that line, whatever
+					// scope prints them: `if (a && o is P {` puts them a level in from the `if`, not from
+					// the condition's own indent (issue #414). Brace-on-own-line patterns are placed from
+					// their owner's line above instead.
+					var braceLine = -1;
+					if (HangsOffBraceLine(ownsLeadingGap, braceBroken, asWritten, context))
 					{
-						InsideBrace(property.OpenBraceToken.Span.End, subpatterns[0].SpanStart);
-						for (var i = 0; i < subpatterns.Count; i++)
-						{
-							Node.Print(subpatterns[i], context);
-							if (i >= subpatterns.SeparatorCount)
-								continue;
-
-							// The source's own trailing comma gives way when the options decide this one.
-							if (rewritesComma && i == subpatterns.Count - 1)
-								continue;
-
-							TokenPrinter.Print(subpatterns.GetSeparator(i), context);
-
-							// A trailing separator is followed by the closing line, not by another one —
-							// both used to print, which joined as `Minor: 2,  }`.
-							if (i >= subpatterns.Count - 1)
-								continue;
-
-							if (!asWritten)
-								arena.Line();
-							else if (context.AuthorBroke(subpatterns[i].Span.End, subpatterns[i + 1].SpanStart))
-								arena.HardLine();
-							else
-								arena.Synthetic(SyntheticText.Space);
-						}
-
-						if (rewritesComma)
-							PrintTrailingComma(context);
+						braceLine = context.EnterContinuation();
+						arena.ContainingLineAnchor(braceLine, property.OpenBraceToken.SpanStart);
 					}
 
-					using (arena.IndentIf(context.Options.IndentBraces, levels: 2))
-						InsideBrace(property.CloseBraceToken.GetPreviousToken().Span.End, property.CloseBraceToken.SpanStart);
-					TokenPrinter.Print(property.CloseBraceToken, context);
+					using (braceLine >= 0 ? arena.AlignedIndent(braceLine, 0) : default)
+					{
+						// Under csharp_indent_braces dotnet format puts the members a level in from the indented
+						// brace and the closing brace at their column, not back under the opening one.
+						using (arena.IndentIf(context.Options.IndentBraces))
+						using (arena.Indent())
+						{
+							InsideBrace(property.OpenBraceToken.Span.End, subpatterns[0].SpanStart);
+							for (var i = 0; i < subpatterns.Count; i++)
+							{
+								Node.Print(subpatterns[i], context);
+								if (i >= subpatterns.SeparatorCount)
+									continue;
+
+								// The source's own trailing comma gives way when the options decide this one.
+								if (rewritesComma && i == subpatterns.Count - 1)
+									continue;
+
+								TokenPrinter.Print(subpatterns.GetSeparator(i), context);
+
+								// A trailing separator is followed by the closing line, not by another one —
+								// both used to print, which joined as `Minor: 2,  }`.
+								if (i >= subpatterns.Count - 1)
+									continue;
+
+								if (!asWritten)
+									arena.Line();
+								else if (context.AuthorBroke(subpatterns[i].Span.End, subpatterns[i + 1].SpanStart))
+									arena.HardLine();
+								else
+									arena.Synthetic(SyntheticText.Space);
+							}
+
+							if (rewritesComma)
+								PrintTrailingComma(context);
+						}
+
+						using (arena.IndentIf(context.Options.IndentBraces, levels: 2))
+							InsideBrace(property.CloseBraceToken.GetPreviousToken().Span.End, property.CloseBraceToken.SpanStart);
+						TokenPrinter.Print(property.CloseBraceToken, context);
+					}
+
+					if (braceLine >= 0)
+						context.ExitContinuation();
 				}
 
 				if (ownerLine >= 0)
@@ -452,6 +469,17 @@ internal static partial class Printers
 		arena.Synthetic(SyntheticText.Space);
 		Node.Print(node.Designation, context);
 	}
+
+	/// <summary>
+	/// True when a property pattern's members hang off the line its <c>{</c> is on: the brace stays on the line
+	/// it follows, and the members are a level in from that line.
+	/// </summary>
+	/// <remarks>
+	/// Only for members that can open out, so a pattern that stays on one line pays nothing for the anchor.
+	/// </remarks>
+	private static bool HangsOffBraceLine(bool followsToken, bool braceBroken, bool asWritten, PrintContext context) =>
+		followsToken && !braceBroken && !context.Options.IndentBraces && !BraceOnOwnLine(BraceStyle.ObjectCollectionArrayInitializers, context) &&
+			(asWritten || !context.Options.KeepExistingLinebreaks);
 
 	public static void Subpattern(SubpatternSyntax node, PrintContext context)
 	{

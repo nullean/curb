@@ -484,13 +484,23 @@ internal static partial class Printers
 				previousEnd = member.Span.End;
 			}
 
-			// A #region or #endregion written above the closing brace belongs to the members, so it is
+			// A comment, #region or #endregion written above the closing brace belongs to the members, so it is
 			// printed here at their indent rather than with the brace at the namespace's: it was moved
-			// to column 0 otherwise (nullean/curb#395). Anything else keeps going through
-			// TokenPrinter.Print with the brace, as before.
-			closeBraceTriviaPrinted = NextStartsWithRegionBoundary(node.CloseBraceToken);
+			// to column 0 otherwise (nullean/curb#395, and for a comment issue #414). A type body does the same.
+			closeBraceTriviaPrinted = TokenPrinter.HasLeadingContent(node.CloseBraceToken);
 			if (closeBraceTriviaPrinted)
+			{
+				// A region boundary is left to the trivia walk's own exact-count handling; see PrintTypeBody.
+				if (!NextStartsWithRegionBoundary(node.CloseBraceToken))
+				{
+					arena.HardLine(DocFlags.OnlyIfNotAtLineStart);
+					context.BlankLines(
+						context.DeclarationSeparation(previousEnd, EffectiveTriviaStart(node.CloseBraceToken), context.Options.BlankLinesInsideNamespace)
+					);
+				}
+
 				TokenPrinter.PrintLeadingTrivia(node.CloseBraceToken, context, trailingBreak: false);
+			}
 		}
 
 		using (arena.IndentIf(context.Options.IndentBraces))
