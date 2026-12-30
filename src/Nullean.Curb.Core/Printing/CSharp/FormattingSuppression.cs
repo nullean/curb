@@ -172,6 +172,23 @@ internal static class FormattingSuppression
 		return false;
 	}
 
+	/// <summary>
+	/// True when a piece of leading trivia is one the file asked Curb to leave as written: it sits
+	/// wholly inside a suppressed region and is not one of the pragmas that bound it.
+	/// </summary>
+	/// <remarks>
+	/// Roslyn's formatter skips the whitespace between two tokens when that gap is inside a disabled
+	/// region, so a comment, a blank line or an indent there stays as the author wrote it. The pragma
+	/// lines themselves still go through the directive path, which keeps them at column 0.
+	/// </remarks>
+	public static bool IsSuppressedTrivia(List<TextSpan> spans, SyntaxTrivia trivia)
+	{
+		if (!Covers(spans, trivia.FullSpan))
+			return false;
+
+		return !trivia.IsDirective || trivia.GetStructure() is not PragmaWarningDirectiveTriviaSyntax pragma || !MentionsFormatting(pragma);
+	}
+
 	private static bool MentionsFormatting(PragmaWarningDirectiveTriviaSyntax pragma)
 	{
 		// No ids at all means every rule, so formatting with it.

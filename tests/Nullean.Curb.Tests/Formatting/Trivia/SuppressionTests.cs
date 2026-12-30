@@ -222,4 +222,93 @@ public class SuppressionTests : FormattingTest
 		}
 		"""
 		);
+
+	[Test]
+	public Task A_comment_in_front_of_a_suppressed_token_stays_on_its_line() =>
+		Unchanged(
+			"""
+		class C
+		{
+		    void M()
+		    {
+		#pragma warning disable format
+		        /*kept as written*/;
+		        /*k*/ int   y = 2;
+		#pragma warning restore format
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_comment_after_the_region_closes_is_formatted_as_usual() =>
+		Formats(
+			"""
+		class C
+		{
+		    void M()
+		    {
+		#pragma warning disable format
+		        /*kept*/;
+		#pragma warning restore format
+		        /*moved*/;
+		    }
+		}
+		""",
+			"""
+		class C
+		{
+		    void M()
+		    {
+		#pragma warning disable format
+		        /*kept*/;
+		#pragma warning restore format
+		        /*moved*/
+		        ;
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task Comments_and_blank_lines_between_suppressed_statements_stay_as_written() =>
+		Unchanged(
+			"""
+		class C
+		{
+		    void M()
+		    {
+		#pragma warning disable format
+		        var   x = 1;
+
+
+
+		            //   odd indent
+		        var   y = 2;
+		#pragma warning restore format
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_whole_file_disable_keeps_the_trivia_between_top_level_items() =>
+		FormatsExactly(
+			"#pragma warning disable format\n// A header comment\n// \nusing System;\nnamespace N\n{\n    class   C\n    {\n    }\n}\n\n\n",
+			"#pragma warning disable format\n// A header comment\n// \nusing System;\nnamespace N\n{\n    class   C\n    {\n    }\n}\n\n\n"
+		);
+
+	[Test]
+	public Task A_whole_file_disable_keeps_the_blank_lines_after_the_usings() =>
+		FormatsExactly(
+			"#pragma warning disable format\nusing System;\n\n\n\nnamespace N { }\n",
+			"#pragma warning disable format\nusing System;\n\n\n\nnamespace N { }\n"
+		);
+
+	[Test]
+	public Task Blank_lines_at_the_end_are_collapsed_when_the_region_was_restored() =>
+		FormatsExactly(
+			"#pragma warning disable format\nclass   C { }\n#pragma warning restore format\n\n\n",
+			"#pragma warning disable format\nclass   C { }\n#pragma warning restore format\n"
+		);
 }

@@ -99,8 +99,12 @@ public sealed class CSharpFormatter : IDisposable
 		DocValidator.Validate<CSharpLayout>(_arena, source.Length);
 #endif
 
-		// An unset insert_final_newline is the file's own.
-		_printer.Print(_arena, source.AsMemory(), options.Layout.WithFinalNewLineOf(source, options.FinalNewLineSet), _output);
+		// An unset insert_final_newline is the file's own. A disable that is never restored runs to the end
+		// of the file, and dotnet format leaves the blank lines there as they are.
+		var layout = options.Layout.WithFinalNewLineOf(source, options.FinalNewLineSet);
+		if (context.Suppressed is { } suppressed && suppressed[^1].End >= parsed.Root.FullSpan.End)
+			layout = layout with { KeepTrailingNewLines = true };
+		_printer.Print(_arena, source.AsMemory(), layout, _output);
 
 		var written = _output.Written;
 

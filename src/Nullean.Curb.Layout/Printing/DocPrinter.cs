@@ -156,7 +156,12 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 		// insert_final_newline terminates the last line; a file with no lines has nothing to
 		// terminate, so an empty result stays empty rather than becoming a lone newline.
 		if (options.InsertFinalNewLine && output.Length > 0)
-			output.EnsureSingleTrailingNewLine(_endOfLine);
+		{
+			if (options.KeepTrailingNewLines)
+				output.EnsureTrailingNewLine(_endOfLine);
+			else
+				output.EnsureSingleTrailingNewLine(_endOfLine);
+		}
 		else
 			output.RemoveTrailingNewLines();
 	}
