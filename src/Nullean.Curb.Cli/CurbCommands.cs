@@ -27,7 +27,7 @@ internal sealed class CurbCommands
 	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
 	/// must all be files; <c>--files</c> names files without a positional.
 	/// </param>
-	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
+	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
 	/// per line, since a project's compile set can be too long for a command line to hold directly.
@@ -72,7 +72,7 @@ internal sealed class CurbCommands
 	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
 	/// must all be files; <c>--files</c> names files without a positional.
 	/// </param>
-	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
+	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
 	/// per line, since a project's compile set can be too long for a command line to hold directly.
