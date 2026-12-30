@@ -3792,7 +3792,7 @@ internal static partial class Printers
 
 		// `Add((1, () => { … }))`: the tuple's last element supplies the block, and the tuple adds no indent of its
 		// own, so the list around it has nothing to lay out (issue #395).
-		TupleExpressionSyntax { Arguments.Count: > 0 } tuple => tuple.Arguments[^1].Expression is AnonymousFunctionExpressionSyntax { Block: not null },
+		TupleExpressionSyntax { Arguments.Count: > 0 } tuple => TupleHoldsOwnBlock(tuple),
 
 		// A creation with an initializer of its own already answers true through BringsOwnBlock;
 		// these are the ones carrying only arguments, such as `new(new Limiter(new Options { … }))`.
@@ -3809,6 +3809,29 @@ internal static partial class Printers
 
 		_ => BringsOwnBlock(expression),
 	};
+
+	/// <summary>
+	/// True when an element of a tuple is a block lambda or a creation with an initializer, wherever in the tuple.
+	/// </summary>
+	/// <remarks>
+	/// `Add((() => { … }, "name"))` and `Add((target, new P { … }), "name")`: the element's block hangs off the line
+	/// the tuple opens on, as the last element's does, and the tuple adds no indent of its own (issue #414).
+	/// </remarks>
+	private static bool TupleHoldsOwnBlock(TupleExpressionSyntax tuple)
+	{
+		foreach (var argument in tuple.Arguments)
+		{
+			if (
+				argument.Expression is AnonymousFunctionExpressionSyntax { Block: not null } or ObjectCreationExpressionSyntax
+				{
+					Initializer: not null
+				} or ImplicitObjectCreationExpressionSyntax { Initializer: not null }
+			)
+				return true;
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// True for an argument whose own layout indents its continuation lines a level in from where it

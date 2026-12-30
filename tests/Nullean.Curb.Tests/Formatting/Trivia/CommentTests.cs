@@ -2340,4 +2340,40 @@ public class CommentTests : FormattingTest
 		""",
 			editorConfig: "csharp_empty_block_style = together_same_line"
 		);
+
+	[Test]
+	public Task A_comment_above_a_namespace_brace_stays_with_the_members() =>
+		Unchanged(
+			// nullean/curb#414: printed with the brace at the namespace's indent, it moved to column 0.
+			"""
+		namespace N
+		{
+		    class P { }
+		    // after the last type of the namespace
+		}
+
+		namespace M
+		{
+		    class P { }
+
+		    // after a blank line
+		    // second line
+		}
+
+		namespace K
+		{
+		    // only a comment
+		}
+
+		namespace J
+		{
+		    namespace I
+		    {
+		        class P { }
+		        // nested
+		    }
+		    /* outer */
+		}
+		"""
+		);
 }

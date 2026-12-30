@@ -103,4 +103,99 @@ public class SameLineBraceTests : FormattingTest
 			"class C\n{\n\tobject M(int[] xs)\n\t{\n\t\treturn from x in xs\n\t\t\t   where x > 0\n\t\t\t   select new {\n\t\t\t\t   A = x,\n\t\t\t\t   B = Math.Abs(x)\n\t\t\t   };\n\t}\n}",
 			editorConfig: Tabs
 		);
+
+	// nullean/curb#414: the same hang, in the places a condition or an argument list adds a level of its own.
+
+	[Test]
+	public Task A_property_pattern_in_a_chained_condition_keeps_its_members_one_level_in_from_the_statement() =>
+		Unchanged(
+			"""
+		class P
+		{
+		    public int Kind, Input;
+		}
+
+		class C
+		{
+		    string M(object target, int major)
+		    {
+		        if (target is P {
+		            Kind: 1,
+		            Input: 2
+		        } && major == 0)
+		        {
+		            return null;
+		        }
+		        if (major == 0 && major != 1 && target is P {
+		            Kind: 1
+		        })
+		        {
+		            return null;
+		        }
+		        while (target is P {
+		            Kind: 1
+		        } || target is P {
+		            Input: 2
+		        })
+		        {
+		        }
+		        return null;
+		    }
+		}
+		""",
+			editorConfig: Braces
+		);
+
+	[Test]
+	public Task A_property_pattern_in_an_argument_keeps_its_members_one_level_in_from_the_statement() =>
+		Unchanged(
+			"""
+		class C
+		{
+		    void M(object target)
+		    {
+		        Check(target is P {
+		            Kind: 1
+		        }, 3);
+		    }
+		}
+		""",
+			editorConfig: Braces
+		);
+
+	[Test]
+	public Task A_block_lambda_before_the_last_tuple_element_keeps_its_body_one_level_in() =>
+		Unchanged(
+			"""
+		class C
+		{
+		    void M(List<(Func<int>, string)> list)
+		    {
+		        list.Add((() => {
+		            var x = 1;
+		            return x;
+		        }, "name"));
+		    }
+		}
+		""",
+			editorConfig: Braces
+		);
+
+	[Test]
+	public Task An_initializer_in_a_tuple_element_keeps_its_members_one_level_in() =>
+		Unchanged(
+			"""
+		class C
+		{
+		    void M(object target)
+		    {
+		        Add((target, new P {
+		            Kind = 1,
+		            Input = 2
+		        }), "name");
+		    }
+		}
+		""",
+			editorConfig: Braces
+		);
 }
