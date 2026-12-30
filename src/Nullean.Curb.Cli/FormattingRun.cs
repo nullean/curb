@@ -113,7 +113,7 @@ internal static class FormattingRun
 
 		// The files were named rather than found by a walk: a language declining one says so, below.
 		var named = explicitFiles is not null;
-		HashSet<string>? namedPaths = null;
+		List<string>? namedPaths = null;
 		var namedDeclined = 0;
 		if (explicitFiles is not null)
 			// The MSBuild integration hands over a project's whole compile set unfiltered — see this
@@ -125,7 +125,7 @@ internal static class FormattingRun
 		{
 			// A path walked is held to the walk's rules; a file named among them is a file someone asked for.
 			var found = new List<string>();
-			namedPaths = new(StringComparer.Ordinal);
+			namedPaths = [];
 			foreach (var item in targets)
 			{
 				var root = fileSystem.Path.GetFullPath(item);
@@ -206,7 +206,7 @@ internal static class FormattingRun
 		// the opt-in) gets a line, so naming it is not answered with silence. A walk's files never do.
 		void SayNamedDecline(string path, IFormattingLanguage language)
 		{
-			if ((named || namedPaths?.Contains(path) == true) && language.NamedDeclineReason is { } why)
+			if ((named || namedPaths?.Contains(path, StringComparer.Ordinal) == true) && language.NamedDeclineReason is { } why)
 			{
 				namedDeclined++;
 				Console.Error.WriteLine($"{path}: skipped — {why}");
