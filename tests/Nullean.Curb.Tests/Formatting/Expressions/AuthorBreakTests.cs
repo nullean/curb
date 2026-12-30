@@ -2211,4 +2211,161 @@ public class AuthorBreakTests : FormattingTest
 		""",
 			editorConfig: "max_line_length = 120"
 		);
+
+	// Issue #410: a break before an operator, inside a tuple type, after a cast, before a `when` or just inside
+	// a catch filter's parentheses was joined with no width, where dotnet format leaves each of them.
+
+	[Test]
+	public Task A_break_before_a_field_initializer_equals_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    static readonly Dictionary<string, List<int>> fieldWithLongName
+		        = new Dictionary<string, List<int>>();
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_before_a_property_initializer_equals_is_kept() =>
+		Unchanged("""
+		public class C
+		{
+		    public Func<int, int> Handler { get; set; }
+		        = x => x + 1;
+		}
+		""");
+
+	[Test]
+	public Task A_break_before_and_after_an_initializer_equals_is_kept() =>
+		Unchanged("""
+		public class C
+		{
+		    private int _value
+		        =
+		            1;
+		}
+		""");
+
+	[Test]
+	public Task A_break_before_an_assignment_equals_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    public void M(int[] offsets, int j)
+		    {
+		        offsets[j]
+		            = offsets.Length;
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_before_a_compound_assignment_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    public void M()
+		    {
+		        Changed
+		            += (s, e) => { };
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_before_an_equals_moves_with_the_line_above() =>
+		Formats(
+			"""
+		public class C
+		{
+		        public void M(int[] offsets, int j)
+		        {
+		                offsets[j]
+		                    = offsets.Length;
+		        }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public void M(int[] offsets, int j)
+		    {
+		        offsets[j]
+		            = offsets.Length;
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_inside_a_tuple_return_type_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    static (List<(int, string)> first,
+		        List<(int, string[])> second) Tuple() => default;
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_between_a_cast_and_its_operand_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    public void M(int[] offsets)
+		    {
+		        var cast = (object)
+		            (int)offsets[0];
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_before_the_when_of_a_case_label_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    public void M(object o)
+		    {
+		        switch (o)
+		        {
+		            case string s
+		                when s.Length == 1:
+		                break;
+		        }
+		    }
+		}
+		"""
+		);
+
+	[Test]
+	public Task A_break_after_the_open_parenthesis_of_a_catch_filter_is_kept() =>
+		Unchanged(
+			"""
+		public class C
+		{
+		    public void M()
+		    {
+		        try
+		        {
+		        }
+		        catch (Exception ex) when (
+		            ex is InvalidOperationException)
+		        {
+		        }
+		    }
+		}
+		"""
+		);
 }

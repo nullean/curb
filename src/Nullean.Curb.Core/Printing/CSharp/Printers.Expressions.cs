@@ -299,6 +299,11 @@ internal static partial class Printers
 		}
 
 		Node.Print(node.Left, context);
+
+		// An operator the author put on a line of its own stays there, issue #410.
+		if (OperatorBelowOperand(node.OperatorToken, node.Right, declarator: false, context))
+			return;
+
 		Spacing.BeforeOperator(context);
 
 		// A right side the author put below the operator stays there, as EqualsValueClause keeps one
@@ -666,8 +671,22 @@ internal static partial class Printers
 		Node.Print(node.Type, context);
 		Spacing.InsideCastParens(context);
 		TokenPrinter.Print(node.CloseParenToken, context);
-		Spacing.AfterCast(context);
-		Node.Print(node.Expression, context);
+
+		// An operand the author put on the line below the cast stays there, at the column they gave it
+		// moved as far as the cast's line moved, as dotnet format leaves it (issue #410).
+		var register = context.AuthorBroke(node.CloseParenToken.Span.End, node.Expression.SpanStart) ? ClaimLinesAsWritten(node, context) : -1;
+		if (LineAsWritten(node.CloseParenToken.Span.End, node.Expression.GetFirstToken(), register, context))
+		{
+			using (context.Arena.AlignedIndent(register, context.SourceIndent(node.Expression.SpanStart)))
+				Node.Print(node.Expression, context);
+		}
+		else
+		{
+			Spacing.AfterCast(context);
+			Node.Print(node.Expression, context);
+		}
+
+		ReleaseLinesAsWritten(register, context);
 	}
 
 	public static void ObjectCreationExpression(ObjectCreationExpressionSyntax node, PrintContext context)

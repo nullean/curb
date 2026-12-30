@@ -704,21 +704,37 @@ internal static partial class Printers
 			context.ExitContinuation();
 	}
 
+	/// <summary>A tuple type, <c>(A a, B b)</c>.</summary>
+	/// <remarks>
+	/// A break the author put after the <c>(</c>, before or after a comma, or before the <c>)</c> stays, at the
+	/// column they gave the line (issue #410).
+	/// </remarks>
 	public static void TupleType(TupleTypeSyntax node, PrintContext context)
 	{
+		var register = ClaimLinesAsWritten(node, context);
 		TokenPrinter.Print(node.OpenParenToken, context);
 
 		for (var i = 0; i < node.Elements.Count; i++)
 		{
+			var first = node.Elements[i].GetFirstToken();
+			if (i == 0)
+				LineAsWritten(node.OpenParenToken.Span.End, first, register, context);
+
 			Node.Print(node.Elements[i], context);
 			if (i >= node.Elements.SeparatorCount)
 				continue;
-			Spacing.BeforeComma(context);
-			TokenPrinter.Print(node.Elements.GetSeparator(i), context);
-			Spacing.AfterComma(context);
+
+			var separator = node.Elements.GetSeparator(i);
+			if (!LineAsWritten(node.Elements[i].Span.End, separator, register, context))
+				Spacing.BeforeComma(context);
+			TokenPrinter.Print(separator, context);
+			if (!LineAsWritten(separator.Span.End, node.Elements[i + 1].GetFirstToken(), register, context))
+				Spacing.AfterComma(context);
 		}
 
+		LineAsWritten(node.Elements.Count > 0 ? node.Elements[^1].Span.End : node.OpenParenToken.Span.End, node.CloseParenToken, register, context);
 		TokenPrinter.Print(node.CloseParenToken, context);
+		ReleaseLinesAsWritten(register, context);
 	}
 
 	public static void TupleElement(TupleElementSyntax node, PrintContext context)

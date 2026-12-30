@@ -827,16 +827,29 @@ internal static partial class Printers
 				TokenPrinter.Print(catchClause.Declaration.CloseParenToken, context);
 			}
 
-			if (catchClause.Filter is not null)
+			if (catchClause.Filter is { } filter)
 			{
 				arena.Synthetic(SyntheticText.Space);
-				TokenPrinter.Print(catchClause.Filter.WhenKeyword, context);
-				Spacing.AfterControlFlowKeyword(context);
-				TokenPrinter.Print(catchClause.Filter.OpenParenToken, context);
-				Spacing.InsideControlFlowParens(context);
-				Node.Print(catchClause.Filter.FilterExpression, context);
-				Spacing.InsideControlFlowParens(context);
-				TokenPrinter.Print(catchClause.Filter.CloseParenToken, context);
+
+				// A break the author put just inside the parentheses stays, as an `if` condition's does
+				// (issue #410). Only then, so a filter written on one line prints exactly as before.
+				if (
+					context.AuthorBroke(filter.OpenParenToken.Span.End, filter.FilterExpression.SpanStart) || context.AuthorBroke(
+						filter.FilterExpression.Span.End,
+						filter.CloseParenToken.SpanStart
+					)
+				)
+					ConditionHeader(filter.WhenKeyword, filter.OpenParenToken, filter.FilterExpression, filter.CloseParenToken, context);
+				else
+				{
+					TokenPrinter.Print(filter.WhenKeyword, context);
+					Spacing.AfterControlFlowKeyword(context);
+					TokenPrinter.Print(filter.OpenParenToken, context);
+					Spacing.InsideControlFlowParens(context);
+					Node.Print(filter.FilterExpression, context);
+					Spacing.InsideControlFlowParens(context);
+					TokenPrinter.Print(filter.CloseParenToken, context);
+				}
 			}
 
 			var headerEnd = catchClause.Filter?.CloseParenToken.Span.End ?? catchClause.Declaration?.CloseParenToken.Span.End ?? catchClause
@@ -1410,10 +1423,29 @@ internal static partial class Printers
 
 		if (node.WhenClause is not null)
 		{
-			arena.Synthetic(SyntheticText.Space);
-			TokenPrinter.Print(node.WhenClause.WhenKeyword, context);
-			arena.Synthetic(SyntheticText.Space);
-			Node.Print(node.WhenClause.Condition, context);
+			// A `when` the author put on a line of its own stays there, as does a condition below it, measured
+			// from the switch like any other line of a case label (issue #410).
+			var anchor = context.CaseLabelContinuation;
+			var when = node.WhenClause.WhenKeyword;
+			var whenBelow = anchor >= 0 && context.AuthorBroke(node.Pattern.Span.End, when.SpanStart);
+			if (whenBelow)
+				ContinuationLine(when, anchor, context);
+			else
+				arena.Synthetic(SyntheticText.Space);
+
+			TokenPrinter.Print(when, context);
+
+			if (anchor >= 0 && context.AuthorBroke(when.Span.End, node.WhenClause.Condition.SpanStart))
+			{
+				var offset = ContinuationLine(node.WhenClause.Condition.GetFirstToken(), anchor, context);
+				using (arena.AlignedIndent(anchor, offset))
+					Node.Print(node.WhenClause.Condition, context);
+			}
+			else
+			{
+				arena.Synthetic(SyntheticText.Space);
+				Node.Print(node.WhenClause.Condition, context);
+			}
 		}
 
 		TokenPrinter.Print(node.ColonToken, context);
