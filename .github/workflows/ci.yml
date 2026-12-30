@@ -123,7 +123,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - run: git fetch --prune --tags
+      # --force: create-major-tag moves the v0 tag when a release is published, and a plain fetch refuses to update a moved tag
+      - run: git fetch --prune --force --tags
         shell: bash
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -560,7 +561,8 @@ jobs:
           fetch-depth: 0
 
       # MinVer derives the version from tags, so the full tag list must be present.
-      - run: git fetch --prune --tags
+      # --force: create-major-tag moves the v0 tag when a release is published, and a plain fetch refuses to update a moved tag
+      - run: git fetch --prune --force --tags
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -668,7 +670,8 @@ jobs:
           fetch-depth: 0
 
       # MinVer derives the version from tags, so the full tag list must be present.
-      - run: git fetch --prune --tags
+      # --force: create-major-tag moves the v0 tag when a release is published, and a plain fetch refuses to update a moved tag
+      - run: git fetch --prune --force --tags
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
