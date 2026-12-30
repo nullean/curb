@@ -23,8 +23,10 @@ internal sealed class CurbCommands
 	private readonly FileSystem _fileSystem = new();
 
 	/// <summary>Format files in place.</summary>
-	/// <param name="path">A file or directory to format.</param>
-	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
+	/// <param name="paths">
+	/// Files and directories to format. Without a path, the current directory. <c>--files</c> replaces them.
+	/// </param>
+	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
 	/// per line, since a project's compile set can be too long for a command line to hold directly.
@@ -43,7 +45,7 @@ internal sealed class CurbCommands
 	/// nothing is capped.
 	/// </param>
 	public int Format(
-		[Argument] string path = ".",
+		[Argument] string[] paths,
 		List<FileInfo>? files = null,
 		[Existing] FileInfo? msbuildListFile = null,
 		string? cache = null,
@@ -51,13 +53,14 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && ResolveTargets(paths, ResolveExplicitFiles(files, msbuildListFile)) is var run
 			? FormattingRun.Execute(
 				_fileSystem,
-				path,
+				run.Target,
 				write: true,
 				verify: !noVerify,
-				explicitFiles: ResolveExplicitFiles(files, msbuildListFile),
+				explicitFiles: run.ExplicitFiles,
+				targets: run.Targets,
 				cachePath: cache,
 				languages: languages,
 				cancellationToken: Interrupted()
@@ -65,8 +68,10 @@ internal sealed class CurbCommands
 			: 2;
 
 	/// <summary>Exit non-zero if anything would change.</summary>
-	/// <param name="path">A file or directory to check.</param>
-	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
+	/// <param name="paths">
+	/// Files and directories to check. Without a path, the current directory. <c>--files</c> replaces them.
+	/// </param>
+	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
 	/// per line, since a project's compile set can be too long for a command line to hold directly.
@@ -91,7 +96,7 @@ internal sealed class CurbCommands
 	/// nothing is capped.
 	/// </param>
 	public int Check(
-		[Argument] string path = ".",
+		[Argument] string[] paths,
 		List<FileInfo>? files = null,
 		[Existing] FileInfo? msbuildListFile = null,
 		string? cache = null,
@@ -102,15 +107,16 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && ResolveTargets(paths, ResolveExplicitFiles(files, msbuildListFile)) is var run
 			? FormattingRun.Execute(
 				_fileSystem,
-				path,
+				run.Target,
 				write: false,
 				expandUnhandled: expandUnhandled,
 				verify: !noVerify,
 				coverageReport: coverage,
-				explicitFiles: ResolveExplicitFiles(files, msbuildListFile),
+				explicitFiles: run.ExplicitFiles,
+				targets: run.Targets,
 				cachePath: cache,
 				unformattedListPath: unformattedListFile?.FullName,
 				languages: languages,
@@ -351,6 +357,17 @@ internal sealed class CurbCommands
 				return null;
 		}
 	}
+
+	/// <summary>What the positional paths and <c>--files</c> add up to for <see cref="FormattingRun.Execute"/>.</summary>
+	internal readonly record struct RunTargets(string Target, string[]? Targets, string[]? ExplicitFiles);
+
+	/// <summary>
+	/// Reads the positional paths. None means the current directory and one is a file or a directory, as
+	/// always. Several are all handled in one run, which walks each directory and takes each file as
+	/// named. <c>--files</c> and <c>--msbuild-list-file</c> still replace them, as they replaced the one.
+	/// </summary>
+	internal static RunTargets ResolveTargets(string[] paths, string[]? explicitFiles) =>
+		new(paths.Length == 1 ? paths[0] : ".", paths.Length > 1 && explicitFiles is null ? paths : null, explicitFiles);
 
 	/// <summary>
 	/// Merges <c>--files</c> with the contents of <c>--msbuild-list-file</c> (one path per line, blank

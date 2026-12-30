@@ -32,6 +32,25 @@ public class FormattingRunTests
 	}
 
 	[Test]
+	public async Task Several_targets_are_all_formatted_in_one_run()
+	{
+		var fs = Repo();
+		fs.AddFile($"{Root}/src/A.cs", new MockFileData("class A {    }"));
+		fs.AddFile($"{Root}/tools/B.cs", new MockFileData("class B {    }"));
+		fs.AddFile($"{Root}/tests/C.cs", new MockFileData("class C {    }"));
+		fs.AddFile($"{Root}/tests/D.cs", new MockFileData("class D {    }"));
+
+		var summary = FormattingRun.Execute(fs, ".", write: true, targets: [$"{Root}/src", $"{Root}/tools", $"{Root}/tests/C.cs"]);
+
+		summary.Changed.Should().Be(3);
+		fs.File.ReadAllText($"{Root}/src/A.cs").Should().Be("class A { }");
+		fs.File.ReadAllText($"{Root}/tools/B.cs").Should().Be("class B { }");
+		fs.File.ReadAllText($"{Root}/tests/C.cs").Should().Be("class C { }");
+		fs.File.ReadAllText($"{Root}/tests/D.cs").Should().Be("class D {    }", "only C.cs of that directory was named");
+		await Task.CompletedTask;
+	}
+
+	[Test]
 	public async Task Check_exits_one_when_something_would_change_and_writes_nothing()
 	{
 		var fs = Repo();

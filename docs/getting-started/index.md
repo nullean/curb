@@ -83,8 +83,8 @@ resolved per file, not per directory, because a section can discriminate on file
 
 | Command | What it does |
 |---|---|
-| `curb format <path>` | Format files in place. |
-| `curb check <path>` | Exit non-zero if anything would change. Writes nothing. |
+| `curb format [<path>...]` | Format files in place. Any number of files and directories. |
+| `curb check [<path>...]` | Exit non-zero if anything would change. Writes nothing. Takes paths like `format`. |
 | `curb print-config <file>` | Show every resolved option for a file, and any diagnostics. |
 | `curb doc-tree <file>` | Dump the internal document IR. A debugging aid. |
 | `curb --version` | |
