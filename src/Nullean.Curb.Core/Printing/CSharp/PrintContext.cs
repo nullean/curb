@@ -220,6 +220,17 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	/// <remarks>Null in every file that has no such pragma, which is nearly all of them.</remarks>
 	public List<TextSpan>? Suppressed { get; init; }
 
+	/// <summary>
+	/// True when the gap between two positions lies wholly inside a suppressed region, where its blank
+	/// lines are the author's and are emitted as written with the trivia (see
+	/// <see cref="FormattingSuppression.IsSuppressedTrivia"/>).
+	/// </summary>
+	public bool GapSuppressed(int endOfPrevious, int startOfNext) =>
+		Suppressed is { } suppressed && endOfPrevious >= 0 && startOfNext >= endOfPrevious && FormattingSuppression.Covers(
+			suppressed,
+			TextSpan.FromBounds(endOfPrevious, startOfNext)
+		);
+
 	public int PrintedTokens { get; set; }
 
 	/// <summary>The last token emitted by <see cref="TokenPrinter.Print"/>, for avoiding a Roslyn tree walk.</summary>
@@ -465,6 +476,9 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	{
 		if (endOfPrevious < 0 || startOfNext <= endOfPrevious)
 			return 0;
+		// Inside a suppressed region the trivia carries the author's blank lines itself.
+		if (GapSuppressed(endOfPrevious, startOfNext))
+			return 0;
 		var previousLine = Text.Lines.IndexOf(endOfPrevious);
 		var nextLine = Text.Lines.IndexOf(startOfNext);
 		return Math.Max(0, nextLine - previousLine - 1);
@@ -481,6 +495,8 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	/// </remarks>
 	public int DeclarationSeparation(int endOfPrevious, int startOfNext, int minimum = 0)
 	{
+		if (GapSuppressed(endOfPrevious, startOfNext))
+			return 0;
 		var written = BlankLinesBetween(endOfPrevious, startOfNext);
 		return Math.Min(Math.Max(written, minimum), Options.KeepBlankLinesInDeclarations);
 	}
@@ -493,6 +509,8 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	/// </summary>
 	public int CodeSeparation(int endOfPrevious, int startOfNext, int minimum = 0)
 	{
+		if (GapSuppressed(endOfPrevious, startOfNext))
+			return 0;
 		var written = BlankLinesBetween(endOfPrevious, startOfNext);
 		return Math.Min(Math.Max(written, minimum), Options.KeepBlankLinesInCode);
 	}

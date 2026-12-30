@@ -172,9 +172,40 @@ internal static class TokenPrinter
 		// confirm before relying on it.
 		int? forcedGapPending = null;
 
+		// True when the last thing written is a stretch of trivia inside a suppressed region, which ends
+		// where the token begins and must not be followed by a break of ours.
+		var endsInSuppressedRun = false;
+		var suppressed = context.Suppressed;
+
 		for (var i = skip; i < count; i++)
 		{
 			var trivia = leading[i];
+
+			// Inside a `#pragma warning disable format` region the gap between two tokens is the author's,
+			// as it is to Roslyn's formatter: a comment, a blank line, an indent stays as written. The
+			// null check carries every file that has no such pragma.
+			if (suppressed is not null && FormattingSuppression.IsSuppressedTrivia(suppressed, trivia))
+			{
+				var last = i;
+				while (last + 1 < count && FormattingSuppression.IsSuppressedTrivia(suppressed, leading[last + 1]))
+					last++;
+
+				var runStart = trivia.FullSpan.Start;
+				var runEnd = leading[last].FullSpan.End;
+				// Nothing breaks the line before the end of the file, so the previous token's own line ending is the run's to supply.
+				if (token.IsKind(SyntaxKind.EndOfFileToken))
+					arena.LiteralLine(DocFlags.OnlyIfNotAtLineStart);
+
+				// The break in front of the run supplied an indent, and the run brings the one it was written with.
+				arena.Trim();
+				EmitVerbatimRange(context, runStart, runEnd - runStart);
+				pendingNewLines = 0;
+				endsInSuppressedRun = true;
+				i = last;
+				continue;
+			}
+
+			endsInSuppressedRun = false;
 
 			switch (trivia.Kind())
 			{
@@ -465,6 +496,9 @@ internal static class TokenPrinter
 		// csharp_blank_lines_inside_type did earlier, so the region-specific force is dropped here in
 		// favour of the ordinary at-most-one treatment, same as every other blank line just before a
 		// closing brace.
+		if (endsInSuppressedRun)
+			return;
+
 		if (forcedGapPending is int pendingBeforeToken && trailingBreak)
 			context.BlankLines(pendingBeforeToken);
 		else

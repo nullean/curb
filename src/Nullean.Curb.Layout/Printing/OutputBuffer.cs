@@ -70,6 +70,13 @@ internal sealed class OutputBuffer : IDisposable
 		return trimmed;
 	}
 
+	/// <summary>Ends the buffer with a newline, adding one only when it has none.</summary>
+	public void EnsureTrailingNewLine(string endOfLine)
+	{
+		if (_length > 0 && _buffer[_length - 1] is not ('\n' or '\r'))
+			Append(endOfLine);
+	}
+
 	/// <summary>Rewinds to exactly one trailing newline, then guarantees it.</summary>
 	public void EnsureSingleTrailingNewLine(string endOfLine)
 	{

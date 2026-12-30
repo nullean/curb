@@ -88,6 +88,16 @@ public readonly record struct LayoutOptions
 	/// </summary>
 	public bool InsertFinalNewLine { get; init; } = true;
 
+	/// <summary>
+	/// Leave the line endings at the end of the output as the document wrote them, instead of collapsing them to one.
+	/// </summary>
+	/// <remarks>
+	/// For a file whose end sits in a region switched off with <c>#pragma warning disable format</c>:
+	/// <c>dotnet format</c> leaves the blank lines there. <see cref="InsertFinalNewLine"/> still adds a
+	/// line ending when the output has none.
+	/// </remarks>
+	internal bool KeepTrailingNewLines { get; init; }
+
 	/// <summary><c>trim_trailing_whitespace</c>.</summary>
 	public bool TrimTrailingWhitespace { get; init; } = true;
 

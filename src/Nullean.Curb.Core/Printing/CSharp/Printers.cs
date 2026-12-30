@@ -49,7 +49,10 @@ internal static partial class Printers
 		var nextAfterUsings = node.AttributeLists.Count > 0
 			? NextStartsWithDirective(node.AttributeLists[0])
 			: node.Members.Count > 0 ? NextStartsWithDirective(node.Members[0]) : NextStartsWithDirective(node.EndOfFileToken);
-		AfterUsingList(context, ref previousEnd, staying > 0, nextAfterUsings);
+		var afterUsingsStart = node.AttributeLists.Count > 0
+			? node.AttributeLists[0].GetFirstToken().SpanStart
+			: node.Members.Count > 0 ? node.Members[0].GetFirstToken().SpanStart : node.EndOfFileToken.SpanStart;
+		AfterUsingList(context, ref previousEnd, staying > 0, nextAfterUsings, afterUsingsStart);
 
 		foreach (var attributeList in node.AttributeLists)
 		{
@@ -135,13 +138,16 @@ internal static partial class Printers
 	/// <c>CompilationUnitSyntax.EndOfFileToken</c> instead, which is a token, not a node.
 	/// </para>
 	/// </remarks>
-	private static void AfterUsingList(PrintContext context, ref int previousEnd, bool hadUsings, bool nextStartsWithDirective = false)
+	private static void AfterUsingList(PrintContext context, ref int previousEnd, bool hadUsings, bool nextStartsWithDirective = false, int nextStart = -1)
 	{
 		if (!hadUsings || nextStartsWithDirective)
 			return;
 
 		context.Arena.HardLine(DocFlags.OnlyIfNotAtLineStart);
-		context.BlankLines(context.Options.BlankLinesAfterUsingList);
+
+		// Inside a suppressed region the gap to what follows is the author's, blank lines included.
+		if (!context.GapSuppressed(previousEnd, nextStart))
+			context.BlankLines(context.Options.BlankLinesAfterUsingList);
 		previousEnd = -1;
 	}
 
