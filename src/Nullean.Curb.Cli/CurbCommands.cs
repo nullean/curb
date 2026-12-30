@@ -23,7 +23,10 @@ internal sealed class CurbCommands
 	private readonly FileSystem _fileSystem = new();
 
 	/// <summary>Format files in place.</summary>
-	/// <param name="path">A file or directory to format.</param>
+	/// <param name="paths">
+	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
+	/// must all be files; <c>--files</c> names files without a positional.
+	/// </param>
 	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
@@ -43,7 +46,7 @@ internal sealed class CurbCommands
 	/// nothing is capped.
 	/// </param>
 	public int Format(
-		[Argument] string path = ".",
+		[Argument] string[] paths,
 		List<FileInfo>? files = null,
 		[Existing] FileInfo? msbuildListFile = null,
 		string? cache = null,
@@ -51,13 +54,13 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && TryResolveTargets(paths, files, msbuildListFile, out var path, out var explicitFiles)
 			? FormattingRun.Execute(
 				_fileSystem,
 				path,
 				write: true,
 				verify: !noVerify,
-				explicitFiles: ResolveExplicitFiles(files, msbuildListFile),
+				explicitFiles: explicitFiles,
 				cachePath: cache,
 				languages: languages,
 				cancellationToken: Interrupted()
@@ -65,7 +68,10 @@ internal sealed class CurbCommands
 			: 2;
 
 	/// <summary>Exit non-zero if anything would change.</summary>
-	/// <param name="path">A file or directory to check.</param>
+	/// <param name="paths">
+	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
+	/// must all be files; <c>--files</c> names files without a positional.
+	/// </param>
 	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="path"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
 	/// What the MSBuild integration passes instead of <paramref name="files"/>: a file listing one path
@@ -91,7 +97,7 @@ internal sealed class CurbCommands
 	/// nothing is capped.
 	/// </param>
 	public int Check(
-		[Argument] string path = ".",
+		[Argument] string[] paths,
 		List<FileInfo>? files = null,
 		[Existing] FileInfo? msbuildListFile = null,
 		string? cache = null,
@@ -102,7 +108,7 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && TryResolveTargets(paths, files, msbuildListFile, out var path, out var explicitFiles)
 			? FormattingRun.Execute(
 				_fileSystem,
 				path,
@@ -110,7 +116,7 @@ internal sealed class CurbCommands
 				expandUnhandled: expandUnhandled,
 				verify: !noVerify,
 				coverageReport: coverage,
-				explicitFiles: ResolveExplicitFiles(files, msbuildListFile),
+				explicitFiles: explicitFiles,
 				cachePath: cache,
 				unformattedListPath: unformattedListFile?.FullName,
 				languages: languages,
@@ -350,6 +356,36 @@ internal sealed class CurbCommands
 				Console.Error.WriteLine($"--language: '{language}' is not one of csharp, xml, fsharp, razor");
 				return null;
 		}
+	}
+
+	/// <summary>
+	/// Reads the positional paths. None means the current directory, one is a file or a directory as
+	/// before, and several must all be files, which join <c>--files</c> as an explicit list. A directory
+	/// among several is refused: a run walks one directory, and silently formatting only some of what was
+	/// named is what this guards against.
+	/// </summary>
+	private bool TryResolveTargets(string[] paths, List<FileInfo>? files, FileInfo? msbuildListFile, out string target, out string[]? explicitFiles)
+	{
+		var error = ResolveTargets(_fileSystem, paths, ResolveExplicitFiles(files, msbuildListFile), out target, out explicitFiles);
+		if (error is not null)
+			Console.Error.WriteLine(error);
+		return error is null;
+	}
+
+	/// <summary>The pure half of <see cref="TryResolveTargets"/>: the error to print, or null.</summary>
+	internal static string? ResolveTargets(IFileSystem fileSystem, string[] paths, string[]? explicitFiles, out string target, out string[]? files)
+	{
+		target = paths.Length == 1 ? paths[0] : ".";
+		files = explicitFiles;
+		if (paths.Length < 2)
+			return null;
+
+		var directory = paths.FirstOrDefault(fileSystem.Directory.Exists);
+		if (directory is not null)
+			return $"'{directory}' is a directory. Several paths must all be files: pass one directory on its own, or name files with --files.";
+
+		files = [.. explicitFiles ?? [], .. paths.Select(fileSystem.Path.GetFullPath)];
+		return null;
 	}
 
 	/// <summary>
