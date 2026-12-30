@@ -133,6 +133,11 @@ internal static partial class Printers
 	public static void EqualsValueClause(EqualsValueClauseSyntax node, PrintContext context)
 	{
 		var arena = context.Arena;
+
+		// An `=` the author put on a line of its own stays there; see OperatorBelowOperand.
+		if (OperatorBelowOperand(node.EqualsToken, node.Value, declarator: true, context))
+			return;
+
 		arena.Synthetic(SyntheticText.Space);
 
 		// A value the author put below the `=` stays there. The group further down cannot keep it: with
@@ -239,6 +244,55 @@ internal static partial class Printers
 		}
 
 		context.ExitContinuation();
+	}
+
+	/// <summary>
+	/// Prints an <paramref name="operatorToken"/> the author put on a line of its own below its left operand,
+	/// then <paramref name="value"/>, and says whether it did. Returns false, printing nothing, otherwise.
+	/// </summary>
+	/// <remarks>
+	/// <c>dotnet format</c> leaves a line that starts with <c>=</c> or <c>+=</c> where it is, and shifts it only
+	/// with the line above, so joining it lengthened a line the author had wrapped on purpose (issue #410). A
+	/// binary chain's operator-first lines are kept the same way. The value follows on the operator's line, or
+	/// below it as far in as the author put it, and its own lines sit as far in from that as they would from the
+	/// indent.
+	/// </remarks>
+	/// <param name="operatorToken">The <c>=</c> of a declarator or the operator of an assignment.</param>
+	/// <param name="value">The right-hand side.</param>
+	/// <param name="declarator">A declarator's <c>=</c>, which keeps its spaces under every spacing option.</param>
+	/// <param name="context">Per-file printing state.</param>
+	private static bool OperatorBelowOperand(SyntaxToken operatorToken, ExpressionSyntax value, bool declarator, PrintContext context)
+	{
+		if (!context.AuthorBroke(operatorToken.GetPreviousToken().Span.End, operatorToken.SpanStart))
+			return false;
+
+		var arena = context.Arena;
+		var anchor = context.EnterContinuation();
+		arena.LineShiftAnchor(anchor);
+
+		var offset = ContinuationLine(operatorToken, anchor, context);
+		TokenPrinter.Print(operatorToken, context);
+
+		using (arena.AlignedIndent(anchor, offset))
+		{
+			if (context.AuthorBroke(operatorToken.Span.End, value.SpanStart))
+			{
+				var valueOffset = ContinuationLine(value.GetFirstToken(), anchor, context);
+				using (arena.AlignedIndent(anchor, valueOffset))
+					Node.Print(value, context);
+			}
+			else
+			{
+				if (declarator)
+					arena.Synthetic(SyntheticText.Space);
+				else
+					Spacing.BeforeOperator(context);
+				Node.Print(value, context);
+			}
+		}
+
+		context.ExitContinuation();
+		return true;
 	}
 
 	/// <summary>True for values whose own layout supplies the indentation of their contents.</summary>
