@@ -22,10 +22,10 @@
       "exampleCase": "NewLineBeforeOpenBraceTests.An_unrecognised_value_falls_back_to_the_default"
     },
     {
-      "key": "#pragma warning disable (bare, or naming IDE0055)",
+      "key": "#pragma warning disable (bare)",
       "tool": "dotnet-format-whitespace",
       "staysFixedPoint": false,
-      "reason": "Not an .editorconfig key — a language-level suppression Curb honours by leaving the enclosed region unformatted, matching what IDE0055 itself would do (a suppressed analyser reports nothing, so there is nothing to fix). dotnet format whitespace is not diagnostic-driven — it is a plain Roslyn formatter pass with no concept of pragma suppression — so it always reformats the region regardless. This is a structural, permanent divergence for any suppressed region that is not already dotnet-format-clean; it is not tied to a specific option key.",
+      "reason": "Not an .editorconfig key — a language-level suppression. A bare #pragma warning disable covers every rule, IDE0055 included, so Curb leaves the enclosed region unformatted, matching what IDE0055 itself would do. Measured: dotnet format whitespace leaves a region under #pragma warning disable format or disable IDE0055 as written, but it reformats one under a bare disable, so only that spelling diverges. This is a structural, permanent divergence for any bare-suppressed region that is not already dotnet-format-clean; it is not tied to a specific option key.",
       "exampleCase": "SuppressionTests.A_bare_disable_covers_every_rule_including_this_one"
     },
     {
