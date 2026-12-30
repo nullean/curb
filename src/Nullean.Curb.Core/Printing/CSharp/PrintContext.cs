@@ -60,6 +60,81 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	public bool BracesAdded { get; set; }
 
 	/// <summary>
+	/// True when <c>csharp_prefer_braces = when_multiline</c> asks about the printed layout rather than the source's.
+	/// </summary>
+	/// <remarks>
+	/// With a width the printer, not the author, decides where a body breaks, so whether it is multi-line is a fact
+	/// about the output. See <see cref="BraceCandidates"/>.
+	/// </remarks>
+	public bool BracesFollowLayout { get; } = options.PreferBraces == BraceRequirement.WhenMultiline && options.MaxLineLength != FormatOptions.Off;
+
+	/// <summary>
+	/// Keys of the unbraced bodies, or chains of them, that the previous run printed across lines and that this
+	/// run therefore braces. Null unless <see cref="BracesFollowLayout"/>.
+	/// </summary>
+	public HashSet<int>? ForcedBraces { get; init; }
+
+	/// <summary>
+	/// The unbraced bodies this run printed, with the source positions that say whether each one wrapped.
+	/// Null unless <see cref="BracesFollowLayout"/>.
+	/// </summary>
+	/// <remarks>
+	/// The decision cannot be taken while the document is built, because whether a body wraps is the printer's to
+	/// say, and a conditional group would have to print the body twice, which is not safe for a printer that hands
+	/// out each comment and alignment once. So the formatter prints, asks which candidates broke, braces them and
+	/// prints again until none is new. Braces are only ever added, and a body that did not wrap is laid out the
+	/// same with its neighbours braced, so it settles in a run or two, and the text it settles on is a fixed point:
+	/// the next run finds the braced bodies braced and the others on one line.
+	/// </remarks>
+	public List<BraceCandidate>? BraceCandidates { get; private set; }
+
+	/// <summary>Remembers an unbraced body, and asks the printer to note the lines its header and body land on.</summary>
+	public void AddBraceCandidate(int key, int headerStart, int headerEnd, int bodyStart, int bodyEnd)
+	{
+		(BraceCandidates ??= []).Add(new BraceCandidate(key, headerStart, headerEnd, bodyStart, bodyEnd));
+		if (headerStart >= 0)
+		{
+			Arena.Watch(headerStart);
+			Arena.Watch(headerEnd);
+		}
+
+		Arena.Watch(bodyStart);
+		Arena.Watch(bodyEnd);
+	}
+
+	/// <summary>
+	/// Adds the keys of the candidates that printed across lines to <paramref name="forced"/>, and says whether any
+	/// was new. A candidate the printer could not place, because its text was emitted verbatim, is left as it was.
+	/// </summary>
+	public bool ForceWrappedBodies(DocPrinter<CSharpLayout> printer, HashSet<int> forced)
+	{
+		var added = false;
+		if (BraceCandidates is null)
+			return false;
+
+		foreach (var candidate in BraceCandidates)
+		{
+			if (forced.Contains(candidate.Key))
+				continue;
+			if (!Wrapped(printer, candidate.HeaderStart, candidate.HeaderEnd) && !Wrapped(printer, candidate.BodyStart, candidate.BodyEnd))
+				continue;
+			added |= forced.Add(candidate.Key);
+		}
+
+		return added;
+	}
+
+	private static bool Wrapped(DocPrinter<CSharpLayout> printer, int start, int end)
+	{
+		if (start < 0)
+			return false;
+
+		var first = printer.WatchedLine(start);
+		var last = printer.WatchedLine(end);
+		return first >= 0 && last >= 0 && first != last;
+	}
+
+	/// <summary>
 	/// The group id of the parameter list most recently printed, or 0 before there is one.
 	/// </summary>
 	/// <remarks>
@@ -536,3 +611,11 @@ internal sealed class PrintContext(DocArena arena, CSharpSource parsed, string s
 	/// </remarks>
 	public bool BlankLineBeforeTrivia { get; set; }
 }
+
+/// <summary>An unbraced body <c>when_multiline</c> may still have to brace once the printer has laid it out.</summary>
+/// <param name="Key">Names the body, or the <c>if</c> chain it belongs to, whose members are braced together.</param>
+/// <param name="HeaderStart">Start of the header's first token, or -1 when the header is one token.</param>
+/// <param name="HeaderEnd">Start of the header's last token.</param>
+/// <param name="BodyStart">Start of the body's first token.</param>
+/// <param name="BodyEnd">Start of the body's last token.</param>
+internal readonly record struct BraceCandidate(int Key, int HeaderStart, int HeaderEnd, int BodyStart, int BodyEnd);

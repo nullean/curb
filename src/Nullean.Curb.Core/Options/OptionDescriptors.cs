@@ -847,7 +847,7 @@ public sealed record OptionDescriptor(string Key, OptionGroup Group, string[] Va
 				OptionGroup.ModifiersAndBraces,
 				["false", "true", "when_multiline"],
 				"false",
-				"Add braces to unbraced control-flow bodies. IDE0011. Applied without a compilation.",
+				"Add braces to unbraced control-flow bodies. IDE0011. Applied without a compilation. `when_multiline` braces a body that spans lines, or sits under a header that does, and braces every clause of an `if` chain when one is braced. With `max_line_length` that is a body or header the printer wraps, decided from the printed layout, so the first run writes what a second would.",
 				"if_else"
 			),
 			new(

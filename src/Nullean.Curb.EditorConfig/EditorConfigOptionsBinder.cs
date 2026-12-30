@@ -468,8 +468,9 @@ public static class EditorConfigOptionsBinder
 					options = options with { PreferBraces = BraceRequirement.Always };
 					break;
 				case "when_multiline":
+					// Admissible in both modes: with a width the printed layout decides, and deterministic layout
+					// has one. See PrintContext.BraceCandidates.
 					options = options with { PreferBraces = BraceRequirement.WhenMultiline };
-					ReportIfDeterministic("csharp_prefer_braces", "every unbraced body is braced, as 'true' would");
 					break;
 				case "false":
 					// Roslyn reads this as "take the braces off". Curb only ever adds them.

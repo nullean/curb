@@ -357,8 +357,8 @@ public class PreferBracesTests : FormattingTest
 	[Test]
 	public Task When_multiline_braces_a_body_that_spans_lines() =>
 		Formats(
-			// Keyed on where the author put the body, not on where reflow ends up putting it: asking the
-			// printed layout would let one run's width decide the next run's tokens.
+			// Without a width this is keyed on where the author put the body: nothing reflows it. With one,
+			// the printed layout decides; see PreferBracesWrapTests.
 			"""
 		public class C
 		{

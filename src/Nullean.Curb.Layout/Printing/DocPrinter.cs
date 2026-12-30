@@ -86,6 +86,18 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 	/// <summary>The indent of the current line while it holds synthetic text and no source text yet, or -1.</summary>
 	private int _syntheticLineIndent = -1;
 
+	/// <summary>
+	/// The source offsets <see cref="DocArena.Watch"/> asked about, sorted and distinct, and the output line each
+	/// landed on, or -1 for one whose text was never printed as its own run of source.
+	/// </summary>
+	private int[] _watchPositions = new int[16];
+	private int[] _watchLines = new int[16];
+	private int _watchCount;
+
+	/// <summary>How far the output has been scanned for line breaks, and how many it held.</summary>
+	private int _watchScanned;
+	private int _watchScannedLines;
+
 	// --- round-trip risk tracking ------------------------------------------------------------
 	private int _lastSourceEnd;
 	private bool _lineMustEnd;
@@ -147,6 +159,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 		_lineCount = 0;
 		_syntheticLineIndent = -1;
 		RoundTripAtRisk = false;
+		PrepareWatches(arena);
 
 		_breaks.Run(arena);
 		EnsureGroupModes(arena.Count);
@@ -164,6 +177,70 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 		}
 		else
 			output.RemoveTrailingNewLines();
+	}
+
+	/// <summary>
+	/// The zero-based output line the source text starting at <paramref name="offset"/> was printed on, or -1 when
+	/// nothing was asked about it or it was never printed as a run of its own.
+	/// </summary>
+	/// <remarks>Only meaningful after <see cref="Print"/>, for an offset given to <see cref="DocArena.Watch"/> beforehand.</remarks>
+	public int WatchedLine(int offset)
+	{
+		var index = _watchCount == 0 ? -1 : Array.BinarySearch(_watchPositions, 0, _watchCount, offset);
+		return index < 0 ? -1 : _watchLines[index];
+	}
+
+	private void PrepareWatches(DocArena arena)
+	{
+		var watched = arena.Watched;
+		_watchCount = 0;
+		_watchScanned = 0;
+		_watchScannedLines = 0;
+		if (watched.IsEmpty)
+			return;
+
+		if (_watchPositions.Length < watched.Length)
+		{
+			_watchPositions = new int[watched.Length];
+			_watchLines = new int[watched.Length];
+		}
+
+		watched.CopyTo(_watchPositions);
+		Array.Sort(_watchPositions, 0, watched.Length);
+
+		// Distinct, so a binary search finds the one slot an offset owns.
+		var distinct = 0;
+		for (var i = 0; i < watched.Length; i++)
+		{
+			if (distinct > 0 && _watchPositions[distinct - 1] == _watchPositions[i])
+				continue;
+			_watchPositions[distinct] = _watchPositions[i];
+			_watchLines[distinct++] = -1;
+		}
+
+		_watchCount = distinct;
+	}
+
+	/// <summary>Records the line a watched run of source text starts on, the first time it is printed.</summary>
+	/// <remarks>
+	/// The output is append-only apart from trailing whitespace, so each line break is counted once: a watch asks
+	/// only for the breaks since the one before it.
+	/// </remarks>
+	private void NoteWatched(int offset)
+	{
+		var index = Array.BinarySearch(_watchPositions, 0, _watchCount, offset);
+		if (index < 0 || _watchLines[index] >= 0)
+			return;
+
+		var written = _output.Written;
+		var at = Math.Max(written.Length, _watchScanned);
+		if (at > _watchScanned)
+		{
+			_watchScannedLines += written[_watchScanned..at].Count('\n');
+			_watchScanned = at;
+		}
+
+		_watchLines[index] = _watchScannedLines;
 	}
 
 	/// <summary>
@@ -227,6 +304,8 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 						// Before the weld check, which reads the character this text lands after.
 						WritePendingSpace(text, scope.SuppressWidth);
 						TrackRoundTripRisk(doc, text);
+						if (_watchCount != 0)
+							NoteWatched(doc.A);
 						Emit(text, doc.Flags, scope.SuppressWidth);
 						_lastSourceEnd = doc.A + doc.B;
 						i++;

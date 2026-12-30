@@ -230,6 +230,11 @@ Practical consequences when adding an option:
   `dotnet format` would undo, `CURB1007` for deterministic layout without a width — rather than letting it
   half-work. Say what it degrades *to*, and per construct rather than per key: "no effect" was wrong for
   `preserve_single_line_blocks`, which accessor lists still honour.
+- A decision that depends on where the printer breaks something cannot be taken while the document is built, and a
+  conditional group would print the subtree twice, which the printers' one-shot state (comment and alignment
+  hand-offs) does not survive. `csharp_prefer_braces = when_multiline` with a width instead asks the printer, through
+  `DocArena.Watch` and `DocPrinter.WatchedLine`, which bodies it wrapped, braces those and prints the file again
+  (`CSharpFormatter.Format`, `PrintContext.BraceCandidates`). Braces only accumulate, so it settles.
 - The mode resolves from `MaxLineLength`, so `csharp_keep_existing_linebreaks` must be bound immediately
   after `max_line_length` in `EditorConfigOptionsBinder`. The diagnostic helpers read the resolved mode
   mid-binding; either order but that one makes them see the wrong thing.
