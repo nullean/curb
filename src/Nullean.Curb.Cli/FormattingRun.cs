@@ -125,7 +125,7 @@ internal static class FormattingRun
 		{
 			// A path walked is held to the walk's rules; a file named among them is a file someone asked for.
 			var found = new List<string>();
-			namedPaths = new HashSet<string>(StringComparer.Ordinal);
+			namedPaths = new(StringComparer.Ordinal);
 			foreach (var item in targets)
 			{
 				var root = fileSystem.Path.GetFullPath(item);
