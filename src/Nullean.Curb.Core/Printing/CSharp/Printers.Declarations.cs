@@ -614,23 +614,30 @@ internal static partial class Printers
 			return;
 		}
 
-		if (node.ArgumentList.Arguments.Count == 0)
-			Spacing.InsideEmptyCallParens(context);
-		else
-			Spacing.InsideCallParens(context);
-
-		for (var i = 0; i < node.ArgumentList.Arguments.Count; i++)
+		if (arguments.Count == 0)
 		{
-			Node.Print(node.ArgumentList.Arguments[i], context);
-			if (i >= node.ArgumentList.Arguments.SeparatorCount)
-				continue;
-			Spacing.BeforeComma(context);
-			TokenPrinter.Print(node.ArgumentList.Arguments.GetSeparator(i), context);
-			Spacing.AfterComma(context);
+			Spacing.InsideEmptyCallParens(context);
+			TokenPrinter.Print(node.ArgumentList.CloseParenToken, context);
+			return;
 		}
 
-		if (node.ArgumentList.Arguments.Count > 0)
-			Spacing.InsideCallParens(context);
+		// Nothing here is the author's to keep, so the list wraps to the width as an invocation's does: a
+		// group around its arguments, which break onto lines of their own one level in when the attribute
+		// does not fit. Printed flat it ran past the limit however long, because nothing in it could
+		// break (issue #413). With no width the group never breaks, so the list stays on one line.
+		using (context.Arena.Group())
+		{
+			using (context.Arena.Indent())
+			{
+				Spacing.InsideCallParensBreakable(context);
+				PrintSeparated(arguments, context, fill: context.Options.WrapArgumentsStyle == WrapStyle.WrapIfLong);
+			}
+
+			if (context.Options.WrapBeforeInvocationRpar == false)
+				Spacing.InsideCallParens(context);
+			else
+				Spacing.InsideCallParensBreakable(context);
+		}
 
 		TokenPrinter.Print(node.ArgumentList.CloseParenToken, context);
 	}

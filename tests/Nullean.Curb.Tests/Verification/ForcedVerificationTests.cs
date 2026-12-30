@@ -33,7 +33,8 @@ public class ForcedVerificationTests
 	}
 
 	[Test]
-	[Arguments("""
+	[Arguments(
+		"""
 		global using System;
 		using Alias = System.Collections.Generic.List<string>;
 		using static System.Math;
@@ -50,14 +51,16 @@ public class ForcedVerificationTests
 		{
 		    public int CompareTo(Point other) => X.CompareTo(other.X);
 		}
-		""")]
+		"""
+	)]
 	[Arguments("""
 		public interface IReader<out T, in TKey> where T : class, new()
 		{
 		    T? Read(TKey key);
 		}
 		""")]
-	[Arguments("""
+	[Arguments(
+		"""
 		public class C
 		{
 		    public void M(IDictionary<string, int> d)
@@ -86,8 +89,10 @@ public class ForcedVerificationTests
 		        }
 		    }
 		}
-		""")]
-	[Arguments("""
+		"""
+	)]
+	[Arguments(
+		"""
 		public class C
 		{
 		    public string Describe(object o) => o switch
@@ -109,8 +114,10 @@ public class ForcedVerificationTests
 		                     select x * 2;
 		    }
 		}
-		""")]
-	[Arguments("""
+		"""
+	)]
+	[Arguments(
+		"""
 		public class C
 		{
 		    private static readonly Func<int, int> Double = static x => x * 2;
@@ -123,7 +130,8 @@ public class ForcedVerificationTests
 		        return arr[^1] + (int)Double(arr[0]) + anon.Value;
 		    }
 		}
-		""")]
+		"""
+	)]
 	public async Task Survives_forced_round_trip_verification(string source)
 	{
 		ShouldSurviveForcedVerification(source);
