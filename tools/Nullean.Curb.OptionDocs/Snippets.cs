@@ -3,9 +3,10 @@ namespace Nullean.Curb.OptionDocs;
 /// <summary>Shared C# snippet fixtures used when generating option reference examples.</summary>
 public static class Snippets
 {
-    public static IReadOnlyDictionary<string, string> All { get; } = new Dictionary<string, string>
-    {
-        ["basic_method"] = """
+	public static IReadOnlyDictionary<string, string> All { get; } = new Dictionary<string, string>
+	{
+		["basic_method"] =
+			"""
             namespace N;
 
             public class Widget
@@ -19,8 +20,8 @@ public static class Snippets
             }
 
             """,
-
-        ["class_with_method"] = """
+		["class_with_method"] =
+			"""
             namespace N;
 
             public class Widget : Base, IWidget
@@ -34,8 +35,8 @@ public static class Snippets
             }
 
             """,
-
-        ["if_else"] = """
+		["if_else"] =
+			"""
             namespace N;
 
             public class Widget
@@ -58,8 +59,8 @@ public static class Snippets
             }
 
             """,
-
-        ["try_catch"] = """
+		["try_catch"] =
+			"""
             namespace N;
 
             public class Widget
@@ -82,8 +83,8 @@ public static class Snippets
             }
 
             """,
-
-        ["object_init"] = """
+		["object_init"] =
+			"""
             namespace N;
 
             public class Widget
@@ -95,8 +96,8 @@ public static class Snippets
             }
 
             """,
-
-        ["anonymous_type"] = """
+		["anonymous_type"] =
+			"""
             namespace N;
 
             public class Widget
@@ -108,8 +109,8 @@ public static class Snippets
             }
 
             """,
-
-        ["query"] = """
+		["query"] =
+			"""
             using System.Collections.Generic;
             using System.Linq;
 
@@ -124,8 +125,8 @@ public static class Snippets
             }
 
             """,
-
-        ["switch_stmt"] = """
+		["switch_stmt"] =
+			"""
             namespace N;
 
             public class Widget
@@ -148,8 +149,8 @@ public static class Snippets
             }
 
             """,
-
-        ["goto_label"] = """
+		["goto_label"] =
+			"""
             namespace N;
 
             public class Widget
@@ -165,8 +166,8 @@ public static class Snippets
             }
 
             """,
-
-        ["cast"] = """
+		["cast"] =
+			"""
             namespace N;
 
             public class Widget
@@ -178,8 +179,8 @@ public static class Snippets
             }
 
             """,
-
-        ["binary_ops"] = """
+		["binary_ops"] =
+			"""
             namespace N;
 
             public class Widget
@@ -191,8 +192,8 @@ public static class Snippets
             }
 
             """,
-
-        ["declaration"] = """
+		["declaration"] =
+			"""
             namespace N;
 
             public class Widget
@@ -206,8 +207,8 @@ public static class Snippets
             }
 
             """,
-
-        ["call_args"] = """
+		["call_args"] =
+			"""
             namespace N;
 
             public class Widget
@@ -223,8 +224,8 @@ public static class Snippets
             }
 
             """,
-
-        ["method_decl"] = """
+		["method_decl"] =
+			"""
             namespace N;
 
             public class Widget
@@ -236,8 +237,8 @@ public static class Snippets
             }
 
             """,
-
-        ["lambda_block"] = """
+		["lambda_block"] =
+			"""
             namespace N;
 
             public class Widget
@@ -253,8 +254,8 @@ public static class Snippets
             }
 
             """,
-
-        ["unary"] = """
+		["unary"] =
+			"""
             namespace N;
 
             public class Widget
@@ -269,8 +270,8 @@ public static class Snippets
             }
 
             """,
-
-        ["ternary"] = """
+		["ternary"] =
+			"""
             namespace N;
 
             public class Widget
@@ -282,8 +283,8 @@ public static class Snippets
             }
 
             """,
-
-        ["for_loop"] = """
+		["for_loop"] =
+			"""
             namespace N;
 
             public class Widget
@@ -300,8 +301,8 @@ public static class Snippets
             }
 
             """,
-
-        ["single_line_block"] = """
+		["single_line_block"] =
+			"""
             namespace N;
 
             public class Widget
@@ -312,8 +313,8 @@ public static class Snippets
             }
 
             """,
-
-        ["long_chain"] = """
+		["long_chain"] =
+			"""
             using System.Text;
 
             namespace N;
@@ -327,8 +328,8 @@ public static class Snippets
             }
 
             """,
-
-        ["indexer"] = """
+		["indexer"] =
+			"""
             namespace N;
 
             public class Widget
@@ -345,8 +346,8 @@ public static class Snippets
             }
 
             """,
-
-        ["generic_constraint"] = """
+		["generic_constraint"] =
+			"""
             namespace N;
 
             public class Widget
@@ -358,8 +359,8 @@ public static class Snippets
             }
 
             """,
-
-        ["constructor_init"] = """
+		["constructor_init"] =
+			"""
             namespace N;
 
             public class Base
@@ -378,8 +379,8 @@ public static class Snippets
             }
 
             """,
-
-        ["expression_body"] = """
+		["expression_body"] =
+			"""
             namespace N;
 
             public class Widget
@@ -398,8 +399,8 @@ public static class Snippets
             }
 
             """,
-
-        ["constructor_expr"] = """
+		["constructor_expr"] =
+			"""
             namespace N;
 
             public class Widget
@@ -413,8 +414,8 @@ public static class Snippets
             }
 
             """,
-
-        ["property"] = """
+		["property"] =
+			"""
             namespace N;
 
             public class Widget
@@ -434,17 +435,16 @@ public static class Snippets
             }
 
             """,
-
-        ["simple_enum"] = """
+		["simple_enum"] = """
             namespace N;
 
             public enum Status { Active, Inactive, Pending }
 
             """,
-
-        // The keys need a width, and with one an empty `{ }` body breaks onto its own line, so the method
-        // has an expression body to stay single-line.
-        ["attributed_method"] = """
+		// The keys need a width, and with one an empty `{ }` body breaks onto its own line, so the method
+		// has an expression body to stay single-line.
+		["attributed_method"] =
+			"""
             namespace N;
 
             public class Widget
@@ -457,8 +457,8 @@ public static class Snippets
             }
 
             """,
-
-        ["members"] = """
+		["members"] =
+			"""
             namespace N;
 
             public class Widget
@@ -490,8 +490,8 @@ public static class Snippets
             }
 
             """,
-
-        ["near_braces"] = """
+		["near_braces"] =
+			"""
             namespace N;
 
             public class Widget
@@ -508,8 +508,8 @@ public static class Snippets
             }
 
             """,
-
-        ["usings"] = """
+		["usings"] =
+			"""
             using System;
             using Foo.Bar;
             using System.Collections.Generic;
@@ -519,8 +519,8 @@ public static class Snippets
             public class Widget { }
 
             """,
-
-        ["modifiers"] = """
+		["modifiers"] =
+			"""
             namespace N;
 
             public class Widget
@@ -531,8 +531,8 @@ public static class Snippets
             }
 
             """,
-
-        ["namespace_block"] = """
+		["namespace_block"] =
+			"""
             using System;
 
             namespace N
@@ -544,8 +544,8 @@ public static class Snippets
             }
 
             """,
-
-        ["array_init"] = """
+		["array_init"] =
+			"""
             namespace N;
 
             public class Widget
@@ -557,12 +557,13 @@ public static class Snippets
             }
 
             """,
-    };
+	};
 
-    public static IReadOnlyDictionary<string, string> BadSnippets { get; } = new Dictionary<string, string>
-    {
-        // ---- Core -----------------------------------------------------------------------
-        ["indent_style"] = """
+	public static IReadOnlyDictionary<string, string> BadSnippets { get; } = new Dictionary<string, string>
+	{
+		// ---- Core -----------------------------------------------------------------------
+		["indent_style"] =
+			"""
             namespace N;
 
             public class Widget
@@ -576,9 +577,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- Spacing --------------------------------------------------------------------
-        ["csharp_space_after_cast"] = """
+		// ---- Spacing --------------------------------------------------------------------
+		["csharp_space_after_cast"] =
+			"""
             namespace N;
 
             public class Widget
@@ -592,8 +593,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_after_keywords_in_control_flow_statements"] = """
+		["csharp_space_after_keywords_in_control_flow_statements"] =
+			"""
             namespace N;
 
             public class Widget
@@ -613,8 +614,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_before_colon_in_inheritance_clause"] = """
+		["csharp_space_before_colon_in_inheritance_clause"] =
+			"""
             namespace N;
 
             public interface IWidget { }
@@ -625,8 +626,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_after_colon_in_inheritance_clause"] = """
+		["csharp_space_after_colon_in_inheritance_clause"] =
+			"""
             namespace N;
 
             public interface IWidget { }
@@ -637,8 +638,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_around_binary_operators"] = """
+		["csharp_space_around_binary_operators"] =
+			"""
             namespace N;
 
             public class Widget
@@ -650,8 +651,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_around_declaration_statements"] = """
+		["csharp_space_around_declaration_statements"] =
+			"""
             namespace N;
 
             public class Widget
@@ -665,8 +666,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_after_comma"] = """
+		["csharp_space_after_comma"] =
+			"""
             namespace N;
 
             public class Widget
@@ -678,8 +679,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_before_comma"] = """
+		["csharp_space_before_comma"] =
+			"""
             namespace N;
 
             public class Widget
@@ -691,8 +692,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_parentheses"] = """
+		["csharp_space_between_parentheses"] =
+			"""
             namespace N;
 
             public class Widget
@@ -708,8 +709,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_declaration_parameter_list_parentheses"] = """
+		["csharp_space_between_method_declaration_parameter_list_parentheses"] =
+			"""
             namespace N;
 
             public class Widget
@@ -721,8 +722,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_declaration_empty_parameter_list_parentheses"] = """
+		["csharp_space_between_method_declaration_empty_parameter_list_parentheses"] =
+			"""
             namespace N;
 
             public class Widget
@@ -734,8 +735,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_declaration_name_and_open_parenthesis"] = """
+		["csharp_space_between_method_declaration_name_and_open_parenthesis"] =
+			"""
             namespace N;
 
             public class Widget
@@ -747,8 +748,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_call_parameter_list_parentheses"] = """
+		["csharp_space_between_method_call_parameter_list_parentheses"] =
+			"""
             namespace N;
 
             public class Widget
@@ -761,8 +762,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_call_empty_parameter_list_parentheses"] = """
+		["csharp_space_between_method_call_empty_parameter_list_parentheses"] =
+			"""
             namespace N;
 
             public class Widget
@@ -775,8 +776,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_method_call_name_and_opening_parenthesis"] = """
+		["csharp_space_between_method_call_name_and_opening_parenthesis"] =
+			"""
             namespace N;
 
             public class Widget
@@ -789,8 +790,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_before_open_square_brackets"] = """
+		["csharp_space_before_open_square_brackets"] =
+			"""
             namespace N;
 
             public class Widget
@@ -804,8 +805,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_empty_square_brackets"] = """
+		["csharp_space_between_empty_square_brackets"] =
+			"""
             namespace N;
 
             public class Widget
@@ -814,8 +815,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_between_square_brackets"] = """
+		["csharp_space_between_square_brackets"] =
+			"""
             namespace N;
 
             public class Widget
@@ -828,8 +829,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_before_dot"] = """
+		["csharp_space_before_dot"] =
+			"""
             using System.Text;
 
             namespace N;
@@ -843,8 +844,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_after_dot"] = """
+		["csharp_space_after_dot"] =
+			"""
             using System.Text;
 
             namespace N;
@@ -858,8 +859,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_before_semicolon_in_for_statement"] = """
+		["csharp_space_before_semicolon_in_for_statement"] =
+			"""
             namespace N;
 
             public class Widget
@@ -874,8 +875,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_space_after_semicolon_in_for_statement"] = """
+		["csharp_space_after_semicolon_in_for_statement"] =
+			"""
             namespace N;
 
             public class Widget
@@ -890,9 +891,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- NewLines -------------------------------------------------------------------
-        ["csharp_new_line_before_else"] = """
+		// ---- NewLines -------------------------------------------------------------------
+		["csharp_new_line_before_else"] =
+			"""
             namespace N;
 
             public class Widget
@@ -910,8 +911,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_new_line_before_catch"] = """
+		["csharp_new_line_before_catch"] =
+			"""
             namespace N;
 
             public class Widget
@@ -927,8 +928,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_new_line_before_finally"] = """
+		["csharp_new_line_before_finally"] =
+			"""
             namespace N;
 
             public class Widget
@@ -946,9 +947,9 @@ public static class Snippets
             }
 
             """,
-
-        // Both keys act only on an initializer the author already opened out, so the snippet opens it.
-        ["csharp_new_line_before_members_in_object_initializers"] = """
+		// Both keys act only on an initializer the author already opened out, so the snippet opens it.
+		["csharp_new_line_before_members_in_object_initializers"] =
+			"""
             namespace N;
 
             public class Point { public int X; public int Y; public int Z; }
@@ -963,8 +964,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_new_line_before_members_in_anonymous_types"] = """
+		["csharp_new_line_before_members_in_anonymous_types"] =
+			"""
             namespace N;
 
             public class Widget
@@ -980,8 +981,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_new_line_between_query_expression_clauses"] = """
+		["csharp_new_line_between_query_expression_clauses"] =
+			"""
             using System.Collections.Generic;
             using System.Linq;
 
@@ -996,9 +997,9 @@ public static class Snippets
             }
 
             """,
-
-        // One construct per value, every brace on its owner's line, so each value moves only its own.
-        ["csharp_new_line_before_open_brace"] = """
+		// One construct per value, every brace on its owner's line, so each value moves only its own.
+		["csharp_new_line_before_open_brace"] =
+			"""
             using System;
 
             namespace N;
@@ -1043,9 +1044,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- Indentation ---------------------------------------------------------------
-        ["csharp_indent_case_contents"] = """
+		// ---- Indentation ---------------------------------------------------------------
+		["csharp_indent_case_contents"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1068,8 +1069,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_indent_switch_labels"] = """
+		["csharp_indent_switch_labels"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1092,8 +1093,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_indent_block_contents"] = """
+		["csharp_indent_block_contents"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1107,8 +1108,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_indent_braces"] = """
+		["csharp_indent_braces"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1120,8 +1121,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_indent_case_contents_when_block"] = """
+		["csharp_indent_case_contents_when_block"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1142,8 +1143,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_indent_labels"] = """
+		["csharp_indent_labels"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1159,9 +1160,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- ExpressionBodies ----------------------------------------------------------
-        ["csharp_style_expression_bodied_methods"] = """
+		// ---- ExpressionBodies ----------------------------------------------------------
+		["csharp_style_expression_bodied_methods"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1174,8 +1175,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_constructors"] = """
+		["csharp_style_expression_bodied_constructors"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1186,8 +1187,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_operators"] = """
+		["csharp_style_expression_bodied_operators"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1200,8 +1201,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_local_functions"] = """
+		["csharp_style_expression_bodied_local_functions"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1214,8 +1215,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_accessors"] = """
+		["csharp_style_expression_bodied_accessors"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1230,8 +1231,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_properties"] = """
+		["csharp_style_expression_bodied_properties"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1250,8 +1251,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_expression_bodied_indexers"] = """
+		["csharp_style_expression_bodied_indexers"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1265,9 +1266,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- Usings --------------------------------------------------------------------
-        ["dotnet_sort_system_directives_first"] = """
+		// ---- Usings --------------------------------------------------------------------
+		["dotnet_sort_system_directives_first"] =
+			"""
             using Foo.Bar;
             using System;
             using Baz.Qux;
@@ -1278,8 +1279,8 @@ public static class Snippets
             public class Widget { }
 
             """,
-
-        ["dotnet_separate_import_directive_groups"] = """
+		["dotnet_separate_import_directive_groups"] =
+			"""
             using System;
             using System.Collections.Generic;
             using Foo.Bar;
@@ -1290,8 +1291,8 @@ public static class Snippets
             public class Widget { }
 
             """,
-
-        ["csharp_using_directive_placement"] = """
+		["csharp_using_directive_placement"] =
+			"""
             using System;
             using System.Collections.Generic;
 
@@ -1301,9 +1302,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- ModifiersAndBraces --------------------------------------------------------
-        ["csharp_prefer_braces"] = """
+		// ---- ModifiersAndBraces --------------------------------------------------------
+		["csharp_prefer_braces"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1320,8 +1321,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_style_namespace_declarations"] = """
+		["csharp_style_namespace_declarations"] =
+			"""
             using System;
 
             namespace N
@@ -1333,9 +1334,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- TrailingCommas ------------------------------------------------------------
-        ["csharp_trailing_comma_in_multiline_lists"] = """
+		// ---- TrailingCommas ------------------------------------------------------------
+		["csharp_trailing_comma_in_multiline_lists"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1352,8 +1353,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_trailing_comma_in_singleline_lists"] = """
+		["csharp_trailing_comma_in_singleline_lists"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1368,9 +1369,9 @@ public static class Snippets
             }
 
             """,
-
-        // ---- BlankLines ----------------------------------------------------------------
-        ["csharp_keep_blank_lines_in_declarations"] = """
+		// ---- BlankLines ----------------------------------------------------------------
+		["csharp_keep_blank_lines_in_declarations"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1387,8 +1388,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_keep_blank_lines_in_code"] = """
+		["csharp_keep_blank_lines_in_code"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1408,8 +1409,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_around_invocable"] = """
+		["csharp_blank_lines_around_invocable"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1429,8 +1430,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_around_type"] = """
+		["csharp_blank_lines_around_type"] =
+			"""
             namespace N;
 
             public class Outer
@@ -1441,8 +1442,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_around_property"] = """
+		["csharp_blank_lines_around_property"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1453,8 +1454,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_around_field"] = """
+		["csharp_blank_lines_around_field"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1465,8 +1466,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_inside_type"] = """
+		["csharp_blank_lines_inside_type"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1476,8 +1477,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_around_namespace"] = """
+		["csharp_blank_lines_around_namespace"] =
+			"""
             namespace A
             {
                 public class Widget { }
@@ -1488,25 +1489,24 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_blank_lines_after_using_list"] = """
+		["csharp_blank_lines_after_using_list"] = """
             using System;
             namespace N;
 
             public class Widget { }
 
             """,
-
-        ["csharp_blank_lines_after_file_scoped_namespace_directive"] = """
+		["csharp_blank_lines_after_file_scoped_namespace_directive"] =
+			"""
             using System;
 
             namespace N;
             public class Widget { }
 
             """,
-
-        // ---- Wrapping ------------------------------------------------------------------
-        ["csharp_preserve_single_line_blocks"] = """
+		// ---- Wrapping ------------------------------------------------------------------
+		["csharp_preserve_single_line_blocks"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1517,8 +1517,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_preserve_single_line_statements"] = """
+		["csharp_preserve_single_line_statements"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1532,8 +1532,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_place_simple_accessorholder_on_single_line"] = """
+		["csharp_place_simple_accessorholder_on_single_line"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1548,17 +1548,17 @@ public static class Snippets
             }
 
             """,
-
-        // Both values leave an expanded enum alone; false is the one that expands a one-line enum.
-        ["csharp_place_simple_enum_on_single_line"] = """
+		// Both values leave an expanded enum alone; false is the one that expands a one-line enum.
+		["csharp_place_simple_enum_on_single_line"] =
+			"""
             namespace N;
 
             public enum Status { Active, Inactive, Pending }
 
             """,
-
-        // Each key moves the ) of a list the author broke: one method or call per position.
-        ["csharp_wrap_before_declaration_rpar"] = """
+		// Each key moves the ) of a list the author broke: one method or call per position.
+		["csharp_wrap_before_declaration_rpar"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1578,8 +1578,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_before_invocation_rpar"] = """
+		["csharp_wrap_before_invocation_rpar"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1601,8 +1601,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_keep_existing_linebreaks"] = """
+		["csharp_keep_existing_linebreaks"] =
+			"""
             using System.Text;
 
             namespace N;
@@ -1621,8 +1621,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_before_arrow_with_expressions"] = """
+		["csharp_wrap_before_arrow_with_expressions"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1633,8 +1633,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_before_binary_opsign"] = """
+		["csharp_wrap_before_binary_opsign"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1646,8 +1646,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_place_field_attribute_on_same_line"] = """
+		["csharp_place_field_attribute_on_same_line"] =
+			"""
             using System;
 
             namespace N;
@@ -1662,8 +1662,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_place_event_attribute_on_same_line"] = """
+		["csharp_place_event_attribute_on_same_line"] =
+			"""
             using System;
 
             namespace N;
@@ -1678,10 +1678,10 @@ public static class Snippets
             }
 
             """,
-
-        // One chain that fits in the companion width and one that doesn't, so chop_always (breaks both)
-        // and chop_if_long (breaks the long one) differ.
-        ["csharp_wrap_chained_method_calls"] = """
+		// One chain that fits in the companion width and one that doesn't, so chop_always (breaks both)
+		// and chop_if_long (breaks the long one) differ.
+		["csharp_wrap_chained_method_calls"] =
+			"""
             using System.Text;
 
             namespace N;
@@ -1700,11 +1700,11 @@ public static class Snippets
             }
 
             """,
-
-        // Each of these four has one list that fits in the companion width and one that doesn't, so
-        // chop_always (breaks both), chop_if_long (breaks the long one) and wrap_if_long (packs the long
-        // one) all differ.
-        ["csharp_wrap_arguments_style"] = """
+		// Each of these four has one list that fits in the companion width and one that doesn't, so
+		// chop_always (breaks both), chop_if_long (breaks the long one) and wrap_if_long (packs the long
+		// one) all differ.
+		["csharp_wrap_arguments_style"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1722,8 +1722,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_parameters_style"] = """
+		["csharp_wrap_parameters_style"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1740,8 +1740,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_chained_binary_expressions"] = """
+		["csharp_wrap_chained_binary_expressions"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1758,8 +1758,8 @@ public static class Snippets
             }
 
             """,
-
-        ["csharp_wrap_object_and_collection_initializer_style"] = """
+		["csharp_wrap_object_and_collection_initializer_style"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1772,9 +1772,9 @@ public static class Snippets
             }
 
             """,
-
-        // Formatted when IDE0055 applies, left as written when it doesn't: an untidy snippet shows both.
-        ["dotnet_diagnostic.ide0055.severity"] = """
+		// Formatted when IDE0055 applies, left as written when it doesn't: an untidy snippet shows both.
+		["dotnet_diagnostic.ide0055.severity"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1788,8 +1788,8 @@ public static class Snippets
             }
 
             """,
-
-        ["generated_code"] = """
+		["generated_code"] =
+			"""
             namespace N;
 
             public class Widget
@@ -1803,122 +1803,114 @@ public static class Snippets
             }
 
             """,
-    };
+	};
 
-    /// <summary>
-    /// Settings a key's examples need before the key can act, keyed by the key. They are printed in
-    /// every example's <c>.editorconfig</c> block, and apply to Before as well as After, so the only
-    /// difference between the two is the key itself.
-    /// </summary>
-    /// <remarks>
-    /// Most are a width: these keys act only when a line is being broken, or only in deterministic
-    /// layout, which the CLI refuses without one.
-    /// </remarks>
-    public static IReadOnlyDictionary<string, string[]> Companions { get; } = new Dictionary<string, string[]>
-    {
-        ["csharp_keep_existing_linebreaks"] = ["max_line_length = 80"],
-        ["csharp_wrap_chained_method_calls"] = ["max_line_length = 80"],
-        ["csharp_wrap_after_dot_in_method_calls"] = ["max_line_length = 80"],
-        ["csharp_wrap_before_first_method_call"] = ["max_line_length = 80"],
-        ["csharp_wrap_before_arrow_with_expressions"] = ["max_line_length = 80"],
-        ["csharp_wrap_before_binary_opsign"] = ["max_line_length = 80", "csharp_wrap_chained_binary_expressions = chop_if_long"],
-        ["csharp_wrap_chained_binary_expressions"] = ["max_line_length = 80"],
-        ["csharp_wrap_parameters_style"] = ["max_line_length = 80"],
-        ["csharp_wrap_arguments_style"] = ["max_line_length = 80"],
-        ["csharp_wrap_object_and_collection_initializer_style"] = ["max_line_length = 80"],
-        ["csharp_place_method_attribute_on_same_line"] = ["max_line_length = 80"],
-        ["csharp_place_field_attribute_on_same_line"] = ["max_line_length = 80"],
-        ["csharp_place_property_attribute_on_same_line"] = ["max_line_length = 80"],
-        ["csharp_place_event_attribute_on_same_line"] = ["max_line_length = 80"],
-        // Either value of this key turns sorting on, so the example sorts on both sides to show the separation alone.
-        ["dotnet_separate_import_directive_groups"] = ["dotnet_sort_system_directives_first = true"],
-    };
+	/// <summary>
+	/// Settings a key's examples need before the key can act, keyed by the key. They are printed in
+	/// every example's <c>.editorconfig</c> block, and apply to Before as well as After, so the only
+	/// difference between the two is the key itself.
+	/// </summary>
+	/// <remarks>
+	/// Most are a width: these keys act only when a line is being broken, or only in deterministic
+	/// layout, which the CLI refuses without one.
+	/// </remarks>
+	public static IReadOnlyDictionary<string, string[]> Companions { get; } = new Dictionary<string, string[]>
+	{
+		["csharp_keep_existing_linebreaks"] = ["max_line_length = 80"],
+		["csharp_wrap_chained_method_calls"] = ["max_line_length = 80"],
+		["csharp_wrap_after_dot_in_method_calls"] = ["max_line_length = 80"],
+		["csharp_wrap_before_first_method_call"] = ["max_line_length = 80"],
+		["csharp_wrap_before_arrow_with_expressions"] = ["max_line_length = 80"],
+		["csharp_wrap_before_binary_opsign"] = ["max_line_length = 80", "csharp_wrap_chained_binary_expressions = chop_if_long"],
+		["csharp_wrap_chained_binary_expressions"] = ["max_line_length = 80"],
+		["csharp_wrap_parameters_style"] = ["max_line_length = 80"],
+		["csharp_wrap_arguments_style"] = ["max_line_length = 80"],
+		["csharp_wrap_object_and_collection_initializer_style"] = ["max_line_length = 80"],
+		["csharp_place_method_attribute_on_same_line"] = ["max_line_length = 80"],
+		["csharp_place_field_attribute_on_same_line"] = ["max_line_length = 80"],
+		["csharp_place_property_attribute_on_same_line"] = ["max_line_length = 80"],
+		["csharp_place_event_attribute_on_same_line"] = ["max_line_length = 80"],
+		// Either value of this key turns sorting on, so the example sorts on both sides to show the separation alone.
+		["dotnet_separate_import_directive_groups"] = ["dotnet_sort_system_directives_first = true"],
+	};
 
-    /// <summary>
-    /// Keys whose examples all start from the snippet as written rather than from the default's output.
-    /// </summary>
-    /// <remarks>
-    /// <c>csharp_keep_existing_linebreaks</c> has no default of its own: it follows <c>max_line_length</c>,
-    /// so with the width its examples need, the default's output has already joined the lines <c>true</c>
-    /// would keep, and both examples would show that joined output twice.
-    /// </remarks>
-    public static IReadOnlySet<string> StartFromInput { get; } = new HashSet<string>
-    {
-        "csharp_keep_existing_linebreaks",
-    };
+	/// <summary>
+	/// Keys whose examples all start from the snippet as written rather than from the default's output.
+	/// </summary>
+	/// <remarks>
+	/// <c>csharp_keep_existing_linebreaks</c> has no default of its own: it follows <c>max_line_length</c>,
+	/// so with the width its examples need, the default's output has already joined the lines <c>true</c>
+	/// would keep, and both examples would show that joined output twice.
+	/// </remarks>
+	public static IReadOnlySet<string> StartFromInput { get; } = new HashSet<string> { "csharp_keep_existing_linebreaks", };
 
-    /// <summary>
-    /// What a key does, for a key whose effect a code block can't show. The page carries this in place
-    /// of Before and After blocks that would be identical.
-    /// </summary>
-    public static IReadOnlyDictionary<string, string> Unshown { get; } = new Dictionary<string, string>
-    {
-        ["charset"] =
-            "`utf-8` writes the file without a byte-order mark and `utf-8-bom` writes it with one. Curb reads and " +
-            "writes UTF-8 either way, so a code block can't show the difference. With the key unset, each file keeps " +
-            "the mark it arrived with. The other EditorConfig values (`latin1`, `utf-16be`, `utf-16le`) are reported " +
-            "as unrecognised, since re-encoding a file is not a formatting change.",
-        ["end_of_line"] =
-            "`lf` and `crlf` write every line ending in the file that way. `auto`, which is also what an unset key " +
-            "means, writes the platform's own (`Environment.NewLine`). A code block can't show the difference. With " +
-            "the key unset, `dotnet format` writes the platform's ending wherever it rewrites a line break, around a " +
-            "file header of two or more lines for one, and keeps each other line's own, so on macOS or Linux it leaves " +
-            "a CRLF file with some lines in LF. It leaves Curb's output, all in the platform's ending, alone.",
-        ["insert_final_newline"] =
-            "`true` ends the file with a newline, adding one if it's missing. `false` removes the newline after the " +
-            "last line. With the key unset, the file keeps whether it ends with a newline, as it does in " +
-            "`dotnet format`. A code block can't show the difference.",
-    };
+	/// <summary>
+	/// What a key does, for a key whose effect a code block can't show. The page carries this in place
+	/// of Before and After blocks that would be identical.
+	/// </summary>
+	public static IReadOnlyDictionary<string, string> Unshown { get; } = new Dictionary<string, string>
+	{
+		["charset"] = "`utf-8` writes the file without a byte-order mark and `utf-8-bom` writes it with one. Curb reads and " +
+			"writes UTF-8 either way, so a code block can't show the difference. With the key unset, each file keeps " +
+			"the mark it arrived with. The other EditorConfig values (`latin1`, `utf-16be`, `utf-16le`) are reported " +
+			"as unrecognised, since re-encoding a file is not a formatting change.",
+		["end_of_line"] = "`lf` and `crlf` write every line ending in the file that way. `auto`, which is also what an unset key " +
+			"means, writes the platform's own (`Environment.NewLine`). A code block can't show the difference. With " +
+			"the key unset, `dotnet format` writes the platform's ending wherever it rewrites a line break, around a " +
+			"file header of two or more lines for one, and keeps each other line's own, so on macOS or Linux it leaves " +
+			"a CRLF file with some lines in LF. It leaves Curb's output, all in the platform's ending, alone.",
+		["insert_final_newline"] = "`true` ends the file with a newline, adding one if it's missing. `false` removes the newline after the " +
+			"last line. With the key unset, the file keeps whether it ends with a newline, as it does in " +
+			"`dotnet format`. A code block can't show the difference.",
+	};
 
-    /// <summary>
-    /// A note for one value in a C# key's Values table, where the value does something a reader would
-    /// not guess from its name.
-    /// </summary>
-    public static IReadOnlyDictionary<(string Key, string Value), string> ValueNotes { get; } = new Dictionary<(string Key, string Value), string>
-    {
-        [("csharp_new_line_before_open_brace", "events")] =
-            "Accepted, but moves no brace on its own: an event's braces follow `properties`, as in `dotnet format`.",
-        [("csharp_new_line_before_open_brace", "object_collection_array_initializers")] =
-            "Moves an object initializer's brace. A collection or array initializer's brace stays where it was written, as in `dotnet format`.",
-        [("csharp_new_line_before_members_in_object_initializers", "false")] =
-            "Leaves the members where they were written. It doesn't join them onto one line, and neither does `dotnet format`.",
-        [("csharp_new_line_before_members_in_anonymous_types", "false")] =
-            "Leaves the members where they were written, whatever `csharp_new_line_before_members_in_object_initializers` " +
-            "says. It doesn't join them onto one line, and neither does `dotnet format`.",
-        [("csharp_wrap_before_first_method_call", "true")] =
-            "What Curb does with the key unset: once a chain breaks, its receiver gets a line of its own.",
-        [("dotnet_sort_system_directives_first", "false")] =
-            "Sorts the usings alphabetically, `System` ones included. Leave the key unset to keep them as written.",
-        [("dotnet_separate_import_directive_groups", "false")] =
-            "Still sorts the usings, `System` first unless `dotnet_sort_system_directives_first` says otherwise. " +
-            "Leave the key unset to keep them as written.",
-        [("dotnet_separate_import_directive_groups", "true")] =
-            "Also sorts the usings, `System` first unless `dotnet_sort_system_directives_first` says otherwise.",
-        [("dotnet_diagnostic.ide0055.severity", "none")] = "Curb leaves the file as written. `dotnet format whitespace` still formats it.",
-        [("dotnet_diagnostic.ide0055.severity", "silent")] = "Formats the file, the same as `warning`.",
-        [("dotnet_diagnostic.ide0055.severity", "suggestion")] = "Formats the file, the same as `warning`.",
-        [("dotnet_diagnostic.ide0055.severity", "error")] = "Formats the file, the same as `warning`.",
-        [("generated_code", "true")] = "Curb leaves the file as written.",
-    };
+	/// <summary>
+	/// A note for one value in a C# key's Values table, where the value does something a reader would
+	/// not guess from its name.
+	/// </summary>
+	public static IReadOnlyDictionary<(string Key, string Value), string> ValueNotes { get; } = new Dictionary<(string Key, string Value), string>
+	{
+		[("csharp_new_line_before_open_brace", "events")] =
+			"Accepted, but moves no brace on its own: an event's braces follow `properties`, as in `dotnet format`.",
+		[("csharp_new_line_before_open_brace", "object_collection_array_initializers")] =
+			"Moves an object initializer's brace. A collection or array initializer's brace stays where it was written, as in `dotnet format`.",
+		[("csharp_new_line_before_members_in_object_initializers", "false")] =
+			"Leaves the members where they were written. It doesn't join them onto one line, and neither does `dotnet format`.",
+		[("csharp_new_line_before_members_in_anonymous_types", "false")] = "Leaves the members where they were written, whatever `csharp_new_line_before_members_in_object_initializers` " +
+			"says. It doesn't join them onto one line, and neither does `dotnet format`.",
+		[("csharp_wrap_before_first_method_call", "true")] = "What Curb does with the key unset: once a chain breaks, its receiver gets a line of its own.",
+		[("dotnet_sort_system_directives_first", "false")] =
+			"Sorts the usings alphabetically, `System` ones included. Leave the key unset to keep them as written.",
+		[("dotnet_separate_import_directive_groups", "false")] = "Still sorts the usings, `System` first unless `dotnet_sort_system_directives_first` says otherwise. " +
+			"Leave the key unset to keep them as written.",
+		[("dotnet_separate_import_directive_groups", "true")] =
+			"Also sorts the usings, `System` first unless `dotnet_sort_system_directives_first` says otherwise.",
+		[("dotnet_diagnostic.ide0055.severity", "none")] = "Curb leaves the file as written. `dotnet format whitespace` still formats it.",
+		[("dotnet_diagnostic.ide0055.severity", "silent")] = "Formats the file, the same as `warning`.",
+		[("dotnet_diagnostic.ide0055.severity", "suggestion")] = "Formats the file, the same as `warning`.",
+		[("dotnet_diagnostic.ide0055.severity", "error")] = "Formats the file, the same as `warning`.",
+		[("generated_code", "true")] = "Curb leaves the file as written.",
+	};
 
-    public static IReadOnlyDictionary<string, string> DemoValues { get; } = new Dictionary<string, string>
-    {
-        ["csharp_blank_lines_around_invocable"] = "1",
-        ["csharp_blank_lines_around_type"] = "1",
-        ["csharp_blank_lines_around_property"] = "1",
-        ["csharp_blank_lines_around_field"] = "1",
-        ["csharp_blank_lines_inside_type"] = "1",
-        ["csharp_blank_lines_around_namespace"] = "1",
-        ["csharp_blank_lines_after_using_list"] = "1",
-        ["max_line_length"] = "80",
-        ["file_header_template"] = "Copyright (c) Example Corp.\\nLicensed under the MIT license.",
-        ["xml_max_blank_lines_between_tags"] = "0",
-    };
+	public static IReadOnlyDictionary<string, string> DemoValues { get; } = new Dictionary<string, string>
+	{
+		["csharp_blank_lines_around_invocable"] = "1",
+		["csharp_blank_lines_around_type"] = "1",
+		["csharp_blank_lines_around_property"] = "1",
+		["csharp_blank_lines_around_field"] = "1",
+		["csharp_blank_lines_inside_type"] = "1",
+		["csharp_blank_lines_around_namespace"] = "1",
+		["csharp_blank_lines_after_using_list"] = "1",
+		["max_line_length"] = "80",
+		["file_header_template"] = "Copyright (c) Example Corp.\\nLicensed under the MIT license.",
+		["xml_max_blank_lines_between_tags"] = "0",
+	};
 
-    /// <summary>Project-file fixtures for the XML keys' examples.</summary>
-    public static IReadOnlyDictionary<string, string> Xml { get; } = new Dictionary<string, string>
-    {
-        ["xml_project"] = """
+	/// <summary>Project-file fixtures for the XML keys' examples.</summary>
+	public static IReadOnlyDictionary<string, string> Xml { get; } = new Dictionary<string, string>
+	{
+		["xml_project"] =
+			"""
             <Project Sdk="Microsoft.NET.Sdk">
                 <PropertyGroup>
                   <TargetFramework>net10.0</TargetFramework>
@@ -1936,8 +1928,8 @@ public static class Snippets
             </Project>
 
             """,
-
-        ["xml_attributes"] = """
+		["xml_attributes"] =
+			"""
             <Project>
                 <Target Name="Pack"
                         DependsOnTargets="Build"
@@ -1946,12 +1938,13 @@ public static class Snippets
             </Project>
 
             """,
-    };
+	};
 
-    /// <summary>Razor fixtures for the Razor key's examples.</summary>
-    public static IReadOnlyDictionary<string, string> Razor { get; } = new Dictionary<string, string>
-    {
-        ["razor_attributes"] = """
+	/// <summary>Razor fixtures for the Razor key's examples.</summary>
+	public static IReadOnlyDictionary<string, string> Razor { get; } = new Dictionary<string, string>
+	{
+		["razor_attributes"] =
+			"""
             <div>
             <button class="btn btn-primary" type="button"
             @onclick="Save"
@@ -1964,7 +1957,8 @@ public static class Snippets
             </div>
 
             """,
-        ["razor_markup"] = """
+		["razor_markup"] =
+			"""
             <div class="card">
             <h3>@Title</h3>
             @if (Items.Count > 0)
@@ -1979,7 +1973,8 @@ public static class Snippets
             </div>
 
             """,
-        ["razor_component"] = """
+		["razor_component"] =
+			"""
             @page "/counter"
 
             <h1>Counter</h1>
@@ -1996,59 +1991,49 @@ public static class Snippets
             }
 
             """,
-    };
+	};
 
-    /// <summary>A paragraph for a Razor key's page.</summary>
-    public static IReadOnlyDictionary<string, string> RazorNotes { get; } = new Dictionary<string, string>
-    {
-        ["curb_razor_format_code_blocks"] =
-            "Experimental. It has to be set in a section whose glob names Razor files, and `[*]`, `[**]` and `[*.*]` do not " +
-            "count, so a catch-all section cannot turn it on by accident:\n\n```ini\n[*.{razor,cshtml}]\n" +
-            "curb_razor_format_code_blocks = true\n```\n\nWithout it, Curb never reads a `.razor` or `.cshtml` file. With it, " +
-            "only the C# inside `@code`, `@functions` and `@{ }` blocks changes: markup and expressions are never " +
-            "touched, and a block that holds Razor markup is left as written. See [Razor](../../../workflow/razor.md).",
-        ["curb_razor_format_markup"] =
-            "Experimental, and only on top of `curb_razor_format_code_blocks`, from a section whose glob names Razor files:\n\n" +
-            "```ini\n[*.{razor,cshtml}]\ncurb_razor_format_code_blocks = true\ncurb_razor_format_markup = true\n```\n\n" +
-            "Each markup line goes one indent in per element and code block it sits in, as Microsoft's Razor formatter " +
-            "puts it. Only a line's leading whitespace changes; the content of `<script>`, `<style>`, `<pre>` and " +
-            "`<textarea>`, comments and continued attribute lines stay as written, and a file whose tags do not balance " +
-            "is left alone. See [Razor](../../../workflow/razor.md).",
-        ["razor_attribute_indent_style"] =
-            "Microsoft's Razor formatter reads the same key with the same values, so one setting serves both. It " +
-            "only applies with `curb_razor_format_markup`. A line inside a start tag that begins with its `>` or `/>` " +
-            "goes where the tag's line does, C# continuing an attribute's value moves as far as the tag's line moved, " +
-            "and text continuing a quoted value is kept as written, since its whitespace is part of the value. " +
-            "With nothing after the tag's name on its line, `align_with_first` puts attributes a level in; " +
-            "Microsoft's formatter, and `curb_razor_markup_engine_quirks`, align them with the tag instead. The " +
-            "examples here are at `indent_size = 2`.",
-        ["curb_razor_markup_engine_quirks"] =
-            "Microsoft's Razor formatter indents by `tab_width` and ignores `indent_size`. Curb indents markup by " +
-            "`indent_size`, as it does C#; this key makes it use `tab_width` instead, for a repository that wants its " +
-            "Razor files to stay exactly as the IDE formats them. It also follows the IDE where a start tag has no " +
-            "attribute on its own line: under `razor_attribute_indent_style = align_with_first` the attributes on the " +
-            "lines after it align with the tag, rather than going a level in. The examples here are at `indent_size = 2`.",
-    };
+	/// <summary>A paragraph for a Razor key's page.</summary>
+	public static IReadOnlyDictionary<string, string> RazorNotes { get; } = new Dictionary<string, string>
+	{
+		["curb_razor_format_code_blocks"] = "Experimental. It has to be set in a section whose glob names Razor files, and `[*]`, `[**]` and `[*.*]` do not " +
+			"count, so a catch-all section cannot turn it on by accident:\n\n```ini\n[*.{razor,cshtml}]\n" +
+			"curb_razor_format_code_blocks = true\n```\n\nWithout it, Curb never reads a `.razor` or `.cshtml` file. With it, " +
+			"only the C# inside `@code`, `@functions` and `@{ }` blocks changes: markup and expressions are never " +
+			"touched, and a block that holds Razor markup is left as written. See [Razor](../../../workflow/razor.md).",
+		["curb_razor_format_markup"] = "Experimental, and only on top of `curb_razor_format_code_blocks`, from a section whose glob names Razor files:\n\n" +
+			"```ini\n[*.{razor,cshtml}]\ncurb_razor_format_code_blocks = true\ncurb_razor_format_markup = true\n```\n\n" +
+			"Each markup line goes one indent in per element and code block it sits in, as Microsoft's Razor formatter " +
+			"puts it. Only a line's leading whitespace changes; the content of `<script>`, `<style>`, `<pre>` and " +
+			"`<textarea>`, comments and continued attribute lines stay as written, and a file whose tags do not balance " +
+			"is left alone. See [Razor](../../../workflow/razor.md).",
+		["razor_attribute_indent_style"] = "Microsoft's Razor formatter reads the same key with the same values, so one setting serves both. It " +
+			"only applies with `curb_razor_format_markup`. A line inside a start tag that begins with its `>` or `/>` " +
+			"goes where the tag's line does, C# continuing an attribute's value moves as far as the tag's line moved, " +
+			"and text continuing a quoted value is kept as written, since its whitespace is part of the value. " +
+			"With nothing after the tag's name on its line, `align_with_first` puts attributes a level in; " +
+			"Microsoft's formatter, and `curb_razor_markup_engine_quirks`, align them with the tag instead. The " + "examples here are at `indent_size = 2`.",
+		["curb_razor_markup_engine_quirks"] = "Microsoft's Razor formatter indents by `tab_width` and ignores `indent_size`. Curb indents markup by " +
+			"`indent_size`, as it does C#; this key makes it use `tab_width` instead, for a repository that wants its " +
+			"Razor files to stay exactly as the IDE formats them. It also follows the IDE where a start tag has no " +
+			"attribute on its own line: under `razor_attribute_indent_style = align_with_first` the attributes on the " +
+			"lines after it align with the tag, rather than going a level in. The examples here are at `indent_size = 2`.",
+	};
 
-    /// <summary>A paragraph for an XML key's page, where the values alone do not say enough.</summary>
-    public static IReadOnlyDictionary<string, string> XmlNotes { get; } = new Dictionary<string, string>
-    {
-        ["curb_xml_format"] =
-            "On by default. The first run changes some project files, all of them whitespace, so `curb check` fails " +
-            "until you run `curb format .` once. To turn XML formatting off for a whole repository, add a section for the files to the root " +
-            "`.editorconfig`:\n\n```ini\n[*.{csproj,fsproj,vbproj,proj,props,targets,slnx,config}]\ncurb_xml_format = false\n```",
-        ["curb_xml_extensions"] =
-            "Accepts `.xml`, `.config`, `.nuspec`, `.resx`, `.runsettings`, `.ruleset`, `.xsd`, `.xsl`, `.xslt`, " +
-            "`.manifest`, `.vsixmanifest`, `.xaml`, `.axaml`, `.wxs` and `.wxi`, with or without the dot. Files with " +
-            "these extensions are formatted as generic XML, so whitespace in element-only content may be re-indented.",
-        ["xml_max_blank_lines_between_tags"] =
-            "Applies from any section, `[*]` included, since its name says it is XML's. The core keys do not: XML reads " +
-            "them only from sections that name its files.",
-        ["xml_space_before_self_closing"] =
-            "Unset, each tag keeps whether it had a space, and several spaces become one. Solution files always get " +
-            "one, the shape Visual Studio writes.",
-        ["xml_attribute_indent"] =
-            "Unset, an attribute on a line of its own keeps its offset from its element, so attributes aligned under the " +
-            "first one stay aligned when the element is re-indented. A value's own continuation lines never move.",
-    };
+	/// <summary>A paragraph for an XML key's page, where the values alone do not say enough.</summary>
+	public static IReadOnlyDictionary<string, string> XmlNotes { get; } = new Dictionary<string, string>
+	{
+		["curb_xml_format"] = "On by default. The first run changes some project files, all of them whitespace, so `curb check` fails " +
+			"until you run `curb format .` once. To turn XML formatting off for a whole repository, add a section for the files to the root " +
+			"`.editorconfig`:\n\n```ini\n[*.{csproj,fsproj,vbproj,proj,props,targets,slnx,config}]\ncurb_xml_format = false\n```",
+		["curb_xml_extensions"] = "Accepts `.xml`, `.config`, `.nuspec`, `.resx`, `.runsettings`, `.ruleset`, `.xsd`, `.xsl`, `.xslt`, " +
+			"`.manifest`, `.vsixmanifest`, `.xaml`, `.axaml`, `.wxs` and `.wxi`, with or without the dot. Files with " +
+			"these extensions are formatted as generic XML, so whitespace in element-only content may be re-indented.",
+		["xml_max_blank_lines_between_tags"] = "Applies from any section, `[*]` included, since its name says it is XML's. The core keys do not: XML reads " +
+			"them only from sections that name its files.",
+		["xml_space_before_self_closing"] = "Unset, each tag keeps whether it had a space, and several spaces become one. Solution files always get " +
+			"one, the shape Visual Studio writes.",
+		["xml_attribute_indent"] = "Unset, an attribute on a line of its own keeps its offset from its element, so attributes aligned under the " +
+			"first one stay aligned when the element is re-indented. A value's own continuation lines never move.",
+	};
 }

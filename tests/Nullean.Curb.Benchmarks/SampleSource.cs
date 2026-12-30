@@ -3,7 +3,8 @@ namespace Nullean.Curb.Benchmarks;
 internal static class SampleSource
 {
 	/// <summary>A representative file: usings, namespace, type, members, control flow, LINQ, comments.</summary>
-	public const string Typical = """
+	public const string Typical =
+		"""
 		using System;
 		using System.Collections.Generic;
 		using System.Linq;

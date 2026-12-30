@@ -27,8 +27,8 @@ public class PreserveSingleLineTests : FormattingTest
 	// ---- what preserving keeps --------------------------------------------------------------------
 
 	[Test]
-	public Task An_empty_body_written_on_one_line_stays_there() => Unchanged(
-		"""
+	public Task An_empty_body_written_on_one_line_stays_there() =>
+		Unchanged("""
 		public class C
 		{
 		    public void Empty() { }
@@ -36,8 +36,8 @@ public class PreserveSingleLineTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_one_line_body_with_a_statement_stays_there() => Unchanged(
-		"""
+	public Task A_one_line_body_with_a_statement_stays_there() =>
+		Unchanged("""
 		public class C
 		{
 		    public int Q { get { return 1; } }
@@ -45,8 +45,9 @@ public class PreserveSingleLineTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Control_blocks_written_on_one_line_stay_there() => Unchanged(
-		"""
+	public Task Control_blocks_written_on_one_line_stay_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -56,26 +57,30 @@ public class PreserveSingleLineTests : FormattingTest
 		        lock (g) { Call(); }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_type_a_namespace_and_an_enum_can_all_be_preserved() => Formats(
-		"""
+	public Task A_type_a_namespace_and_an_enum_can_all_be_preserved() =>
+		Formats(
+			"""
 		namespace N { }
 		public class C { }
 		public enum E { A }
 		""",
-		"""
+			"""
 		namespace N { }
 
 		public class C { }
 
 		public enum E { A }
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_switch_written_on_one_line_stays_there() => Unchanged(
-		"""
+	public Task A_switch_written_on_one_line_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -83,11 +88,13 @@ public class PreserveSingleLineTests : FormattingTest
 		        switch (a) { case 1: break; }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_local_function_and_a_lambda_can_be_preserved() => Unchanged(
-		"""
+	public Task A_local_function_and_a_lambda_can_be_preserved() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -96,15 +103,17 @@ public class PreserveSingleLineTests : FormattingTest
 		        Action a = () => { };
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// A one-line body on the line below its signature stays below it rather than joining it. See
 	/// <see href="https://github.com/nullean/curb/issues/146">issue #146</see>.
 	/// </summary>
 	[Test]
-	public Task A_one_line_body_below_its_signature_stays_there() => Unchanged(
-		"""
+	public Task A_one_line_body_below_its_signature_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public C()
@@ -134,12 +143,14 @@ public class PreserveSingleLineTests : FormattingTest
 		        { }
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>Without a line of its own from the brace option, dotnet format joins it, and so does Curb.</summary>
 	[Test]
-	public Task A_one_line_body_below_its_signature_joins_it_when_the_brace_option_says_so() => Formats(
-		"""
+	public Task A_one_line_body_below_its_signature_joins_it_when_the_brace_option_says_so() =>
+		Formats(
+			"""
 		public class C {
 		    public void P()
 		    { }
@@ -154,8 +165,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    { }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C {
 		    public void P() { }
 
@@ -167,13 +178,14 @@ public class PreserveSingleLineTests : FormattingTest
 		        int a) { }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_open_brace = none");
+			editorConfig: "csharp_new_line_before_open_brace = none"
+		);
 
 	// ---- what preserving does not reach -----------------------------------------------------------
 
 	[Test]
-	public Task A_body_the_author_broke_stays_broken() => Unchanged(
-		"""
+	public Task A_body_the_author_broke_stays_broken() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -184,8 +196,9 @@ public class PreserveSingleLineTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Only_the_body_written_on_one_line_is_kept() => Unchanged(
-		"""
+	public Task Only_the_body_written_on_one_line_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void Empty() { }
@@ -195,19 +208,22 @@ public class PreserveSingleLineTests : FormattingTest
 		        Call();
 		    }
 		}
-		""");
+		"""
+		);
 
 	// ---- preserving beats the other layout options ------------------------------------------------
 
 	[Test]
-	public Task Preserving_beats_the_brace_placement_option() => Unchanged(
-		"""
+	public Task Preserving_beats_the_brace_placement_option() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void Empty() { }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_open_brace = all");
+			editorConfig: "csharp_new_line_before_open_brace = all"
+		);
 
 	/// <summary>
 	/// A preserved body beats the width — but only in preservation mode, which a width no longer selects.
@@ -218,25 +234,28 @@ public class PreserveSingleLineTests : FormattingTest
 	/// the configuration this option is about, and the pairing is what a reader needs to see.
 	/// </remarks>
 	[Test]
-	public Task Preserving_beats_the_line_width() => Unchanged(
-		"""
+	public Task Preserving_beats_the_line_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M() { CallSomethingWithAVeryLongNameIndeed(); }
 		}
 		""",
-		editorConfig: "max_line_length = 40\ncsharp_keep_existing_linebreaks = true");
+			editorConfig: "max_line_length = 40\ncsharp_keep_existing_linebreaks = true"
+		);
 
 	/// <summary>Without that opt-out, the width wins and the body opens out.</summary>
 	[Test]
-	public Task Deterministic_layout_expands_it_instead() => Formats(
-		"""
+	public Task Deterministic_layout_expands_it_instead() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M() { CallSomethingWithAVeryLongNameIndeed(); }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -245,13 +264,15 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 40");
+			editorConfig: "max_line_length = 40"
+		);
 
 	// ---- turning it off ---------------------------------------------------------------------------
 
 	[Test]
-	public Task Disabling_it_expands_every_body() => Formats(
-		"""
+	public Task Disabling_it_expands_every_body() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty() { }
@@ -259,7 +280,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    public int Q { get { return 1; } }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -275,15 +296,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_blocks = false");
+			editorConfig: "csharp_preserve_single_line_blocks = false"
+		);
 
 	[Test]
-	public Task Disabling_it_expands_a_type_body() => Formats(
-		"""
+	public Task Disabling_it_expands_a_type_body() =>
+		Formats(
+			"""
 		public class C { }
 		public enum E { A }
 		""",
-		"""
+			"""
 		public class C
 		{
 		}
@@ -293,32 +316,36 @@ public class PreserveSingleLineTests : FormattingTest
 		    A
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_blocks = false");
+			editorConfig: "csharp_preserve_single_line_blocks = false"
+		);
 
 	[Test]
-	public Task With_it_off_the_brace_option_applies_again() => Formats(
-		"""
+	public Task With_it_off_the_brace_option_applies_again() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty() { }
 		}
 		""",
-		"""
+			"""
 		public class C {
 		    public void Empty() {
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_blocks = false
 		csharp_new_line_before_open_brace = none
-		""");
+		"""
+		);
 
 	// ---- csharp_preserve_single_line_statements ----------------------------------------------------
 
 	[Test]
-	public Task A_statement_on_its_header_line_stays_there() => Unchanged(
-		"""
+	public Task A_statement_on_its_header_line_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -327,11 +354,12 @@ public class PreserveSingleLineTests : FormattingTest
 		        for (var i = 0; i < 1; i++) Call();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Two_statements_on_one_line_stay_on_one_line() => Unchanged(
-		"""
+	public Task Two_statements_on_one_line_stay_on_one_line() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -342,8 +370,9 @@ public class PreserveSingleLineTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_case_statement_on_its_label_line_stays_there() => Unchanged(
-		"""
+	public Task A_case_statement_on_its_label_line_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -351,11 +380,12 @@ public class PreserveSingleLineTests : FormattingTest
 		        switch (a) { case 1: break; }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_whole_try_written_on_one_line_stays_there() => Unchanged(
-		"""
+	public Task A_whole_try_written_on_one_line_stays_there() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
@@ -371,8 +401,9 @@ public class PreserveSingleLineTests : FormattingTest
 	/// <c>{ Run(); }</c> on a line of its own. See <see href="https://github.com/nullean/curb/issues/235">issue #235</see>.
 	/// </summary>
 	[Test]
-	public Task One_line_try_catch_and_finally_blocks_stay_on_their_keywords() => Unchanged(
-		"""
+	public Task One_line_try_catch_and_finally_blocks_stay_on_their_keywords() =>
+		Unchanged(
+			"""
 		using System;
 
 		public class C
@@ -398,15 +429,17 @@ public class PreserveSingleLineTests : FormattingTest
 
 		    void Log(Exception ex) { }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// With a width, layout no longer reads the author's lines, so the blocks open out, as an <c>if</c>
 	/// body's do.
 	/// </summary>
 	[Test]
-	public Task One_line_try_catch_and_finally_blocks_open_out_at_a_width() => Formats(
-		"""
+	public Task One_line_try_catch_and_finally_blocks_open_out_at_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -417,7 +450,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -437,7 +470,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	/// <summary>
 	/// With <c>csharp_preserve_single_line_statements = false</c> the <c>try</c> block moves below its keyword
@@ -445,8 +479,9 @@ public class PreserveSingleLineTests : FormattingTest
 	/// dotnet format writes exactly this, with <c>csharp_preserve_single_line_blocks</c> on or off.
 	/// </summary>
 	[Test]
-	public Task Disabling_it_moves_a_one_line_try_block_but_not_its_clauses() => WithAndWithout(
-		"""
+	public Task Disabling_it_moves_a_one_line_try_block_but_not_its_clauses() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public void M()
@@ -457,7 +492,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -469,7 +504,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -483,16 +518,18 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		opinionConfig: "csharp_preserve_single_line_blocks = false",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			opinionConfig: "csharp_preserve_single_line_blocks = false",
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	/// <summary>
 	/// An <c>if</c>/<c>else</c> chain on one line stays there, as a whole <c>try</c> does. See
 	/// <see href="https://github.com/nullean/curb/issues/152">issue #152</see>.
 	/// </summary>
 	[Test]
-	public Task A_whole_if_else_chain_written_on_one_line_stays_there() => Unchanged(
-		"""
+	public Task A_whole_if_else_chain_written_on_one_line_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -502,7 +539,8 @@ public class PreserveSingleLineTests : FormattingTest
 		        if (a) Call(); else Other();
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// Each <c>if</c> answers for itself: an <c>else if</c> on one line keeps its own <c>else</c> there
@@ -510,8 +548,9 @@ public class PreserveSingleLineTests : FormattingTest
 	/// takes its own line.
 	/// </summary>
 	[Test]
-	public Task An_else_stays_on_the_line_only_when_its_own_if_does() => Formats(
-		"""
+	public Task An_else_stays_on_the_line_only_when_its_own_if_does() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -524,8 +563,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -538,15 +577,17 @@ public class PreserveSingleLineTests : FormattingTest
 		        { }
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// Braces Curb adds open the chain out, so its <c>else</c> takes its own line again — including for
 	/// a body further down an <c>else if</c>.
 	/// </summary>
 	[Test]
-	public Task An_else_takes_its_own_line_when_a_body_in_the_chain_gains_braces() => Formats(
-		"""
+	public Task An_else_takes_its_own_line_when_a_body_in_the_chain_gains_braces() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -555,8 +596,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// dotnet format whitespace leaves this unchanged.
-		"""
+			// dotnet format whitespace leaves this unchanged.
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -570,7 +611,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_prefer_braces = true");
+			editorConfig: "csharp_prefer_braces = true"
+		);
 
 	/// <summary>
 	/// <c>unsafe</c>, <c>checked</c> and <c>unchecked</c> blocks and a bare block on one line stay there.
@@ -578,8 +620,9 @@ public class PreserveSingleLineTests : FormattingTest
 	/// <see href="https://github.com/nullean/curb/issues/152">issue #152</see>.
 	/// </summary>
 	[Test]
-	public Task Unsafe_checked_and_bare_blocks_written_on_one_line_stay_there() => Unchanged(
-		"""
+	public Task Unsafe_checked_and_bare_blocks_written_on_one_line_stay_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public unsafe void M(int a)
@@ -591,14 +634,16 @@ public class PreserveSingleLineTests : FormattingTest
 		        { a++; }
 		    }
 		}
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// With blocks off a bare block opens out, but the keyword blocks are statements and stay whole.
 	/// </summary>
 	[Test]
-	public Task Disabling_blocks_opens_a_bare_block_but_not_an_unsafe_or_checked_one() => Formats(
-		"""
+	public Task Disabling_blocks_opens_a_bare_block_but_not_an_unsafe_or_checked_one() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public unsafe void M(int a)
@@ -609,8 +654,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C
 		{
 		    public unsafe void M(int a)
@@ -623,15 +668,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_blocks = false");
+			editorConfig: "csharp_preserve_single_line_blocks = false"
+		);
 
 	/// <summary>
 	/// A block that is a statement of a switch section stays on its line too, and opens out with blocks off,
 	/// as a bare block does. See <see href="https://github.com/nullean/curb/issues/325">issue #325</see>.
 	/// </summary>
 	[Test]
-	public Task A_one_line_block_in_a_switch_section_stays_there() => WithAndWithout(
-		"""
+	public Task A_one_line_block_in_a_switch_section_stays_there() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -647,7 +694,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -663,8 +710,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -683,11 +730,13 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		opinionConfig: "csharp_preserve_single_line_blocks = false");
+			opinionConfig: "csharp_preserve_single_line_blocks = false"
+		);
 
 	[Test]
-	public Task A_catch_after_a_broken_try_still_takes_its_own_line() => Formats(
-		"""
+	public Task A_catch_after_a_broken_try_still_takes_its_own_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -700,7 +749,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -713,11 +762,13 @@ public class PreserveSingleLineTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Disabling_it_moves_a_body_off_its_header_line() => Formats(
-		"""
+	public Task Disabling_it_moves_a_body_off_its_header_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -727,7 +778,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -739,11 +790,13 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	[Test]
-	public Task A_braced_body_moves_off_the_header_but_keeps_its_braces_collapsed() => Formats(
-		"""
+	public Task A_braced_body_moves_off_the_header_but_keeps_its_braces_collapsed() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -752,9 +805,9 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Where the body goes is this option's decision; whether the braces collapse is the block
-		// option's, and that is still on.
-		"""
+			// Where the body goes is this option's decision; whether the braces collapse is the block
+			// option's, and that is still on.
+			"""
 		public class C
 		{
 		    public void M()
@@ -764,15 +817,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	/// <summary>
 	/// An empty try block is joined to its keyword by default, and moves off it with this option off,
 	/// as dotnet format moves it. Its catch and finally clauses keep theirs.
 	/// </summary>
 	[Test]
-	public Task Disabling_it_moves_an_empty_try_block_off_its_keyword() => Formats(
-		"""
+	public Task Disabling_it_moves_an_empty_try_block_off_its_keyword() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -781,7 +836,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -792,15 +847,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	/// <summary>
 	/// The body of a <c>do</c> moves off its keyword, and the <c>while</c> stays on the closing brace's
 	/// line where the author put it. See <see href="https://github.com/nullean/curb/issues/132">issue #132</see>.
 	/// </summary>
 	[Test]
-	public Task Disabling_it_moves_a_do_body_but_leaves_its_while_on_the_brace() => Formats(
-		"""
+	public Task Disabling_it_moves_a_do_body_but_leaves_its_while_on_the_brace() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -810,8 +867,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Without braces the while has no brace to sit on, and dotnet format breaks before it.
-		"""
+			// Without braces the while has no brace to sit on, and dotnet format breaks before it.
+			"""
 		public class C
 		{
 		    public void M()
@@ -824,7 +881,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	/// <summary>
 	/// <c>checked</c> and <c>unchecked</c> blocks move off their keyword like an <c>unsafe</c> one, and a
@@ -832,8 +890,9 @@ public class PreserveSingleLineTests : FormattingTest
 	/// <see href="https://github.com/nullean/curb/issues/151">issue #151</see>.
 	/// </summary>
 	[Test]
-	public Task Disabling_it_moves_checked_and_unsafe_blocks_off_their_keyword() => Formats(
-		"""
+	public Task Disabling_it_moves_checked_and_unsafe_blocks_off_their_keyword() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public unsafe void M(int a)
@@ -848,8 +907,8 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// Checked against dotnet format, which writes exactly this.
-		"""
+			// Checked against dotnet format, which writes exactly this.
+			"""
 		public class C
 		{
 		    public unsafe void M(int a)
@@ -867,11 +926,13 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	[Test]
-	public Task A_one_line_switch_needs_both_options() => Formats(
-		"""
+	public Task A_one_line_switch_needs_both_options() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -880,9 +941,9 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		// A switch on one line necessarily has its statement on the label's line, which is this
-		// option's business, so turning it off expands the whole thing.
-		"""
+			// A switch on one line necessarily has its statement on the label's line, which is this
+			// option's business, so turning it off expands the whole thing.
+			"""
 		public class C
 		{
 		    public void M()
@@ -895,15 +956,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	/// <summary>
 	/// An empty catch written on its keyword's line stays there whatever these options say, as dotnet
 	/// format leaves it. See <see href="https://github.com/nullean/curb/issues/25">issue #25</see>.
 	/// </summary>
 	[Test]
-	public Task An_empty_catch_stays_collapsed_when_everything_else_expands() => Formats(
-		"""
+	public Task An_empty_catch_stays_collapsed_when_everything_else_expands() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -912,7 +975,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -925,17 +988,19 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = false
-		""");
+		"""
+		);
 
 	// Issue #309: dotnet format never wraps anything from a constructor initializer's `:` to the body's `}`
 	// that the author wrote on one line, so with blocks and statements off only the constructor without an
 	// initializer opens out. An initializer on a line of its own counts too, as long as its body shares it.
 	[Test]
-	public Task A_constructor_body_on_its_initializers_line_stays_there_with_blocks_off() => Formats(
-		"""
+	public Task A_constructor_body_on_its_initializers_line_stays_there_with_blocks_off() =>
+		Formats(
+			"""
 		public class C : B
 		{
 		    public C() { }
@@ -951,7 +1016,7 @@ public class PreserveSingleLineTests : FormattingTest
 		    { }
 		}
 		""",
-		"""
+			"""
 		public class C : B
 		{
 		    public C()
@@ -970,22 +1035,24 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_blocks = false
 		csharp_preserve_single_line_statements = false
-		""");
+		"""
+		);
 
 	// Issue #309, with a width: the rule reads the author's layout, so deterministic layout opens the body out
 	// as it does any other, and dotnet format accepts that too.
 	[Test]
-	public Task A_constructor_body_on_its_initializers_line_opens_out_at_a_width_with_blocks_off() => Formats(
-		"""
+	public Task A_constructor_body_on_its_initializers_line_opens_out_at_a_width_with_blocks_off() =>
+		Formats(
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) { Init(); }
 		}
 		""",
-		"""
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x)
@@ -994,16 +1061,17 @@ public class PreserveSingleLineTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 120
 		csharp_preserve_single_line_blocks = false
-		""");
+		"""
+		);
 
 	// ---- the options are what make output input-dependent -------------------------------------------
 
 	[Test]
-	public Task Two_bodies_written_differently_stay_different() => Unchanged(
-		"""
+	public Task Two_bodies_written_differently_stay_different() =>
+		Unchanged("""
 		public class C
 		{
 		    public void A() { }

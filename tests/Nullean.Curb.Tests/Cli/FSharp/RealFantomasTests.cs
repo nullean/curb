@@ -21,8 +21,7 @@ public class RealFantomasTests
 	private static (FileSystem Fs, string Root) Workspace()
 	{
 		var fs = new FileSystem();
-		var tool = new FantomasResolver(fs, ToolEnvironment.Current)
-			.Resolve(new FantomasManifest("/dotnet-tools.json", "fantomas", Version, false)).Tool;
+		var tool = new FantomasResolver(fs, ToolEnvironment.Current).Resolve(new FantomasManifest("/dotnet-tools.json", "fantomas", Version, false)).Tool;
 		if (tool?.EntryPoint is null)
 		{
 			var reason = $"Fantomas {Version} is not restored on this machine";
@@ -44,9 +43,19 @@ public class RealFantomasTests
 	}
 
 	private static FormattingRunSummary Run(FileSystem fs, string root, bool write, bool daemon = true) =>
-		FormattingRun.Execute(fs, root, write, languages: LanguageRegistry.FSharpOnly(fs, ProcessLauncher.Instance,
-			new ToolEnvironment(name => name == FantomasRunner.DaemonVariable ? (daemon ? null : "false") : Environment.GetEnvironmentVariable(name),
-				ToolEnvironment.Current.HomeDirectory)));
+		FormattingRun.Execute(
+			fs,
+			root,
+			write,
+			languages: LanguageRegistry.FSharpOnly(
+				fs,
+				ProcessLauncher.Instance,
+				new ToolEnvironment(
+					name => name == FantomasRunner.DaemonVariable ? (daemon ? null : "false") : Environment.GetEnvironmentVariable(name),
+					ToolEnvironment.Current.HomeDirectory
+				)
+			)
+		);
 
 	[Test]
 	[Arguments(true)]

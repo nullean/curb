@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using Nullean.Curb;
@@ -30,8 +30,7 @@ public abstract class FormattingTest
 	/// The blank-line settings Curb defaulted to before it agreed with <c>dotnet format</c> and kept what the author wrote:
 	/// collapse a run to one, and drop a blank line directly inside a brace. For the tests of those behaviours.
 	/// </summary>
-	protected const string LegacyBlankLines =
-		"csharp_keep_blank_lines_in_declarations = 1\ncsharp_keep_blank_lines_in_code = 1\n" +
+	protected const string LegacyBlankLines = "csharp_keep_blank_lines_in_declarations = 1\ncsharp_keep_blank_lines_in_code = 1\n" +
 		"csharp_remove_blank_lines_near_braces_in_declarations = true\ncsharp_remove_blank_lines_near_braces_in_code = true";
 
 	/// <summary>
@@ -50,7 +49,8 @@ public abstract class FormattingTest
 		[StringSyntax("ini")] string? editorConfig = null,
 		string? fileName = null,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null)
+		[CallerFilePath] string? callerFile = null
+	)
 	{
 		var options = TestOptions.Parse(editorConfig);
 		var actual = FormatOrFail(source, options, "source", fileName).TrimEnd('\n', '\r');
@@ -69,9 +69,13 @@ public abstract class FormattingTest
 		if (!string.Equals(second, expected, StringComparison.Ordinal))
 		{
 			throw new FormattingAssertionException(
-				"formatting is not idempotent — formatting the expected output changed it again:"
-				+ Environment.NewLine
-				+ FormattingDiff.Describe(expected, second, expected, editorConfig));
+				"formatting is not idempotent — formatting the expected output changed it again:" + Environment.NewLine + FormattingDiff.Describe(
+					expected,
+					second,
+					expected,
+					editorConfig
+				)
+			);
 		}
 
 		return Task.CompletedTask;
@@ -90,8 +94,8 @@ public abstract class FormattingTest
 		[StringSyntax("ini")] string? editorConfig = null,
 		string? fileName = null,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null) =>
-		Formats(source, source, editorConfig, fileName, caller, callerFile);
+		[CallerFilePath] string? callerFile = null
+	) => Formats(source, source, editorConfig, fileName, caller, callerFile);
 
 	/// <summary>
 	/// Asserts what an opinion does when it is on and, just as importantly, that it does nothing
@@ -121,14 +125,14 @@ public abstract class FormattingTest
 		[StringSyntax("ini")] string opinionConfig,
 		[StringSyntax("ini")] string? editorConfig = null,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null)
+		[CallerFilePath] string? callerFile = null
+	)
 	{
 		Formats(source, asDefault, editorConfig, caller: caller, callerFile: callerFile);
 		return Formats(source, asOpinion, JoinConfig(editorConfig, opinionConfig), caller: caller, callerFile: callerFile);
 	}
 
-	private static string JoinConfig(string? editorConfig, string extra) =>
-		string.IsNullOrEmpty(editorConfig) ? extra : editorConfig + "\n" + extra;
+	private static string JoinConfig(string? editorConfig, string extra) => string.IsNullOrEmpty(editorConfig) ? extra : editorConfig + "\n" + extra;
 
 	/// <summary>
 	/// Asserts a byte-exact result, trailing newline and line endings included.
@@ -147,7 +151,8 @@ public abstract class FormattingTest
 	protected static Task FormatsExactly(
 		[LanguageInjection("csharp")][StringSyntax("C#")] string source,
 		string expected,
-		[StringSyntax("ini")] string? editorConfig = null)
+		[StringSyntax("ini")] string? editorConfig = null
+	)
 	{
 		var options = TestOptions.Parse(editorConfig);
 		var actual = FormatOrFail(source, options, "source");
@@ -173,7 +178,8 @@ public abstract class FormattingTest
 		[StringSyntax("ini")] string editorConfig,
 		string? fileName = null,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null)
+		[CallerFilePath] string? callerFile = null
+	)
 	{
 		var options = TestOptions.Parse(editorConfig);
 		var actual = FormatOrFail(source, options, "source", fileName).TrimEnd('\n', '\r');
@@ -211,16 +217,19 @@ public abstract class FormattingTest
 		if (string.Equals(source, expected, StringComparison.Ordinal))
 			return;
 
-		var baseline = FormatOrFail(source, TestOptions.Parse(null), "source under bare defaults", fileName)
-			.TrimEnd('\n', '\r');
+		var baseline = FormatOrFail(source, TestOptions.Parse(null), "source under bare defaults", fileName).TrimEnd('\n', '\r');
 
 		if (string.Equals(baseline, expected, StringComparison.Ordinal))
 		{
 			throw new FormattingAssertionException(
-				"this case proves nothing about the option under test — formatting `source` with a bare "
-				+ ".editorconfig (none of this case's settings) already produces `expected`:"
-				+ Environment.NewLine
-				+ FormattingDiff.Describe(expected, baseline, source, editorConfig));
+				"this case proves nothing about the option under test — formatting `source` with a bare " +
+					".editorconfig (none of this case's settings) already produces `expected`:" + Environment.NewLine + FormattingDiff.Describe(
+					expected,
+					baseline,
+					source,
+					editorConfig
+				)
+			);
 		}
 	}
 
@@ -228,7 +237,8 @@ public abstract class FormattingTest
 	protected static Task Rejects(
 		[LanguageInjection("csharp")][StringSyntax("C#")] string source,
 		FormatStatus status = FormatStatus.SyntaxError,
-		[StringSyntax("ini")] string? editorConfig = null)
+		[StringSyntax("ini")] string? editorConfig = null
+	)
 	{
 		using var formatter = new CSharpFormatter();
 		var result = formatter.Format(source, TestOptions.Parse(editorConfig), verifyRoundTrip: true, forceRoundTrip: true);
@@ -236,8 +246,8 @@ public abstract class FormattingTest
 		if (result.Status != status)
 		{
 			throw new FormattingAssertionException(
-				$"expected the formatter to report {status} but it reported {result.Status}"
-				+ (result.Message is null ? string.Empty : $" ({result.Message})"));
+				$"expected the formatter to report {status} but it reported {result.Status}" + (result.Message is null ? string.Empty : $" ({result.Message})")
+			);
 		}
 
 		return Task.CompletedTask;
@@ -303,9 +313,7 @@ internal static class ExpectationDump
 		var directory = Path.Combine(Root, Interlocked.Increment(ref Next).ToString("D5", CultureInfo.InvariantCulture));
 		Directory.CreateDirectory(directory);
 
-		File.WriteAllText(
-			Path.Combine(directory, ".editorconfig"),
-			"root = true\n[*.cs]\n" + (editorConfig ?? "") + "\n");
+		File.WriteAllText(Path.Combine(directory, ".editorconfig"), "root = true\n[*.cs]\n" + (editorConfig ?? "") + "\n");
 
 		File.WriteAllText(Path.Combine(directory, "Expected.cs"), expected + "\n");
 

@@ -39,7 +39,8 @@ public abstract class XmlFormattingTest
 		[LanguageInjection("xml")][StringSyntax("xml")] string source,
 		[LanguageInjection("xml")][StringSyntax("xml")] string expected,
 		[StringSyntax("ini")] string? editorConfig = null,
-		string fileName = Project)
+		string fileName = Project
+	)
 	{
 		var options = Options(editorConfig, fileName);
 		var actual = FormatOrFail(source, options, "source");
@@ -53,9 +54,13 @@ public abstract class XmlFormattingTest
 		if (!string.Equals(second, expected, StringComparison.Ordinal))
 		{
 			throw new FormattingAssertionException(
-				"formatting is not idempotent — formatting the expected output changed it again:"
-				+ Environment.NewLine
-				+ FormattingDiff.Describe(expected, second, expected, editorConfig));
+				"formatting is not idempotent — formatting the expected output changed it again:" + Environment.NewLine + FormattingDiff.Describe(
+					expected,
+					second,
+					expected,
+					editorConfig
+				)
+			);
 		}
 
 		return Task.CompletedTask;
@@ -65,8 +70,8 @@ public abstract class XmlFormattingTest
 	protected static Task Unchanged(
 		[LanguageInjection("xml")][StringSyntax("xml")] string source,
 		[StringSyntax("ini")] string? editorConfig = null,
-		string fileName = Project) =>
-		Formats(source, source, editorConfig, fileName);
+		string fileName = Project
+	) => Formats(source, source, editorConfig, fileName);
 
 	/// <summary>
 	/// Asserts that Curb refuses the input. For a syntax error, also that <see cref="XDocument"/>
@@ -76,7 +81,8 @@ public abstract class XmlFormattingTest
 		[LanguageInjection("xml")][StringSyntax("xml")] string source,
 		FormatStatus status = FormatStatus.SyntaxError,
 		string fileName = Project,
-		bool parserAgrees = true)
+		bool parserAgrees = true
+	)
 	{
 		using var formatter = new XmlFormatter();
 		var result = formatter.Format(source, Options(null, fileName));
@@ -84,8 +90,8 @@ public abstract class XmlFormattingTest
 		if (result.Status != status)
 		{
 			throw new FormattingAssertionException(
-				$"expected the formatter to report {status} but it reported {result.Status}"
-				+ (result.Message is null ? string.Empty : $" ({result.Message})"));
+				$"expected the formatter to report {status} but it reported {result.Status}" + (result.Message is null ? string.Empty : $" ({result.Message})")
+			);
 		}
 
 		if (status == FormatStatus.SyntaxError && parserAgrees)
@@ -112,7 +118,8 @@ public abstract class XmlFormattingTest
 			var fileSystem = new MockFileSystem();
 			fileSystem.AddFile(
 				$"{directory}/.editorconfig",
-				new MockFileData($"root = true\n[*.{{csproj,props,targets,slnx,config,xml}}]\ncurb_xml_format = true\n{key.Item1}\n"));
+				new MockFileData($"root = true\n[*.{{csproj,props,targets,slnx,config,xml}}]\ncurb_xml_format = true\n{key.Item1}\n")
+			);
 			fileSystem.AddFile($"{directory}/{key.Item2}", new MockFileData(string.Empty));
 
 			var diagnostics = new List<Nullean.Curb.Options.CurbDiagnostic>();
@@ -157,8 +164,9 @@ public abstract class XmlFormattingTest
 		if (!XNode.DeepEquals(left, right))
 		{
 			throw new FormattingAssertionException(
-				$"the {profile} output does not parse to the same document as the input:"
-				+ Environment.NewLine + left + Environment.NewLine + "---" + Environment.NewLine + right);
+				$"the {profile} output does not parse to the same document as the input:" + Environment.NewLine + left + Environment.NewLine +
+					"---" + Environment.NewLine + right
+			);
 		}
 	}
 
@@ -175,8 +183,8 @@ public abstract class XmlFormattingTest
 				continue;
 
 			var texts = element.Nodes().OfType<XText>().ToList();
-			var elementOnly = texts.All(t => t is not XCData && string.IsNullOrWhiteSpace(t.Value))
-				&& (element.Nodes().Any(n => n is XElement or XComment or XProcessingInstruction) || texts.Any(t => t.Value.Contains('\n')));
+			var elementOnly = texts.All(t => t is not XCData && string.IsNullOrWhiteSpace(t.Value)) &&
+				(element.Nodes().Any(n => n is XElement or XComment or XProcessingInstruction) || texts.Any(t => t.Value.Contains('\n')));
 			if (elementOnly)
 				texts.ForEach(t => t.Remove());
 		}
@@ -197,8 +205,10 @@ public abstract class XmlFormattingTest
 			var name = current.Name.LocalName;
 			var parent = current.Parent?.Name.LocalName;
 			var grandparent = current.Parent?.Parent?.Name.LocalName;
-			if (name == "ProjectExtensions" || parent == "PropertyGroup" || (name == "Task" && parent == "UsingTask")
-				|| grandparent is "ItemGroup" or "ItemDefinitionGroup")
+			if (
+				name == "ProjectExtensions" || parent == "PropertyGroup" || (name == "Task" && parent == "UsingTask") ||
+				grandparent is "ItemGroup" or "ItemDefinitionGroup"
+			)
 				return true;
 		}
 

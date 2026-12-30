@@ -84,23 +84,27 @@ public class FingerprintTests
 	{
 		// A dictionary hands its keys back in whatever order it holds them, so without sorting two runs
 		// over the same repository could disagree and the cache would never hit.
-		var first = OptionsOf("""
+		var first = OptionsOf(
+			"""
 			root = true
 
 			[*.cs]
 			indent_style = tab
 			max_line_length = 160
 			csharp_space_after_cast = false
-			""");
+			"""
+		);
 
-		var second = OptionsOf("""
+		var second = OptionsOf(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_space_after_cast = false
 			max_line_length = 160
 			indent_style = tab
-			""");
+			"""
+		);
 
 		first.Should().Be(second);
 		await Task.CompletedTask;
@@ -111,7 +115,8 @@ public class FingerprintTests
 	{
 		// The reason options resolve per file rather than per directory, and therefore the reason the
 		// fingerprint has to be taken per file too.
-		const string config = """
+		const string config =
+			"""
 			root = true
 
 			[*.cs]
@@ -130,7 +135,8 @@ public class FingerprintTests
 	{
 		// The memo exists so a folder resolves its properties once; it must not be able to hand back a
 		// stale answer when a file-scoped section changes the result mid-directory.
-		var fs = WithEditorConfig("""
+		var fs = WithEditorConfig(
+			"""
 			root = true
 
 			[*.cs]
@@ -138,7 +144,8 @@ public class FingerprintTests
 
 			[Foo.cs]
 			indent_style = space
-			""");
+			"""
+		);
 
 		var editorConfig = new CurbEditorConfig(fs);
 		var fingerprinter = new OptionsFingerprinter();

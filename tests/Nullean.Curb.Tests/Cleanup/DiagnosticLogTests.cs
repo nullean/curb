@@ -17,7 +17,8 @@ namespace Nullean.Curb.Tests.Cleanup;
 public class DiagnosticLogTests
 {
 	/// <summary>A trimmed real log: the results array first, the rule metadata after it.</summary>
-	private const string Sarif = """
+	private const string Sarif =
+		"""
 		{
 		  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
 		  "version": "2.1.0",
@@ -68,8 +69,7 @@ public class DiagnosticLogTests
 
 	private static List<CleanupDiagnostic> Read(string log)
 	{
-		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out var diagnostics, out var failure)
-			.Should().BeTrue(failure);
+		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out var diagnostics, out var failure).Should().BeTrue(failure);
 
 		return diagnostics;
 	}
@@ -115,8 +115,7 @@ public class DiagnosticLogTests
 		var ide0005 = Read(Sarif).Single(d => d.RuleId == "IDE0005");
 		ide0005.TryResolve(source, out var span).Should().BeTrue();
 
-		source.ToString(span).Should().Be("using System.Text;\nusing System.Globalization;",
-			"the span covers both directives and stops before the newline");
+		source.ToString(span).Should().Be("using System.Text;\nusing System.Globalization;", "the span covers both directives and stops before the newline");
 
 		await Task.CompletedTask;
 	}
@@ -148,10 +147,8 @@ public class DiagnosticLogTests
 	[Test]
 	public async Task A_console_line_yields_the_rule_the_file_and_a_start()
 	{
-		const string log =
-			"/repo/Widget.cs(8,17): warning IDE0044: Make field readonly "
-			+ "(https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0044) "
-			+ "[/repo/e1.csproj::TargetFramework=net10.0]";
+		const string log = "/repo/Widget.cs(8,17): warning IDE0044: Make field readonly " +
+			"(https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0044) " + "[/repo/e1.csproj::TargetFramework=net10.0]";
 
 		var diagnostic = Read(log).Single();
 
@@ -206,7 +203,8 @@ public class DiagnosticLogTests
 	[Test]
 	public async Task Lines_that_are_not_diagnostics_are_ignored()
 	{
-		const string log = """
+		const string log =
+			"""
 			  Determining projects to restore...
 			  e1 -> /repo/bin/Debug/net10.0/e1.dll
 
@@ -236,7 +234,8 @@ public class DiagnosticLogTests
 	[Test]
 	public async Task Two_sites_of_the_same_rule_are_kept_apart()
 	{
-		const string log = """
+		const string log =
+			"""
 			/repo/Widget.cs(8,17): warning IDE0044: Make field readonly
 			/repo/Widget.cs(9,6): warning IDE0044: Make field readonly
 			""";
@@ -250,7 +249,8 @@ public class DiagnosticLogTests
 	[Test]
 	public async Task Fixable_keeps_only_what_cleanup_attempts()
 	{
-		const string log = """
+		const string log =
+			"""
 			/repo/Widget.cs(1,1): warning IDE0005: Using directive is unnecessary.
 			/repo/Widget.cs(4,9): warning IDE0051: Remove unused private members
 			/repo/Widget.cs(7,2): warning CA1822: Mark members as static
@@ -306,7 +306,8 @@ public class DiagnosticLogTests
 	{
 		// The compilation-aware read keeps what the plain one folds: which target framework reported a site.
 		// The CS warning reports nothing Curb owns, and still proves netstandard2.1 compiled the project.
-		const string log = """
+		const string log =
+			"""
 			/repo/Widget.cs(8,17): warning IDE0044: Make field readonly [/repo/e1.csproj::TargetFramework=net10.0]
 			/repo/Widget.cs(8,17): warning IDE0044: Make field readonly [/repo/e1.csproj::TargetFramework=netstandard2.0]
 			/repo/Widget.cs(8,17): warning IDE0044: Make field readonly [/repo/e1.csproj::TargetFramework=net10.0]
@@ -314,15 +315,14 @@ public class DiagnosticLogTests
 			  e1 -> /repo/bin/Debug/net10.0/e1.dll
 			""";
 
-		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out List<LoggedDiagnostic> logged, out var contexts, out var failure)
-			.Should().BeTrue(failure);
+		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out List<LoggedDiagnostic> logged, out var contexts, out var failure).Should().BeTrue(failure);
 
-		logged.Select(l => l.Context).Should().Equal(
-			"/repo/e1.csproj::TargetFramework=net10.0", "/repo/e1.csproj::TargetFramework=netstandard2.0");
+		logged.Select(l => l.Context).Should().Equal("/repo/e1.csproj::TargetFramework=net10.0", "/repo/e1.csproj::TargetFramework=netstandard2.0");
 		contexts.Should().BeEquivalentTo(
 			"/repo/e1.csproj::TargetFramework=net10.0",
 			"/repo/e1.csproj::TargetFramework=netstandard2.0",
-			"/repo/e1.csproj::TargetFramework=netstandard2.1");
+			"/repo/e1.csproj::TargetFramework=netstandard2.1"
+		);
 
 		await Task.CompletedTask;
 	}
@@ -330,8 +330,7 @@ public class DiagnosticLogTests
 	[Test]
 	public async Task A_sarif_log_is_one_compilation()
 	{
-		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(Sarif), out List<LoggedDiagnostic> logged, out var contexts, out var failure)
-			.Should().BeTrue(failure);
+		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(Sarif), out List<LoggedDiagnostic> logged, out var contexts, out var failure).Should().BeTrue(failure);
 
 		logged.Should().HaveCount(2).And.OnlyContain(l => l.Context == null);
 		contexts.Should().BeEmpty();
@@ -344,8 +343,7 @@ public class DiagnosticLogTests
 	{
 		const string log = "/repo/Widget.cs(8,17): warning IDE0044: Make field readonly [see the docs]";
 
-		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out List<LoggedDiagnostic> logged, out var contexts, out _)
-			.Should().BeTrue();
+		DiagnosticLog.TryRead(Encoding.UTF8.GetBytes(log), out List<LoggedDiagnostic> logged, out var contexts, out _).Should().BeTrue();
 
 		logged.Single().Context.Should().BeNull();
 		contexts.Should().BeEmpty();

@@ -17,17 +17,12 @@ public class ForwardPlanTests
 {
 	private const string Root = "/repo";
 
-	private static CleanupDiagnostic Diagnostic(
-		string ruleId,
-		string path = "/repo/src/Widget.cs",
-		DiagnosticLevel level = DiagnosticLevel.Warning) =>
+	private static CleanupDiagnostic Diagnostic(string ruleId, string path = "/repo/src/Widget.cs", DiagnosticLevel level = DiagnosticLevel.Warning) =>
 		new(ruleId, path, new LinePosition(0, 0), null, level);
 
-	private static ForwardResult Plan(params CleanupDiagnostic[] diagnostics) =>
-		ForwardPlan.For(diagnostics, Root);
+	private static ForwardResult Plan(params CleanupDiagnostic[] diagnostics) => ForwardPlan.For(diagnostics, Root);
 
-	private static ForwardResult SeparatePlan(params CleanupDiagnostic[] diagnostics) =>
-		ForwardPlan.For(diagnostics, Root, separateWhitespace: true);
+	private static ForwardResult SeparatePlan(params CleanupDiagnostic[] diagnostics) => ForwardPlan.For(diagnostics, Root, separateWhitespace: true);
 
 	// ---- which subcommand ------------------------------------------------------------------------
 
@@ -123,10 +118,7 @@ public class ForwardPlanTests
 	[Test]
 	public async Task A_withheld_rule_is_named_once_however_many_sites_it_has()
 	{
-		var plan = Plan(
-			Diagnostic("IDE1006", "/repo/src/A.cs"),
-			Diagnostic("IDE1006", "/repo/src/B.cs"),
-			Diagnostic("IDE1006", "/repo/src/C.cs"));
+		var plan = Plan(Diagnostic("IDE1006", "/repo/src/A.cs"), Diagnostic("IDE1006", "/repo/src/B.cs"), Diagnostic("IDE1006", "/repo/src/C.cs"));
 
 		plan.Withheld.Should().ContainSingle();
 		await Task.CompletedTask;
@@ -209,7 +201,8 @@ public class ForwardPlanTests
 			Diagnostic("IDE0028", "/repo/b.cs"),
 			Diagnostic("IDE0017", "/repo/a.cs"),
 			Diagnostic("IDE0017", "/repo/a.cs"),
-			Diagnostic("IDE0017", "/repo/b.cs"));
+			Diagnostic("IDE0017", "/repo/b.cs")
+		);
 
 		plan.Invocations[0].RuleIds.Should().Equal("IDE0017", "IDE0028");
 		plan.Invocations[0].Files.Should().Equal("a.cs", "b.cs");

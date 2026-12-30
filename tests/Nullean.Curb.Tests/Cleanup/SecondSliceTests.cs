@@ -38,7 +38,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_struct_is_made_readonly()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public struct Point
@@ -111,7 +112,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_struct_member_is_made_readonly()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public struct Point
@@ -135,7 +137,8 @@ public class SecondSliceTests
 	public async Task A_class_member_is_refused()
 	{
 		// `readonly` on a class member does not compile, so a log that drifted onto one must not be applied.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public class Widget
@@ -156,7 +159,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_static_member_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public struct Point
@@ -179,7 +183,8 @@ public class SecondSliceTests
 	{
 		// Checked against the compiler: `readonly` on a member of a readonly struct compiles, so the pair
 		// arriving together is not a conflict.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public struct Point
@@ -204,7 +209,8 @@ public class SecondSliceTests
 	{
 		// One log per target framework reports each site twice. Inserting once per report wrote
 		// `readonly readonly`, CS1004.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public struct Point
@@ -218,8 +224,11 @@ public class SecondSliceTests
 
 		var result = Clean(
 			source,
-			At("IDE0250", source, "Point"), At("IDE0251", source, "Doubled"),
-			At("IDE0250", source, "Point"), At("IDE0251", source, "Doubled"));
+			At("IDE0250", source, "Point"),
+			At("IDE0251", source, "Doubled"),
+			At("IDE0250", source, "Point"),
+			At("IDE0251", source, "Doubled")
+		);
 
 		result.Status.Should().Be(CleanupStatus.Cleaned);
 		result.Text.Should().Contain("public readonly struct Point").And.Contain("public readonly int Doubled()");
@@ -233,7 +242,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_default_expression_loses_its_type()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -258,7 +268,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_default_with_a_comment_in_it_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -285,7 +296,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_redundant_tostring_is_dropped_from_an_interpolation()
 	{
-		const string source = """"
+		const string source =
+			""""
 			namespace N;
 
 			public sealed class Widget
@@ -308,7 +320,8 @@ public class SecondSliceTests
 	{
 		// The real fix moves the argument into the interpolation's format clause — `{n:N0}` — which is two
 		// places, not one. Deleting the call alone would silently lose the format.
-		const string source = """"
+		const string source =
+			""""
 			namespace N;
 
 			public sealed class Widget
@@ -330,7 +343,8 @@ public class SecondSliceTests
 	public async Task A_tostring_outside_an_interpolation_is_refused()
 	{
 		// Outside an interpolation the call is not redundant; it is what produces the string.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -351,7 +365,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_different_call_at_the_position_is_refused()
 	{
-		const string source = """"
+		const string source =
+			""""
 			namespace N;
 
 			public sealed class Widget
@@ -374,7 +389,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_redundant_nullable_directive_is_removed_with_its_line()
 	{
-		const string source = """
+		const string source =
+			"""
 			#nullable enable
 
 			namespace N;
@@ -397,7 +413,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_nullable_directive_sharing_its_line_with_a_comment_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			#nullable enable // load-bearing, see #1234
 
 			namespace N;
@@ -419,7 +436,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_nullable_directive_in_a_file_with_a_conditional_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			#nullable enable
 
 			namespace N;
@@ -444,7 +462,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task A_position_that_is_not_a_nullable_directive_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			#region Widgets
 
 			namespace N;
@@ -470,7 +489,8 @@ public class SecondSliceTests
 	[Test]
 	public async Task Cleaning_the_output_again_changes_nothing()
 	{
-		const string source = """"
+		const string source =
+			""""
 			#nullable enable
 
 			namespace N;

@@ -29,8 +29,8 @@ public class NamespaceStyleTests : FormattingTest
 	// ---- the default ------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_block_namespace_stays_one_without_the_key() => Unchanged(
-		"""
+	public Task A_block_namespace_stays_one_without_the_key() =>
+		Unchanged("""
 		namespace Alpha
 		{
 		    public class C
@@ -40,23 +40,26 @@ public class NamespaceStyleTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Block_scoped_is_accepted_and_changes_nothing() => Unchanged(
-		// Curb never puts the braces back, so this value is inert rather than unsupported. The
-		// spelling is `block_scoped`; Roslyn throws on a bare `block` rather than ignoring it.
-		"""
+	public Task Block_scoped_is_accepted_and_changes_nothing() =>
+		Unchanged(
+			// Curb never puts the braces back, so this value is inert rather than unsupported. The
+			// spelling is `block_scoped`; Roslyn throws on a bare `block` rather than ignoring it.
+			"""
 		namespace Alpha;
 
 		public class C
 		{
 		}
 		""",
-		editorConfig: "csharp_style_namespace_declarations = block_scoped");
+			editorConfig: "csharp_style_namespace_declarations = block_scoped"
+		);
 
 	// ---- converting -------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_block_namespace_becomes_file_scoped() => WithAndWithout(
-		"""
+	public Task A_block_namespace_becomes_file_scoped() =>
+		WithAndWithout(
+			"""
 		namespace Alpha.Beta
 		{
 		    public class C
@@ -64,7 +67,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha.Beta
 		{
 		    public class C
@@ -72,18 +75,20 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha.Beta;
 
 		public class C
 		{
 		}
 		""",
-		FileScoped);
+			FileScoped
+		);
 
 	[Test]
-	public Task Every_member_comes_back_a_level() => Formats(
-		"""
+	public Task Every_member_comes_back_a_level() =>
+		Formats(
+			"""
 		using System;
 
 		namespace Alpha
@@ -101,7 +106,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		using System;
 
 		namespace Alpha;
@@ -118,11 +123,13 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task Usings_inside_the_namespace_come_with_it() => Formats(
-		"""
+	public Task Usings_inside_the_namespace_come_with_it() =>
+		Formats(
+			"""
 		namespace Alpha
 		{
 		    using System;
@@ -132,7 +139,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		using System;
@@ -141,35 +148,39 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_declaration_with_nothing_under_it_gains_the_blank_line() => Formats(
-		// dotnet format inserts this, so Curb does too — with or without the key, since it is
-		// agreement rather than an opinion. Missing it was a real gap: the first project to consume
-		// the MSBuild package still failed IDE0055 on exactly this line after Curb had run.
-		"""
+	public Task A_declaration_with_nothing_under_it_gains_the_blank_line() =>
+		Formats(
+			// dotnet format inserts this, so Curb does too — with or without the key, since it is
+			// agreement rather than an opinion. Missing it was a real gap: the first project to consume
+			// the MSBuild package still failed IDE0055 on exactly this line after Curb had run.
+			"""
 		namespace Alpha;
 		public class C
 		{
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		public class C
 		{
 		}
-		""");
+		"""
+		);
 
 	// ---- what it refuses --------------------------------------------------------------------------
 
 	[Test]
-	public Task Two_namespaces_in_a_file_are_left_alone() => Unchanged(
-		// A file-scoped namespace runs to the end of the file, so converting the first would swallow
-		// the second. This is a refusal rather than a best guess: getting it wrong moves types into a
-		// namespace they were never in.
-		"""
+	public Task Two_namespaces_in_a_file_are_left_alone() =>
+		Unchanged(
+			// A file-scoped namespace runs to the end of the file, so converting the first would swallow
+			// the second. This is a refusal rather than a best guess: getting it wrong moves types into a
+			// namespace they were never in.
+			"""
 		namespace Alpha
 		{
 		}
@@ -178,11 +189,13 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_type_beside_the_namespace_stops_it() => Unchanged(
-		"""
+	public Task A_type_beside_the_namespace_stops_it() =>
+		Unchanged(
+			"""
 		namespace Alpha
 		{
 		    public class C
@@ -194,11 +207,13 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_nested_namespace_stops_it() => Unchanged(
-		"""
+	public Task A_nested_namespace_stops_it() =>
+		Unchanged(
+			"""
 		namespace Alpha
 		{
 		    namespace Beta
@@ -209,15 +224,17 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	// ---- trivia -----------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_pragma_pair_straddling_the_declaration_survives() => Formats(
-		// The shape that made the corpus interesting, and the blank line here is Roslyn's own: its
-		// fixer produces exactly this.
-		"""
+	public Task A_pragma_pair_straddling_the_declaration_survives() =>
+		Formats(
+			// The shape that made the corpus interesting, and the blank line here is Roslyn's own: its
+			// fixer produces exactly this.
+			"""
 		#pragma warning disable IDE0130
 		namespace Westwind.Live
 		{
@@ -228,7 +245,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		#pragma warning disable IDE0130
 		namespace Westwind.Live;
 
@@ -238,12 +255,14 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_comment_above_the_closing_brace_is_not_lost_with_it() => Formats(
-		// The brace goes; anything written above it does not.
-		"""
+	public Task A_comment_above_the_closing_brace_is_not_lost_with_it() =>
+		Formats(
+			// The brace goes; anything written above it does not.
+			"""
 		namespace Alpha
 		{
 		    public class C
@@ -253,7 +272,7 @@ public class NamespaceStyleTests : FormattingTest
 		    // trailing note
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		public class C
@@ -262,14 +281,16 @@ public class NamespaceStyleTests : FormattingTest
 
 		// trailing note
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_comment_above_the_closing_brace_loses_its_trailing_whitespace() => Formats(
-		// It ends the file once the brace goes, and the next run trims it there. A regular string, so
-		// the trailing whitespace is visible.
-		"namespace Alpha\n{\n    public class C\n    {\n    }\n\n    // trailing note  \n}\n",
-		"""
+	public Task A_comment_above_the_closing_brace_loses_its_trailing_whitespace() =>
+		Formats(
+			// It ends the file once the brace goes, and the next run trims it there. A regular string, so
+			// the trailing whitespace is visible.
+			"namespace Alpha\n{\n    public class C\n    {\n    }\n\n    // trailing note  \n}\n",
+			"""
 		namespace Alpha;
 
 		public class C
@@ -278,15 +299,17 @@ public class NamespaceStyleTests : FormattingTest
 
 		// trailing note
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_comment_after_the_opening_brace_is_not_lost_with_it() => Formats(
-		// The brace becomes the semicolon; the comment beside it goes on the line under the declaration,
-		// which is where Roslyn's own fixer puts it (issue #182). The fixer leaves no blank line between
-		// the two; Curb keeps the one it always writes under a file-scoped declaration, which dotnet
-		// format whitespace leaves alone.
-		"""
+	public Task A_comment_after_the_opening_brace_is_not_lost_with_it() =>
+		Formats(
+			// The brace becomes the semicolon; the comment beside it goes on the line under the declaration,
+			// which is where Roslyn's own fixer puts it (issue #182). The fixer leaves no blank line between
+			// the two; Curb keeps the one it always writes under a file-scoped declaration, which dotnet
+			// format whitespace leaves alone.
+			"""
 		namespace Alpha
 		{ // about this namespace
 		    public class C
@@ -294,7 +317,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		// about this namespace
@@ -302,11 +325,13 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_blank_line_under_the_brace_comment_stays() => Formats(
-		"""
+	public Task A_blank_line_under_the_brace_comment_stays() =>
+		Formats(
+			"""
 		namespace Alpha
 		{ // about this namespace
 
@@ -315,7 +340,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		// about this namespace
@@ -324,12 +349,14 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task Two_comments_after_the_brace_take_a_line_each() => Formats(
-		// One line each, which is how the next run prints them once they lead the first member.
-		"""
+	public Task Two_comments_after_the_brace_take_a_line_each() =>
+		Formats(
+			// One line each, which is how the next run prints them once they lead the first member.
+			"""
 		namespace Alpha
 		{ /* first */ // second
 		    using System;
@@ -339,7 +366,7 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		namespace Alpha;
 
 		/* first */
@@ -350,14 +377,16 @@ public class NamespaceStyleTests : FormattingTest
 		{
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 
 	[Test]
-	public Task A_comment_above_the_brace_stops_it() => Unchanged(
-		// It would have to cross the semicolon that replaces the brace, so the block stays a block.
-		// dotnet format style converts it, leaving the comment under the semicolon. Before this the
-		// conversion lost the comment and the whole file was refused.
-		"""
+	public Task A_comment_above_the_brace_stops_it() =>
+		Unchanged(
+			// It would have to cross the semicolon that replaces the brace, so the block stays a block.
+			// dotnet format style converts it, leaving the comment under the semicolon. Before this the
+			// conversion lost the comment and the whole file was refused.
+			"""
 		namespace Alpha
 		// about this namespace
 		{
@@ -366,5 +395,6 @@ public class NamespaceStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: FileScoped);
+			editorConfig: FileScoped
+		);
 }

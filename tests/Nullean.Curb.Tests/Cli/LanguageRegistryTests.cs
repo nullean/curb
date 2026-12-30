@@ -92,8 +92,14 @@ public class LanguageRegistryTests
 		summary.Changed.Should().Be(2);
 		using var formatter = new CSharpFormatter();
 		fs.File.ReadAllText($"{Root}/A.cs").Should().Be(formatter.Format("class A{}\n", new FormatOptions()).Text);
-		fs.File.ReadAllBytes($"{Root}/B.shout").Should().Equal([0xEF, 0xBB, 0xBF, .. "QUIET\n"u8.ToArray()],
-			"the byte-order mark comes from the shared write path, driven by the language's own layout options");
+		fs
+			.File
+			.ReadAllBytes($"{Root}/B.shout")
+			.Should()
+			.Equal(
+				[0xEF, 0xBB, 0xBF, .. "QUIET\n"u8.ToArray()],
+				"the byte-order mark comes from the shared write path, driven by the language's own layout options"
+			);
 		fs.File.ReadAllText($"{Root}/C.txt").Should().Be("left alone\n");
 		await Task.CompletedTask;
 	}
@@ -135,7 +141,8 @@ public class LanguageRegistryTests
 
 			public Dictionary<int, int>? UnhandledByKind => null;
 
-			public void Dispose() { }
+			public void Dispose()
+			{ }
 		}
 	}
 }

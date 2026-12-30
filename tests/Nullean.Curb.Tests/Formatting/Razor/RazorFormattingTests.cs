@@ -36,30 +36,25 @@ public class RazorFormattingTests : RazorFormattingTest
 			    }
 			    <p>@count @Label(count)</p>
 			</div>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_statement_block_follows_indent_style() =>
-		Formats(
-			"@{\nvar x=1;\nif (x>0) {\nx++;\n}\n}\n<p>@x</p>\n",
-			"@{\n\tvar x = 1;\n\tif (x > 0)\n\t{\n\t\tx++;\n\t}\n}\n<p>@x</p>\n",
-			"indent_style = tab");
+		Formats("@{\nvar x=1;\nif (x>0) {\nx++;\n}\n}\n<p>@x</p>\n", "@{\n\tvar x = 1;\n\tif (x > 0)\n\t{\n\t\tx++;\n\t}\n}\n<p>@x</p>\n", "indent_style = tab");
 
 	[Test]
 	public Task A_statement_block_holding_markup_is_left_as_written() =>
-		Rejects(
-			"""
+		Rejects("""
 			@{
 			    var   x = 1;
 			    <p>@x</p>
 			}
-			""",
-			"it does not parse as C# statements");
+			""", "it does not parse as C# statements");
 
 	[Test]
 	public Task A_statement_block_on_one_line_is_not_a_block() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			@{ ViewData["Title"]   =   "Home"; }
 			<p>x</p>
 			""");
@@ -103,7 +98,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			        currentCount += Step;
 			    }
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Functions_in_a_cshtml_view_is_formatted() =>
@@ -127,7 +123,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			@functions {
 			    public string Greeting(string name) => $"Hello {name}";
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task The_brace_on_the_next_line_is_a_block_too() =>
@@ -145,7 +142,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			{
 			    int x = 1;
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_already_formatted_block_is_unchanged() =>
@@ -162,7 +160,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			    }
 			}
 
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_indented_block_is_indented_to_its_own_column() =>
@@ -188,7 +187,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			        }
 			    }
 			</div>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_indented_block_keeps_the_lines_of_a_multi_line_string_as_written() =>
@@ -216,7 +216,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			      """;
 			  }
 			</div>
-			"""");
+			""""
+		);
 
 	[Test]
 	public Task An_indented_block_keeps_a_block_comment_stable() =>
@@ -238,7 +239,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			      int x;
 			  }
 			</div>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_indented_block_keeps_an_inactive_branch_as_written() =>
@@ -262,42 +264,36 @@ public class RazorFormattingTests : RazorFormattingTest
 			      int x;
 			  }
 			</div>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Tabs_follow_indent_style() =>
-		Formats(
-			"<p/>\n\t@code {\n    int x=1;\n\t}\n",
-			"<p/>\n\t@code {\n\t\tint x = 1;\n\t}\n",
-			"indent_style = tab\ntab_width = 4\nindent_size = 4");
+		Formats("<p/>\n\t@code {\n    int x=1;\n\t}\n", "<p/>\n\t@code {\n\t\tint x = 1;\n\t}\n", "indent_style = tab\ntab_width = 4\nindent_size = 4");
 
 	/// <summary>The block's own leading whitespace is kept as written; only the indentation after it is the configured style.</summary>
 	[Test]
 	public Task A_tab_indented_block_keeps_its_tab_and_adds_spaces_when_indent_style_is_space() =>
-		Formats(
-			"<p/>\n\t@code {\n\tint x=1;\n\t}\n",
-			"<p/>\n\t@code {\n\t    int x = 1;\n\t}\n",
-			"indent_style = space\ntab_width = 4");
+		Formats("<p/>\n\t@code {\n\tint x=1;\n\t}\n", "<p/>\n\t@code {\n\t    int x = 1;\n\t}\n", "indent_style = space\ntab_width = 4");
 
 	[Test]
 	public Task A_space_indented_block_keeps_its_spaces_and_adds_a_tab_when_indent_style_is_tab() =>
 		Formats(
 			"<div>\n  @code {\n  int x=1;\n  }\n</div>\n",
 			"<div>\n  @code {\n  \tint x = 1;\n  }\n</div>\n",
-			"indent_style = tab\ntab_width = 4\nindent_size = 4");
+			"indent_style = tab\ntab_width = 4\nindent_size = 4"
+		);
 
 	[Test]
 	public Task Crlf_files_keep_crlf_inside_the_block() =>
 		Formats(
 			"<p>a</p>\r\n@code {\r\nint x=1;\r\n\r\nvoid M(){x++;}\r\n}\r\n<p>b</p>\r\n",
-			"<p>a</p>\r\n@code {\r\n    int x = 1;\r\n\r\n    void M() { x++; }\r\n}\r\n<p>b</p>\r\n");
+			"<p>a</p>\r\n@code {\r\n    int x = 1;\r\n\r\n    void M() { x++; }\r\n}\r\n<p>b</p>\r\n"
+		);
 
 	[Test]
 	public Task Crlf_files_keep_crlf_even_when_end_of_line_says_lf() =>
-		Formats(
-			"<p>a</p>\r\n@code {\r\nint x=1;\r\n}\r\n",
-			"<p>a</p>\r\n@code {\r\n    int x = 1;\r\n}\r\n",
-			"end_of_line = lf");
+		Formats("<p>a</p>\r\n@code {\r\nint x=1;\r\n}\r\n", "<p>a</p>\r\n@code {\r\n    int x = 1;\r\n}\r\n", "end_of_line = lf");
 
 	[Test]
 	public Task Strings_holding_braces_do_not_end_the_block() =>
@@ -331,7 +327,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			    char f = '}';
 			}
 			<p>after</p>
-			""""");
+			"""""
+		);
 
 	[Test]
 	public Task Comments_holding_braces_do_not_end_the_block() =>
@@ -357,7 +354,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			    int x = 1;
 			}
 			<p>after</p>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_code_directive_inside_a_razor_comment_is_not_a_block() =>
@@ -381,12 +379,12 @@ public class RazorFormattingTests : RazorFormattingTest
 			@code {
 			    int x = 1;
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_code_directive_on_the_same_line_as_a_razor_comment_opening_is_not_a_block() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			@* @code {
 			int   commented;
 			} *@
@@ -406,12 +404,12 @@ public class RazorFormattingTests : RazorFormattingTest
 			int   alsoCommented;
 			} -->
 			<p>x</p>
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_escaped_at_is_not_a_block() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<pre>
 			@@code {
 			int   shown;
@@ -421,8 +419,7 @@ public class RazorFormattingTests : RazorFormattingTest
 
 	[Test]
 	public Task A_longer_name_is_not_the_directive() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			@codeBehind {
 			int   x;
 			}
@@ -432,17 +429,14 @@ public class RazorFormattingTests : RazorFormattingTest
 			""");
 
 	[Test]
-	public Task A_block_on_one_line_is_not_a_candidate() =>
-		Unchanged(
-			"""
+	public Task A_block_on_one_line_is_not_a_candidate() => Unchanged("""
 			@code { int   x; }
 			<p>x</p>
 			""");
 
 	[Test]
 	public Task A_block_shaped_line_in_a_verbatim_string_in_a_code_block_is_left_alone() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			@{
 			    var s = @"
 			@code {
@@ -463,7 +457,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			}
 			""";
 			}
-			"""");
+			""""
+		);
 
 	[Test]
 	public Task Braces_in_regular_strings_and_chars_in_a_code_block_do_not_end_it_early() =>
@@ -487,7 +482,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			@code {
 			    int x = 1;
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_block_shaped_line_in_a_string_inside_if_is_left_alone() =>
@@ -502,12 +498,12 @@ public class RazorFormattingTests : RazorFormattingTest
 			";
 			    <p>@s</p>
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_block_shaped_line_in_a_string_inside_an_explicit_expression_is_left_alone() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<p>@(@"
 			@code {
 			    int    x;
@@ -526,7 +522,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			}
 			";
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task A_real_block_after_skipped_code_is_still_formatted() =>
@@ -554,49 +551,41 @@ public class RazorFormattingTests : RazorFormattingTest
 			@code {
 			    int y = 1;
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Nothing_after_an_unclosed_code_block_is_formatted() =>
-		Rejects(
-			"""
+		Rejects("""
 			@{
 			    var s = 1;
 
 			@code {
 			int y=1;
 			}
-			""",
-			"no closing brace");
+			""", "no closing brace");
 
 	[Test]
 	public Task A_closing_brace_that_shares_its_line_is_refused() =>
-		Rejects(
-			"""
+		Rejects("""
 			@code {
 			int   x;
 			} <p>after</p>
-			""",
-			"its closing brace is not alone on its line");
+			""", "its closing brace is not alone on its line");
 
 	[Test]
 	public Task A_closing_brace_after_code_on_its_line_is_refused() =>
-		Rejects(
-			"""
+		Rejects("""
 			@code {
 			int   x;   }
 			<p>after</p>
-			""",
-			"its closing brace is not alone on its line");
+			""", "its closing brace is not alone on its line");
 
 	[Test]
-	public Task An_unclosed_block_is_refused() =>
-		Rejects(
-			"""
+	public Task An_unclosed_block_is_refused() => Rejects("""
 			@code {
 			int   x;
-			""",
-			"no closing brace");
+			""", "no closing brace");
 
 	[Test]
 	public Task A_template_in_a_block_is_refused() =>
@@ -606,7 +595,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			private RenderFragment   Hello => @<p>Hello</p>;
 			}
 			""",
-			"it does not parse as C# class members");
+			"it does not parse as C# class members"
+		);
 
 	[Test]
 	public Task A_text_tag_in_a_block_is_refused() =>
@@ -619,7 +609,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			}
 			}
 			""",
-			"it does not parse as C# class members");
+			"it does not parse as C# class members"
+		);
 
 	[Test]
 	public Task A_line_transition_in_a_block_is_refused() =>
@@ -632,28 +623,25 @@ public class RazorFormattingTests : RazorFormattingTest
 			}
 			}
 			""",
-			"it does not parse as C# class members");
+			"it does not parse as C# class members"
+		);
 
 	[Test]
 	public Task A_razor_comment_in_a_block_is_refused() =>
-		Rejects(
-			"""
+		Rejects("""
 			@code {
 			@* don't { *@
 			int   x;
 			}
-			""",
-			"it does not parse as C# class members");
+			""", "it does not parse as C# class members");
 
 	[Test]
 	public Task Statements_are_not_members_and_are_refused() =>
-		Rejects(
-			"""
+		Rejects("""
 			@code {
 			x   = 1;
 			}
-			""",
-			"it does not parse as C# class members");
+			""", "it does not parse as C# class members");
 
 	[Test]
 	public Task One_refused_block_leaves_the_other_formatted() =>
@@ -676,7 +664,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			    int x = 1;
 			}
 			""",
-			declined: 1);
+			declined: 1
+		);
 
 	[Test]
 	public Task Two_blocks_are_both_formatted() =>
@@ -698,12 +687,12 @@ public class RazorFormattingTests : RazorFormattingTest
 			@functions {
 			    int y = 2;
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task An_empty_block_is_unchanged() =>
-		Unchanged(
-			"""
+		Unchanged("""
 			<p>x</p>
 			@code {
 			}
@@ -724,7 +713,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			@if (y > 0) {
 			<p>y</p>
 			}
-			""");
+			"""
+		);
 
 	[Test]
 	public Task Csharp_options_come_from_the_razor_files_settings() =>
@@ -743,7 +733,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			  }
 			}
 			""",
-			"indent_size = 2\ncsharp_new_line_before_open_brace = none");
+			"indent_size = 2\ncsharp_new_line_before_open_brace = none"
+		);
 
 	[Test]
 	public Task A_width_is_measured_from_the_blocks_column() =>
@@ -767,7 +758,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			        }
 			</div>
 			""",
-			"max_line_length = 50");
+			"max_line_length = 50"
+		);
 
 	[Test]
 	public Task A_file_header_template_is_never_inserted_into_a_block() =>
@@ -782,7 +774,8 @@ public class RazorFormattingTests : RazorFormattingTest
 			    int x = 1;
 			}
 			""",
-			"file_header_template = Copyright");
+			"file_header_template = Copyright"
+		);
 
 	[Test]
 	public Task Preprocessor_directives_inside_a_block_are_kept() =>
@@ -813,5 +806,6 @@ public class RazorFormattingTests : RazorFormattingTest
 
 			    #endregion
 			}
-			""");
+			"""
+		);
 }

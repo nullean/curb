@@ -20,9 +20,10 @@ namespace Nullean.Curb.Tests.Formatting.Declarations;
 public class AttributeTests : FormattingTest
 {
 	[Test]
-	public Task Sections_on_a_member_each_take_a_line() => Formats(
-		// dotnet format does this too, so the split is not an opinion Curb holds alone.
-		"""
+	public Task Sections_on_a_member_each_take_a_line() =>
+		Formats(
+			// dotnet format does this too, so the split is not an opinion Curb holds alone.
+			"""
 		public class C
 		{
 		    [Obsolete][Serializable]
@@ -31,7 +32,7 @@ public class AttributeTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Obsolete]
@@ -40,11 +41,13 @@ public class AttributeTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_section_sharing_a_line_with_its_member_is_split_off() => Formats(
-		"""
+	public Task A_section_sharing_a_line_with_its_member_is_split_off() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Obsolete] public void M()
@@ -52,9 +55,9 @@ public class AttributeTests : FormattingTest
 		    }
 		}
 		""",
-		// dotnet format leaves this one alone, but it never rejoins what Curb splits, so splitting is
-		// a safe opinion and one Curb holds by default.
-		"""
+			// dotnet format leaves this one alone, but it never rejoins what Curb splits, so splitting is
+			// a safe opinion and one Curb holds by default.
+			"""
 		public class C
 		{
 		    [Obsolete]
@@ -62,26 +65,30 @@ public class AttributeTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Sections_on_a_parameter_stay_glued() => Unchanged(
-		// `[A] [B]` is what ReSharper would write. dotnet format actively removes that space, so Curb
-		// writes what the IDE would leave alone.
-		"""
+	public Task Sections_on_a_parameter_stay_glued() =>
+		Unchanged(
+			// `[A] [B]` is what ReSharper would write. dotnet format actively removes that space, so Curb
+			// writes what the IDE would leave alone.
+			"""
 		public class C
 		{
 		    public void M([A][B] int x, [C] int y)
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_space_between_sections_on_a_parameter_is_removed() => Formats(
-		// The direction that matters: given the spaced form, Curb normalises to glued exactly as
-		// dotnet format does, rather than preserving it.
-		"""
+	public Task A_space_between_sections_on_a_parameter_is_removed() =>
+		Formats(
+			// The direction that matters: given the spaced form, Curb normalises to glued exactly as
+			// dotnet format does, rather than preserving it.
+			"""
 		public class C
 		{
 		    public void M([A] [B] int x)
@@ -89,32 +96,35 @@ public class AttributeTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M([A][B] int x)
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Sections_on_a_type_parameter_stay_glued_too() => Formats(
-		// This one used to space them, which was a divergence from dotnet format rather than a choice.
-		"""
+	public Task Sections_on_a_type_parameter_stay_glued_too() =>
+		Formats(
+			// This one used to space them, which was a divergence from dotnet format rather than a choice.
+			"""
 		public class C<[A][B] T>
 		{
 		}
 		""",
-		"""
+			"""
 		public class C<[A][B] T>
 		{
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_target_specifier_does_not_change_any_of_this() => Unchanged(
-		"""
+	public Task A_target_specifier_does_not_change_any_of_this() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M([property: A][B] int x)
@@ -123,7 +133,8 @@ public class AttributeTests : FormattingTest
 		}
 		""");
 
-	private const string JoinAttributes = """
+	private const string JoinAttributes =
+		"""
 		[*.cs]
 		max_line_length = 120
 		csharp_place_property_attribute_on_same_line = if_owner_is_single_line
@@ -131,21 +142,23 @@ public class AttributeTests : FormattingTest
 		""";
 
 	[Test]
-	public Task An_attribute_joins_a_member_that_fits_on_one_line() => Formats(
-		"""
+	public Task An_attribute_joins_a_member_that_fits_on_one_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [JsonPropertyName("branch")]
 		    public string Branch { get; init; }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [JsonPropertyName("branch")] public string Branch { get; init; }
 		}
 		""",
-		JoinAttributes);
+			JoinAttributes
+		);
 
 	/// <summary>
 	/// The case that killed this family three times over: run 1 leaves the attribute above a member that
@@ -161,15 +174,17 @@ public class AttributeTests : FormattingTest
 	/// the join being counted that decides that, which is the whole difference from the reverted rule.
 	/// </remarks>
 	[Test]
-	public Task An_attribute_stays_above_a_member_too_long_to_join() => Unchanged(
-		"""
+	public Task An_attribute_stays_above_a_member_too_long_to_join() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [JsonIgnore]
 		    public string? GitHubRepositoryOfRemote => Remote is "elastic/docs-builder-unknown" ? null : Extract(Remote);
 		}
 		""",
-		JoinAttributes);
+			JoinAttributes
+		);
 
 	/// <summary>
 	/// Sections glue to each other when the unit fits and stack when it does not, which is one decision
@@ -181,8 +196,9 @@ public class AttributeTests : FormattingTest
 	/// never moves sections onto one.
 	/// </remarks>
 	[Test]
-	public Task Two_sections_glue_to_each_other_when_the_member_fits() => Formats(
-		"""
+	public Task Two_sections_glue_to_each_other_when_the_member_fits() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Keyword]
@@ -190,17 +206,19 @@ public class AttributeTests : FormattingTest
 		    public string? Tag { get; set; }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Keyword][JsonPropertyName("tag")] public string? Tag { get; set; }
 		}
 		""",
-		JoinAttributes);
+			JoinAttributes
+		);
 
 	[Test]
-	public Task Sections_stack_again_once_the_member_will_not_fit() => Unchanged(
-		"""
+	public Task Sections_stack_again_once_the_member_will_not_fit() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [Keyword]
@@ -208,11 +226,13 @@ public class AttributeTests : FormattingTest
 		    public string? TagWithAnEquallyLongName { get; set; } = "and an initialiser too";
 		}
 		""",
-		JoinAttributes);
+			JoinAttributes
+		);
 
 	[Test]
-	public Task Field_and_event_attributes_join_the_same_way() => Formats(
-		"""
+	public Task Field_and_event_attributes_join_the_same_way() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [Keyword]
@@ -222,7 +242,7 @@ public class AttributeTests : FormattingTest
 		    public event Action Changed;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [Keyword] private readonly string _tag;
@@ -230,12 +250,13 @@ public class AttributeTests : FormattingTest
 		    [Keyword] public event Action Changed;
 		}
 		""",
-		"""
+			"""
 		[*.cs]
 		max_line_length = 120
 		csharp_place_field_attribute_on_same_line = if_owner_is_single_line
 		csharp_place_event_attribute_on_same_line = if_owner_is_single_line
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// The key does nothing in preservation mode, and says so rather than going quiet.
@@ -246,26 +267,29 @@ public class AttributeTests : FormattingTest
 	/// here without the mode it needs reports CURB1005 and changes nothing.
 	/// </remarks>
 	[Test]
-	public Task Joining_needs_deterministic_layout() => Unchanged(
-		"""
+	public Task Joining_needs_deterministic_layout() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [JsonPropertyName("branch")]
 		    public string Branch { get; init; }
 		}
 		""",
-		"""
+			"""
 		[*.cs]
 		max_line_length = 120
 		csharp_keep_existing_linebreaks = true
 		csharp_place_property_attribute_on_same_line = if_owner_is_single_line
-		""");
+		"""
+		);
 
 	// Issue #270: dotnet format leaves an attribute's argument lines at the column the author gave them,
 	// and moves them only as far as the attribute's line moved.
 	[Test]
-	public Task A_wrapped_attribute_argument_keeps_its_column() => Unchanged(
-		"""
+	public Task A_wrapped_attribute_argument_keeps_its_column() =>
+		Unchanged(
+			"""
 		using System;
 
 		[A("a",
@@ -294,11 +318,13 @@ public class AttributeTests : FormattingTest
 		{
 		    public A(string s, bool b) { }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_parenthesis_on_its_own_line_in_an_attribute_keeps_its_column() => Unchanged(
-		"""
+	public Task A_parenthesis_on_its_own_line_in_an_attribute_keeps_its_column() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [A(
@@ -314,11 +340,13 @@ public class AttributeTests : FormattingTest
 		{
 		    public A(string s, bool b) { }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_wrapped_attribute_argument_moves_with_its_attribute() => Formats(
-		"""
+	public Task A_wrapped_attribute_argument_moves_with_its_attribute() =>
+		Formats(
+			"""
 		public class C
 		{
 		  [A("a",
@@ -333,7 +361,7 @@ public class AttributeTests : FormattingTest
 		    public A(string s, bool b) { }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [A("a",
@@ -347,11 +375,13 @@ public class AttributeTests : FormattingTest
 		{
 		    public A(string s, bool b) { }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_width_still_joins_a_wrapped_attribute_argument_list() => Formats(
-		"""
+	public Task A_width_still_joins_a_wrapped_attribute_argument_list() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [A("a",
@@ -366,7 +396,7 @@ public class AttributeTests : FormattingTest
 		    public A(string s, bool b) { }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [A("a", false)]
@@ -380,5 +410,6 @@ public class AttributeTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 }

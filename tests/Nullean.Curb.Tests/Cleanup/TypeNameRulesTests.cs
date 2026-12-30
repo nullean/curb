@@ -38,7 +38,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task The_type_name_is_dropped_from_a_creation()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -60,7 +61,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_generic_type_name_is_dropped_whole()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Collections.Generic;
 
 			namespace N;
@@ -83,7 +85,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task Arguments_are_kept()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Text.RegularExpressions;
 
 			namespace N;
@@ -109,7 +112,8 @@ public class TypeNameRulesTests
 		// `new Widget { X = 1 }` has no parentheses, so dropping the type would leave `new { X = 1 }` —
 		// an anonymous object. It compiles, and it is a different program. The one quiet mistake this
 		// rule could make.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -132,7 +136,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_position_that_is_not_a_new_keyword_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -155,7 +160,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task An_explicit_local_type_becomes_var()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -181,7 +187,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_generic_local_type_becomes_var()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Collections.Generic;
 
 			namespace N;
@@ -211,7 +218,8 @@ public class TypeNameRulesTests
 		// `List<string>names` is legal C#: the `>` already separates the type from the name. Replacing the
 		// type with `var` wrote `varnames`, a different identifier and a different program. Found by the
 		// generated corpus, which drops optional spaces.
-		const string source = """
+		const string source =
+			"""
 			using System.Collections.Generic;
 
 			namespace N;
@@ -237,14 +245,21 @@ public class TypeNameRulesTests
 			At("IDE0007", source, "List<string>names"),
 			At("IDE0007", source, "int?first"),
 			At("IDE0007", source, "string[]words"),
-			At("IDE0007", source, "KeyValuePair<string, int>pair"));
+			At("IDE0007", source, "KeyValuePair<string, int>pair")
+		);
 
 		result.Status.Should().Be(CleanupStatus.Cleaned, result.Message);
 		result.Applied.Should().Be(4);
-		result.Text.Should().Contain("var names = new List<string>();")
-			.And.Contain("var first = seed;")
-			.And.Contain("var words = new string[0];")
-			.And.Contain("foreach (var pair in");
+		result
+			.Text
+			.Should()
+			.Contain("var names = new List<string>();")
+			.And
+			.Contain("var first = seed;")
+			.And
+			.Contain("var words = new string[0];")
+			.And
+			.Contain("foreach (var pair in");
 
 		await Task.CompletedTask;
 	}
@@ -252,7 +267,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_foreach_variable_becomes_var()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System.Collections.Generic;
 
 			namespace N;
@@ -283,7 +299,8 @@ public class TypeNameRulesTests
 	public async Task A_declaration_of_several_variables_is_refused()
 	{
 		// `int a = 1, b = 2;` cannot be written with var at all.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -308,7 +325,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_declaration_without_an_initialiser_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -334,7 +352,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_const_declaration_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -361,7 +380,8 @@ public class TypeNameRulesTests
 	{
 		// IDE0007 is about locals. A field cannot be var, and a stale position landing on one must not
 		// produce source that does not compile.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -382,7 +402,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task A_declaration_that_is_already_var_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -409,7 +430,8 @@ public class TypeNameRulesTests
 	{
 		// `string?` is a NullableTypeSyntax wrapping a PredefinedTypeSyntax. Stopping at the inner one made
 		// the type's parent the wrapper rather than the declaration, and every nullable local was refused.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -436,7 +458,8 @@ public class TypeNameRulesTests
 	{
 		// `var x = default;` and `var x = null;` do not compile. A syntactic invariant of var rather than a
 		// judgement about the verdict, and owning the rewrite means owning it.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -465,7 +488,8 @@ public class TypeNameRulesTests
 	{
 		// The interaction a real build caught, as CS8716. Each fix is valid alone; together they produce
 		// `var flag = default`, which has no target type. IDE0007 stands down so the pair cannot arise.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -492,7 +516,8 @@ public class TypeNameRulesTests
 	[Test]
 	public async Task Cleaning_the_output_again_changes_nothing()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget

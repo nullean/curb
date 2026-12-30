@@ -14,13 +14,8 @@ public class DocPrinterTests
 	/// <summary>Source the tests slice text leaves out of. Offsets below index into this.</summary>
 	private const string Source = "0123456789abcdefghijklmnopqrstuvwxyz";
 
-	private static LayoutOptions Options(int width = LayoutOptions.Off) => new()
-	{
-		MaxLineLength = width,
-		IndentSize = 2,
-		EndOfLine = EndOfLine.Lf,
-		InsertFinalNewLine = false,
-	};
+	private static LayoutOptions Options(int width = LayoutOptions.Off) =>
+		new() { MaxLineLength = width, IndentSize = 2, EndOfLine = EndOfLine.Lf, InsertFinalNewLine = false, };
 
 	private static string Render(DocArena arena, int width = LayoutOptions.Off)
 	{
@@ -445,8 +440,10 @@ public class DocPrinterTests
 			InsertFinalNewLine = false,
 		};
 
-		DocLayout.Render<CSharpLayout>(arena, source, options).Should().Be("0123\r 678",
-			"the '\\r' must not count toward the 8-column budget, so the group still fits flat");
+		DocLayout
+			.Render<CSharpLayout>(arena, source, options)
+			.Should()
+			.Be("0123\r 678", "the '\\r' must not count toward the 8-column budget, so the group still fits flat");
 		await Task.CompletedTask;
 	}
 
@@ -485,13 +482,11 @@ public class DocPrinterTests
 			}
 
 			DocValidator.Validate<CSharpLayout>(arena, Source.Length);
-			return DocLayout.Render<CSharpLayout>(arena, Source, new LayoutOptions
-			{
-				MaxLineLength = width,
-				IndentSize = 2,
-				EndOfLine = EndOfLine.Lf,
-				InsertFinalNewLine = false,
-			});
+			return DocLayout.Render<CSharpLayout>(
+				arena,
+				Source,
+				new LayoutOptions { MaxLineLength = width, IndentSize = 2, EndOfLine = EndOfLine.Lf, InsertFinalNewLine = false, }
+			);
 		}
 
 		Render(80).Should().Be("012 345\nabc", "the group fit, so nothing is indented");
@@ -526,13 +521,11 @@ public class DocPrinterTests
 			}
 
 			DocValidator.Validate<CSharpLayout>(arena, Source.Length);
-			return DocLayout.Render<CSharpLayout>(arena, Source, new LayoutOptions
-			{
-				MaxLineLength = width,
-				IndentSize = 2,
-				EndOfLine = EndOfLine.Lf,
-				InsertFinalNewLine = false,
-			});
+			return DocLayout.Render<CSharpLayout>(
+				arena,
+				Source,
+				new LayoutOptions { MaxLineLength = width, IndentSize = 2, EndOfLine = EndOfLine.Lf, InsertFinalNewLine = false, }
+			);
 		}
 
 		Render(80).Should().Be("012 345abc", "the named group fit, so the flat branch prints");
@@ -562,13 +555,11 @@ public class DocPrinterTests
 			Text(arena, "abc");
 
 			DocValidator.Validate<CSharpLayout>(arena, Source.Length);
-			return DocLayout.Render<CSharpLayout>(arena, Source, new LayoutOptions
-			{
-				MaxLineLength = width,
-				IndentSize = 2,
-				EndOfLine = EndOfLine.Lf,
-				InsertFinalNewLine = false,
-			});
+			return DocLayout.Render<CSharpLayout>(
+				arena,
+				Source,
+				new LayoutOptions { MaxLineLength = width, IndentSize = 2, EndOfLine = EndOfLine.Lf, InsertFinalNewLine = false, }
+			);
 		}
 
 		Render(80).Should().Be("012 345abc", "the named group fit, so the aimed line prints nothing");
@@ -594,13 +585,11 @@ public class DocPrinterTests
 		}
 
 		DocValidator.Validate<CSharpLayout>(arena, Source.Length);
-		var rendered = DocLayout.Render<CSharpLayout>(arena, Source, new LayoutOptions
-		{
-			MaxLineLength = 80,
-			IndentSize = 2,
-			EndOfLine = EndOfLine.Lf,
-			InsertFinalNewLine = false,
-		});
+		var rendered = DocLayout.Render<CSharpLayout>(
+			arena,
+			Source,
+			new LayoutOptions { MaxLineLength = 80, IndentSize = 2, EndOfLine = EndOfLine.Lf, InsertFinalNewLine = false, }
+		);
 
 		rendered.Should().Be("012 345", "the outer group still had the option of fitting on one line");
 		await Task.CompletedTask;

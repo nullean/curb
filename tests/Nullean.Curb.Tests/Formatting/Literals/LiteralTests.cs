@@ -11,8 +11,7 @@ namespace Nullean.Curb.Tests.Formatting.Literals;
 public class LiteralTests : FormattingTest
 {
 	[Test]
-	public Task String_literal() => Unchanged(
-		"""
+	public Task String_literal() => Unchanged("""
 		public class C
 		{
 		    public string Value = "hello";
@@ -20,8 +19,8 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task String_literal_containing_escapes() => Unchanged(
-		"""
+	public Task String_literal_containing_escapes() =>
+		Unchanged("""
 		public class C
 		{
 		    public string Value = "a\tb\r\nc\"d";
@@ -29,8 +28,8 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task String_literal_containing_significant_spaces() => Unchanged(
-		"""
+	public Task String_literal_containing_significant_spaces() =>
+		Unchanged("""
 		public class C
 		{
 		    public string Value = "a    b";
@@ -38,8 +37,8 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task String_literal_containing_braces() => Unchanged(
-		"""
+	public Task String_literal_containing_braces() =>
+		Unchanged("""
 		public class C
 		{
 		    public string Value = "{ not an interpolation }";
@@ -47,8 +46,7 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Empty_string() => Unchanged(
-		"""
+	public Task Empty_string() => Unchanged("""
 		public class C
 		{
 		    public string Value = "";
@@ -56,8 +54,7 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Verbatim_string() => Unchanged(
-		"""
+	public Task Verbatim_string() => Unchanged("""
 		public class C
 		{
 		    public string Value = @"C:\path\to\file";
@@ -66,8 +63,8 @@ public class LiteralTests : FormattingTest
 
 	/// <remarks>The four-quote delimiter is needed because the content itself ends in three quotes.</remarks>
 	[Test]
-	public Task Verbatim_string_with_doubled_quotes() => Unchanged(
-		""""
+	public Task Verbatim_string_with_doubled_quotes() =>
+		Unchanged(""""
 		public class C
 		{
 		    public string Value = @"say ""hello""";
@@ -75,8 +72,7 @@ public class LiteralTests : FormattingTest
 		"""");
 
 	[Test]
-	public Task Utf8_string_literal() => Unchanged(
-		"""
+	public Task Utf8_string_literal() => Unchanged("""
 		public class C
 		{
 		    public ReadOnlySpan<byte> Value => "hello"u8;
@@ -84,8 +80,7 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Character_literal() => Unchanged(
-		"""
+	public Task Character_literal() => Unchanged("""
 		public class C
 		{
 		    public char Value = 'a';
@@ -93,8 +88,7 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Escaped_character_literal() => Unchanged(
-		"""
+	public Task Escaped_character_literal() => Unchanged("""
 		public class C
 		{
 		    public char Value = '\n';
@@ -102,8 +96,9 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Numeric_literals() => Unchanged(
-		"""
+	public Task Numeric_literals() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Decimal = 42;
@@ -115,22 +110,24 @@ public class LiteralTests : FormattingTest
 		    public decimal Decimal2 = 1.5m;
 		    public float Float = 1.5f;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Boolean_and_null_literals() => Unchanged(
-		"""
+	public Task Boolean_and_null_literals() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public bool Flag = true;
 		    public bool Other = false;
 		    public string Nothing = null;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Default_literal() => Unchanged(
-		"""
+	public Task Default_literal() => Unchanged("""
 		public class C
 		{
 		    public int Value = default;
@@ -138,8 +135,9 @@ public class LiteralTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Interpolated_string() => Unchanged(
-		"""
+	public Task Interpolated_string() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -147,11 +145,13 @@ public class LiteralTests : FormattingTest
 		        var value = $"hello {name}";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Interpolated_string_with_a_format_specifier() => Unchanged(
-		"""
+	public Task Interpolated_string_with_a_format_specifier() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -159,11 +159,13 @@ public class LiteralTests : FormattingTest
 		        var value = $"{amount,10:C}";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Interpolated_string_with_an_expression() => Unchanged(
-		"""
+	public Task Interpolated_string_with_an_expression() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -171,11 +173,13 @@ public class LiteralTests : FormattingTest
 		        var value = $"total {first + second}";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Interpolated_verbatim_string() => Unchanged(
-		"""
+	public Task Interpolated_verbatim_string() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -183,11 +187,13 @@ public class LiteralTests : FormattingTest
 		        var value = $@"C:\{folder}\file";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Interpolated_string_interior_is_left_alone() => Unchanged(
-		"""
+	public Task Interpolated_string_interior_is_left_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -195,11 +201,13 @@ public class LiteralTests : FormattingTest
 		        var value = $"a    b {name}   c";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_interpolation() => Unchanged(
-		"""
+	public Task Nested_interpolation() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -207,11 +215,13 @@ public class LiteralTests : FormattingTest
 		        var value = $"outer {$"inner {name}"}";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Raw_string_literal() => Unchanged(
-		"""
+	public Task Raw_string_literal() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -220,11 +230,13 @@ public class LiteralTests : FormattingTest
 		line two";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Verbatim_string_spanning_lines_keeps_its_own_indentation() => Unchanged(
-		"""
+	public Task Verbatim_string_spanning_lines_keeps_its_own_indentation() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -235,11 +247,13 @@ public class LiteralTests : FormattingTest
 		";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Comment_above_an_interpolated_string_is_kept() => Unchanged(
-		"""
+	public Task Comment_above_an_interpolated_string_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -248,5 +262,6 @@ public class LiteralTests : FormattingTest
 		        var value = $"{{ \"key\": \"{name}\" }}";
 		    }
 		}
-		""");
+		"""
+		);
 }

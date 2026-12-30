@@ -24,15 +24,14 @@ namespace Nullean.Curb.Tests.Formatting.Options;
 public class ModifierOrderTests : FormattingTest
 {
 	/// <summary>The value Microsoft documents for the key, which is what most repositories set.</summary>
-	private const string Preferred =
-		"csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new,"
-		+ "virtual,abstract,sealed,override,readonly,unsafe,required,volatile,async";
+	private const string Preferred = "csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new," +
+		"virtual,abstract,sealed,override,readonly,unsafe,required,volatile,async";
 
 	// ---- the default ------------------------------------------------------------------------------
 
 	[Test]
-	public Task Modifiers_are_left_alone_without_the_key() => Unchanged(
-		"""
+	public Task Modifiers_are_left_alone_without_the_key() =>
+		Unchanged("""
 		public class C
 		{
 		    static public void M()
@@ -44,8 +43,9 @@ public class ModifierOrderTests : FormattingTest
 	// ---- ordering ---------------------------------------------------------------------------------
 
 	[Test]
-	public Task Accessibility_comes_before_static() => WithAndWithout(
-		"""
+	public Task Accessibility_comes_before_static() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    static public void M()
@@ -53,7 +53,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    static public void M()
@@ -61,7 +61,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static void M()
@@ -69,29 +69,33 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		Preferred);
+			Preferred
+		);
 
 	[Test]
-	public Task Three_modifiers_all_find_their_place() => Formats(
-		"""
+	public Task Three_modifiers_all_find_their_place() =>
+		Formats(
+			"""
 		public class C
 		{
 		    readonly private static int _x = 1;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private static readonly int _x = 1;
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task Reordered_modifiers_keep_the_break_before_the_rest_of_the_declaration() => Formats(
-		// The break between the two keywords cannot follow them through the sort, but the one before the
-		// type still ends the modifiers, wherever they land (issue #201).
-		"""
+	public Task Reordered_modifiers_keep_the_break_before_the_rest_of_the_declaration() =>
+		Formats(
+			// The break between the two keywords cannot follow them through the sort, but the one before the
+			// type still ends the modifiers, wherever they land (issue #201).
+			"""
 		public class C
 		{
 		    static
@@ -99,76 +103,80 @@ public class ModifierOrderTests : FormattingTest
 		        int M() => 0;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static
 		        int M() => 0;
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task Async_sorts_last_because_the_configuration_puts_it_last() => Formats(
-		"""
+	public Task Async_sorts_last_because_the_configuration_puts_it_last() =>
+		Formats(
+			"""
 		public class C
 		{
 		    async static Task M() => Task.CompletedTask;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    static async Task M() => Task.CompletedTask;
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task Modifiers_already_in_order_are_untouched() => Unchanged(
-		"""
+	public Task Modifiers_already_in_order_are_untouched() =>
+		Unchanged("""
 		public class C
 		{
 		    public static void M()
 		    {
 		    }
 		}
-		""",
-		editorConfig: Preferred);
+		""", editorConfig: Preferred);
 
 	[Test]
-	public Task A_single_modifier_has_nothing_to_order() => Unchanged(
-		"""
+	public Task A_single_modifier_has_nothing_to_order() =>
+		Unchanged("""
 		public class C
 		{
 		    public void M()
 		    {
 		    }
 		}
-		""",
-		editorConfig: Preferred);
+		""", editorConfig: Preferred);
 
 	[Test]
-	public Task A_modifier_the_configuration_omits_sorts_after_the_ones_it_names() => Formats(
-		// `partial` is absent from the documented default value, so it has no rank and lands after
-		// everything that does — rather than being dropped or moved arbitrarily.
-		"""
+	public Task A_modifier_the_configuration_omits_sorts_after_the_ones_it_names() =>
+		Formats(
+			// `partial` is absent from the documented default value, so it has no rank and lands after
+			// everything that does — rather than being dropped or moved arbitrarily.
+			"""
 		public class C
 		{
 		    partial static public void M();
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static partial void M();
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task A_shorter_configuration_only_governs_what_it_names() => Formats(
-		"""
+	public Task A_shorter_configuration_only_governs_what_it_names() =>
+		Formats(
+			"""
 		public class C
 		{
 		    static public void M()
@@ -176,7 +184,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public static void M()
@@ -184,39 +192,43 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preferred_modifier_order = public,static");
+			editorConfig: "csharp_preferred_modifier_order = public,static"
+		);
 
 	[Test]
-	public Task A_severity_suffix_belongs_to_the_rule_not_to_the_last_modifier() => Formats(
-		// `public,...,async:error` is how code style options are written, and the corpus writes it
-		// that way. Left on, the suffix makes `async` match nothing and sort as though it were
-		// unnamed — silent, and wrong for every repository that states a severity.
-		// The check has to discriminate. Pairing the suffixed modifier with a named one would pass
-		// either way, since it is the last named one and sorts last regardless; pairing it with an
-		// *unnamed* one is what separates "ranked last" from "not ranked at all".
-		"""
+	public Task A_severity_suffix_belongs_to_the_rule_not_to_the_last_modifier() =>
+		Formats(
+			// `public,...,async:error` is how code style options are written, and the corpus writes it
+			// that way. Left on, the suffix makes `async` match nothing and sort as though it were
+			// unnamed — silent, and wrong for every repository that states a severity.
+			// The check has to discriminate. Pairing the suffixed modifier with a named one would pass
+			// either way, since it is the last named one and sorts last regardless; pairing it with an
+			// *unnamed* one is what separates "ranked last" from "not ranked at all".
+			"""
 		public class C
 		{
 		    unsafe async Task M() => Task.CompletedTask;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    async unsafe Task M() => Task.CompletedTask;
 		}
 		""",
-		editorConfig: "csharp_preferred_modifier_order = public,async:error");
+			editorConfig: "csharp_preferred_modifier_order = public,async:error"
+		);
 
 	// ---- comments ---------------------------------------------------------------------------------
 
 	[Test]
-	public Task A_doc_comment_stays_in_front_of_the_reordered_modifiers() => Formats(
-		// The declaration's doc comment is the leading trivia of whichever modifier came first, so it
-		// has to be emitted before the sort rather than travelling with that keyword. Getting this
-		// wrong put the comment mid-declaration; a `///` runs to end of line, so it swallowed the rest
-		// of the member and the re-parse check caught it.
-		"""
+	public Task A_doc_comment_stays_in_front_of_the_reordered_modifiers() =>
+		Formats(
+			// The declaration's doc comment is the leading trivia of whichever modifier came first, so it
+			// has to be emitted before the sort rather than travelling with that keyword. Getting this
+			// wrong put the comment mid-declaration; a `///` runs to end of line, so it swallowed the rest
+			// of the member and the re-parse check caught it.
+			"""
 		public class C
 		{
 		    /// <summary>Does a thing.</summary>
@@ -225,7 +237,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    /// <summary>Does a thing.</summary>
@@ -234,11 +246,13 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task A_plain_comment_above_the_member_stays_in_front_too() => Formats(
-		"""
+	public Task A_plain_comment_above_the_member_stays_in_front_too() =>
+		Formats(
+			"""
 		public class C
 		{
 		    // why this exists
@@ -247,7 +261,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    // why this exists
@@ -256,13 +270,15 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	[Test]
-	public Task A_comment_between_modifiers_stands_the_reorder_down() => Unchanged(
-		// Moving the keywords takes their trivia along, so a comment written between two of them would
-		// end up describing the wrong one. Not worth a reorder, so this declaration is left as written.
-		"""
+	public Task A_comment_between_modifiers_stands_the_reorder_down() =>
+		Unchanged(
+			// Moving the keywords takes their trivia along, so a comment written between two of them would
+			// end up describing the wrong one. Not worth a reorder, so this declaration is left as written.
+			"""
 		public class C
 		{
 		    static /* deliberately */ public void M()
@@ -270,13 +286,15 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 
 	// ---- reach ------------------------------------------------------------------------------------
 
 	[Test]
-	public Task It_reaches_types_fields_and_local_functions_alike() => Formats(
-		"""
+	public Task It_reaches_types_fields_and_local_functions_alike() =>
+		Formats(
+			"""
 		static internal class C
 		{
 		    readonly static int Field = 1;
@@ -287,7 +305,7 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		internal static class C
 		{
 		    static readonly int Field = 1;
@@ -298,5 +316,6 @@ public class ModifierOrderTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: Preferred);
+			editorConfig: Preferred
+		);
 }

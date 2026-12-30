@@ -8,18 +8,20 @@ namespace Nullean.Curb.Tests.Formatting.Expressions;
 public class AuthorBreakTests : FormattingTest
 {
 	[Test]
-	public Task A_break_after_a_field_initializer_equals_is_kept() => Unchanged(
-		"""
+	public Task A_break_after_a_field_initializer_equals_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private readonly ConcurrentDictionary<string, StringComparer> _comparers =
 		        new(StringComparer.Ordinal);
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_break_after_a_property_initializer_equals_is_kept() => Unchanged(
-		"""
+	public Task A_break_after_a_property_initializer_equals_is_kept() =>
+		Unchanged("""
 		public class C
 		{
 		    public IReadOnlyList<string> Names { get; } =
@@ -28,8 +30,9 @@ public class AuthorBreakTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_break_after_a_local_initializer_equals_is_kept() => Unchanged(
-		"""
+	public Task A_break_after_a_local_initializer_equals_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -38,11 +41,13 @@ public class AuthorBreakTests : FormattingTest
 		            StringComparer.Ordinal;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_break_after_an_assignment_equals_is_kept() => Unchanged(
-		"""
+	public Task A_break_after_an_assignment_equals_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -51,20 +56,24 @@ public class AuthorBreakTests : FormattingTest
 		            StringComparer.Ordinal;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_joined_initializer_stays_joined() => Unchanged(
-		"""
+	public Task A_joined_initializer_stays_joined() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private readonly ConcurrentDictionary<string, StringComparer> _comparers = new(StringComparer.Ordinal);
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_attribute_argument_list_broken_one_per_line_is_kept() => Unchanged(
-		"""
+	public Task An_attribute_argument_list_broken_one_per_line_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [SuppressMessage(
@@ -75,11 +84,13 @@ public class AuthorBreakTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_attribute_argument_list_broken_after_its_first_argument_is_kept() => Unchanged(
-		"""
+	public Task An_attribute_argument_list_broken_after_its_first_argument_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [SuppressMessage("Category", "CA0000",
@@ -88,11 +99,13 @@ public class AuthorBreakTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_joined_attribute_argument_list_stays_joined() => Unchanged(
-		"""
+	public Task A_joined_attribute_argument_list_stays_joined() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [SuppressMessage("Category", "CA0000", Justification = "Short.")]
@@ -100,11 +113,13 @@ public class AuthorBreakTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_ternary_broken_before_its_operators_is_kept() => Unchanged(
-		"""
+	public Task A_ternary_broken_before_its_operators_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static string Ternary(bool condition, string path)
@@ -115,11 +130,13 @@ public class AuthorBreakTests : FormattingTest
 		        return result;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_ternary_broken_after_its_operators_is_kept() => Unchanged(
-		"""
+	public Task A_ternary_broken_after_its_operators_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static string Ternary(bool condition, string path)
@@ -130,11 +147,13 @@ public class AuthorBreakTests : FormattingTest
 		        return result;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_ternary_broken_only_before_its_colon_is_kept() => Unchanged(
-		"""
+	public Task A_ternary_broken_only_before_its_colon_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static string Ternary(bool condition, string path)
@@ -143,11 +162,13 @@ public class AuthorBreakTests : FormattingTest
 		            : path.ToUpperInvariant();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_nested_ternary_keeps_every_break() => Unchanged(
-		"""
+	public Task A_nested_ternary_keeps_every_break() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static string Ternary(int value)
@@ -159,13 +180,15 @@ public class AuthorBreakTests : FormattingTest
 		                : "positive";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_flat_ternary_chain_stays_flat() => Unchanged(
-		// The `else if` style of chain: dotnet format leaves the last `:` under the others, where one
-		// level in from the inner ternary made a staircase of it — issue #237.
-		"""
+	public Task A_flat_ternary_chain_stays_flat() =>
+		Unchanged(
+			// The `else if` style of chain: dotnet format leaves the last `:` under the others, where one
+			// level in from the inner ternary made a staircase of it — issue #237.
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -182,13 +205,15 @@ public class AuthorBreakTests : FormattingTest
 		        ? "one"
 		        : "many";
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_ternary_keeps_the_indent_the_author_gave_its_continuation_lines() => Unchanged(
-		// Past a broken condition, under an argument, behind `??`: dotnet format leaves each where it
-		// was, and the ambient indent plus one level pulled them back — issue #237.
-		"""
+	public Task A_ternary_keeps_the_indent_the_author_gave_its_continuation_lines() =>
+		Unchanged(
+			// Past a broken condition, under an argument, behind `??`: dotnet format leaves each where it
+			// was, and the ambient indent plus one level pulled them back — issue #237.
+			"""
 		public class C
 		{
 		    public string N(bool a, bool b, string s)
@@ -210,15 +235,17 @@ public class AuthorBreakTests : FormattingTest
 		        return v;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_ternary_branch_keeps_its_own_lines_in_from_its_continuation_line() => Unchanged(
-		// A branch's own lines move with the `?` or `:` line it starts on: an initializer's braces, a
-		// lambda's block, a call's arguments, a member chain's links and a switch expression's braces,
-		// rather than falling back to the ambient indent. The `:` after the block still goes to the
-		// statement's indent, where dotnet format puts it — issue #106.
-		"""
+	public Task A_ternary_branch_keeps_its_own_lines_in_from_its_continuation_line() =>
+		Unchanged(
+			// A branch's own lines move with the `?` or `:` line it starts on: an initializer's braces, a
+			// lambda's block, a call's arguments, a member chain's links and a switch expression's braces,
+			// rather than falling back to the ambient indent. The `:` after the block still goes to the
+			// statement's indent, where dotnet format puts it — issue #106.
+			"""
 		public class E
 		{
 		    public object A(bool a, bool b)
@@ -253,11 +280,13 @@ public class AuthorBreakTests : FormattingTest
 		        return v;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_reindented_ternary_takes_its_continuation_lines_along() => Formats(
-		"""
+	public Task A_reindented_ternary_takes_its_continuation_lines_along() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -269,7 +298,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -280,11 +309,13 @@ public class AuthorBreakTests : FormattingTest
 		            : "many";
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_flat_ternary_chain_is_laid_out_by_width_when_one_is_set() => WithAndWithout(
-		"""
+	public Task A_flat_ternary_chain_is_laid_out_by_width_when_one_is_set() =>
+		WithAndWithout(
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -296,7 +327,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -308,7 +339,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public string M(int x)
@@ -317,11 +348,13 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"max_line_length = 80");
+			"max_line_length = 80"
+		);
 
 	[Test]
-	public Task A_joined_ternary_stays_joined() => Unchanged(
-		"""
+	public Task A_joined_ternary_stays_joined() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public static string Ternary(bool condition, string path)
@@ -329,11 +362,13 @@ public class AuthorBreakTests : FormattingTest
 		        return condition ? path.Trim() : path.ToUpperInvariant();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_comment_after_the_equals_keeps_the_value_indented() => Unchanged(
-		"""
+	public Task A_comment_after_the_equals_keeps_the_value_indented() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private readonly int _x = // why
@@ -345,11 +380,13 @@ public class AuthorBreakTests : FormattingTest
 		            Compute();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_attribute_argument_list_keeps_a_comment_after_a_comma_without_a_blank_line() => Unchanged(
-		"""
+	public Task An_attribute_argument_list_keeps_a_comment_after_a_comma_without_a_blank_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [SuppressMessage(
@@ -359,11 +396,13 @@ public class AuthorBreakTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_attribute_argument_list_keeps_its_closing_parenthesis_on_its_own_line() => Unchanged(
-		"""
+	public Task An_attribute_argument_list_keeps_its_closing_parenthesis_on_its_own_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    [SuppressMessage(
@@ -374,11 +413,13 @@ public class AuthorBreakTests : FormattingTest
 		    {
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_ternary_keeps_the_expression_body_on_the_arrow_line() => Unchanged(
-		"""
+	public Task A_broken_ternary_keeps_the_expression_body_on_the_arrow_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string Name => _flag
@@ -389,11 +430,13 @@ public class AuthorBreakTests : FormattingTest
 		        ? 1 // one
 		        : 2;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_ternary_indents_once_wherever_it_starts() => Unchanged(
-		"""
+	public Task A_broken_ternary_indents_once_wherever_it_starts() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(bool b)
@@ -416,11 +459,13 @@ public class AuthorBreakTests : FormattingTest
 		            : 2;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_ternary_after_another_argument_on_a_line_of_its_own_indents_from_that_line() => Unchanged(
-		"""
+	public Task A_broken_ternary_after_another_argument_on_a_line_of_its_own_indents_from_that_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(bool b)
@@ -434,13 +479,15 @@ public class AuthorBreakTests : FormattingTest
 		                : 2);
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_ternary_as_a_condition_indents_once() => Unchanged(
-		// The condition's parentheses already indent it, so the ternary adds no level of its own, as a
-		// broken && chain there adds none — issue #109.
-		"""
+	public Task A_broken_ternary_as_a_condition_indents_once() =>
+		Unchanged(
+			// The condition's parentheses already indent it, so the ternary adds no level of its own, as a
+			// broken && chain there adds none — issue #109.
+			"""
 		public class C
 		{
 		    public void M(bool b)
@@ -468,14 +515,16 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_ternary_in_parentheses_inside_a_condition_indents_once() => Unchanged(
-		// Still on the `(` line, so the condition's own indent is the one level it needs. One starting on
-		// a later line of the condition indents from that line. The `&&` chain at the end is the
-		// control: it already printed this way.
-		"""
+	public Task A_broken_ternary_in_parentheses_inside_a_condition_indents_once() =>
+		Unchanged(
+			// Still on the `(` line, so the condition's own indent is the one level it needs. One starting on
+			// a later line of the condition indents from that line. The `&&` chain at the end is the
+			// control: it already printed this way.
+			"""
 		public class C
 		{
 		    public void M(bool b)
@@ -518,11 +567,13 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_expression_body_on_the_arrow_line_keeps_its_own_continuation_indent() => Unchanged(
-		"""
+	public Task An_expression_body_on_the_arrow_line_keeps_its_own_continuation_indent() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int A => Call(
@@ -542,11 +593,13 @@ public class AuthorBreakTests : FormattingTest
 		        Run();
 		    });
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_lambda_or_switch_arm_body_stays_on_the_arrow_line() => Unchanged(
-		"""
+	public Task A_broken_lambda_or_switch_arm_body_stays_on_the_arrow_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(bool b)
@@ -576,12 +629,14 @@ public class AuthorBreakTests : FormattingTest
 		        _ => 0,
 		    };
 		}
-		""");
+		"""
+		);
 
 	// Issue #117: a value the author put on the line after `return` was joined onto it.
 	[Test]
-	public Task A_value_below_return_keeps_its_line_and_column() => Unchanged(
-		"""
+	public Task A_value_below_return_keeps_its_line_and_column() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Simple(int value)
@@ -602,11 +657,13 @@ public class AuthorBreakTests : FormattingTest
 		        value * 2;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_chain_below_return_keeps_its_lines() => Unchanged(
-		"""
+	public Task A_chain_below_return_keeps_its_lines() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public bool Leading(bool a, bool b)
@@ -623,11 +680,13 @@ public class AuthorBreakTests : FormattingTest
 		            b;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_value_below_yield_return_or_throw_keeps_its_line() => Unchanged(
-		"""
+	public Task A_value_below_yield_return_or_throw_keeps_its_line() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public IEnumerable<int> Yield(int value)
@@ -642,11 +701,13 @@ public class AuthorBreakTests : FormattingTest
 		            new InvalidOperationException();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_call_below_return_keeps_its_argument_indent() => Unchanged(
-		"""
+	public Task A_call_below_return_keeps_its_argument_indent() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Call(int value)
@@ -666,13 +727,15 @@ public class AuthorBreakTests : FormattingTest
 		            }.Length;
 		    }
 		}
-		""");
+		"""
+		);
 
 	// The comment before the first operand is the shape issue #115 left open: it and the operand
 	// printed at the statement's column.
 	[Test]
-	public Task A_comment_before_a_value_below_return_keeps_its_column() => Unchanged(
-		"""
+	public Task A_comment_before_a_value_below_return_keeps_its_column() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Value(int value)
@@ -690,11 +753,13 @@ public class AuthorBreakTests : FormattingTest
 		            && b;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_trailing_comment_after_return_keeps_the_value_at_its_column() => Unchanged(
-		"""
+	public Task A_trailing_comment_after_return_keeps_the_value_at_its_column() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Value(int value)
@@ -710,11 +775,13 @@ public class AuthorBreakTests : FormattingTest
 		            && b;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_value_below_return_moves_with_a_reindented_statement() => Formats(
-		"""
+	public Task A_value_below_return_moves_with_a_reindented_statement() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -731,7 +798,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -747,13 +814,15 @@ public class AuthorBreakTests : FormattingTest
 		            && b;
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Curb breaks before a `return` that sat mid-line. dotnet format leaves the value at its source
 	// column rather than moving it by however far `return` moved.
 	[Test]
-	public Task A_value_below_a_mid_line_return_keeps_its_source_column() => Formats(
-		"""
+	public Task A_value_below_a_mid_line_return_keeps_its_source_column() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int n, int value)
@@ -774,7 +843,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int n, int value)
@@ -798,19 +867,23 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_value_below_return_keeps_its_line_under_tabs() => Formats(
-		"public class C\n{\n\tpublic bool M(bool a, bool b)\n\t{\n\t\t\treturn\n\t\t\t\t// why\n\t\t\t\ta\n\t\t\t\t&& b;\n\t}\n\n\tpublic int N(int value)\n\t{\n\t\treturn // why\n\t\t\tvalue;\n\t}\n}",
-		"public class C\n{\n\tpublic bool M(bool a, bool b)\n\t{\n\t\treturn\n\t\t\t// why\n\t\t\ta\n\t\t\t&& b;\n\t}\n\n\tpublic int N(int value)\n\t{\n\t\treturn // why\n\t\t\tvalue;\n\t}\n}",
-		editorConfig: "indent_style = tab");
+	public Task A_value_below_return_keeps_its_line_under_tabs() =>
+		Formats(
+			"public class C\n{\n\tpublic bool M(bool a, bool b)\n\t{\n\t\t\treturn\n\t\t\t\t// why\n\t\t\t\ta\n\t\t\t\t&& b;\n\t}\n\n\tpublic int N(int value)\n\t{\n\t\treturn // why\n\t\t\tvalue;\n\t}\n}",
+			"public class C\n{\n\tpublic bool M(bool a, bool b)\n\t{\n\t\treturn\n\t\t\t// why\n\t\t\ta\n\t\t\t&& b;\n\t}\n\n\tpublic int N(int value)\n\t{\n\t\treturn // why\n\t\t\tvalue;\n\t}\n}",
+			editorConfig: "indent_style = tab"
+		);
 
 	// A value the author indented deeper than one level keeps its own lines under it, rather than
 	// letting a call's arguments or an initializer's braces fall back to the one-level position.
 	[Test]
-	public Task A_value_indented_deeper_below_return_keeps_its_own_lines_under_it() => Unchanged(
-		"""
+	public Task A_value_indented_deeper_below_return_keeps_its_own_lines_under_it() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int Call(int value)
@@ -846,11 +919,13 @@ public class AuthorBreakTests : FormattingTest
 		                };
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_value_indented_deeper_below_return_moves_with_a_reindented_statement() => Formats(
-		"""
+	public Task A_value_indented_deeper_below_return_moves_with_a_reindented_statement() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -875,7 +950,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -900,17 +975,21 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
-
-	[Test]
-	public Task A_value_indented_deeper_below_return_keeps_its_own_lines_under_tabs() => Formats(
-		"public class C\n{\n\tpublic int M(int value)\n\t{\n\t\t\treturn\n\t\t\t\t\tMath.Max(\n\t\t\t\t\t\tvalue,\n\t\t\t\t\t\t1);\n\t}\n\n\tpublic Foo N(int value)\n\t{\n\t\treturn\n\t\t\t\tnew Foo\n\t\t\t\t{\n\t\t\t\t\tX = value,\n\t\t\t\t};\n\t}\n}",
-		"public class C\n{\n\tpublic int M(int value)\n\t{\n\t\treturn\n\t\t\t\tMath.Max(\n\t\t\t\t\tvalue,\n\t\t\t\t\t1);\n\t}\n\n\tpublic Foo N(int value)\n\t{\n\t\treturn\n\t\t\t\tnew Foo\n\t\t\t\t{\n\t\t\t\t\tX = value,\n\t\t\t\t};\n\t}\n}",
-		editorConfig: "indent_style = tab");
-
-	[Test]
-	public Task Deterministic_layout_joins_a_value_below_return_that_fits() => Formats(
 		"""
+		);
+
+	[Test]
+	public Task A_value_indented_deeper_below_return_keeps_its_own_lines_under_tabs() =>
+		Formats(
+			"public class C\n{\n\tpublic int M(int value)\n\t{\n\t\t\treturn\n\t\t\t\t\tMath.Max(\n\t\t\t\t\t\tvalue,\n\t\t\t\t\t\t1);\n\t}\n\n\tpublic Foo N(int value)\n\t{\n\t\treturn\n\t\t\t\tnew Foo\n\t\t\t\t{\n\t\t\t\t\tX = value,\n\t\t\t\t};\n\t}\n}",
+			"public class C\n{\n\tpublic int M(int value)\n\t{\n\t\treturn\n\t\t\t\tMath.Max(\n\t\t\t\t\tvalue,\n\t\t\t\t\t1);\n\t}\n\n\tpublic Foo N(int value)\n\t{\n\t\treturn\n\t\t\t\tnew Foo\n\t\t\t\t{\n\t\t\t\t\tX = value,\n\t\t\t\t};\n\t}\n}",
+			editorConfig: "indent_style = tab"
+		);
+
+	[Test]
+	public Task Deterministic_layout_joins_a_value_below_return_that_fits() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -920,7 +999,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int value)
@@ -929,11 +1008,13 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	[Test]
-	public Task Deterministic_layout_still_joins_what_fits() => Formats(
-		"""
+	public Task Deterministic_layout_still_joins_what_fits() =>
+		Formats(
+			"""
 		public class C
 		{
 		    [SuppressMessage(
@@ -947,7 +1028,7 @@ public class AuthorBreakTests : FormattingTest
 		        Compute();
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    [SuppressMessage("Category", "CA0000")]
@@ -956,13 +1037,15 @@ public class AuthorBreakTests : FormattingTest
 		    private readonly int _x = Compute();
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// Issue #147: a switch or query the author put below `=>` is not joined onto the arrow's line.
 
 	[Test]
-	public Task A_switch_expression_body_below_the_arrow_stays_there() => Unchanged(
-		"""
+	public Task A_switch_expression_body_below_the_arrow_stays_there() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int N(int y) =>
@@ -989,11 +1072,13 @@ public class AuthorBreakTests : FormattingTest
 		            where x > 1
 		            select x;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_reindented_switch_expression_body_below_the_arrow_moves_with_its_member() => Formats(
-		"""
+	public Task A_reindented_switch_expression_body_below_the_arrow_moves_with_its_member() =>
+		Formats(
+			"""
 		public class C
 		{
 		        public int N(int y) =>
@@ -1003,7 +1088,7 @@ public class AuthorBreakTests : FormattingTest
 		                };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int N(int y) =>
@@ -1012,16 +1097,20 @@ public class AuthorBreakTests : FormattingTest
 		                _ => 2
 		            };
 		}
-		""");
-
-	[Test]
-	public Task A_switch_expression_body_below_the_arrow_stays_there_with_tabs() => Unchanged(
-		"public class C\n{\n\tpublic int N(int y) =>\n\t\ty switch\n\t\t{\n\t\t\t1 => 3,\n\t\t\t_ => 2\n\t\t};\n}",
-		editorConfig: "indent_style = tab");
-
-	[Test]
-	public Task Deterministic_layout_still_hugs_a_switch_expression_body() => Formats(
 		"""
+		);
+
+	[Test]
+	public Task A_switch_expression_body_below_the_arrow_stays_there_with_tabs() =>
+		Unchanged(
+			"public class C\n{\n\tpublic int N(int y) =>\n\t\ty switch\n\t\t{\n\t\t\t1 => 3,\n\t\t\t_ => 2\n\t\t};\n}",
+			editorConfig: "indent_style = tab"
+		);
+
+	[Test]
+	public Task Deterministic_layout_still_hugs_a_switch_expression_body() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int N(int y) =>
@@ -1032,7 +1121,7 @@ public class AuthorBreakTests : FormattingTest
 		        };
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int N(int y) => y switch
@@ -1042,11 +1131,13 @@ public class AuthorBreakTests : FormattingTest
 		    };
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 	// Issue #232: with no width, a type argument list the author broke stays broken where they broke it.
 	[Test]
-	public Task A_broken_type_argument_list_is_kept() => Unchanged(
-		"""
+	public Task A_broken_type_argument_list_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1066,11 +1157,13 @@ public class AuthorBreakTests : FormattingTest
 		            .ToList();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_type_argument_list_moves_only_as_far_as_its_line() => Formats(
-		"""
+	public Task A_broken_type_argument_list_moves_only_as_far_as_its_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1080,7 +1173,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1089,11 +1182,13 @@ public class AuthorBreakTests : FormattingTest
 		                Dictionary<string, int>>();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_broken_type_argument_list_is_joined_at_a_width() => Formats(
-		"""
+	public Task A_broken_type_argument_list_is_joined_at_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1103,7 +1198,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -1112,12 +1207,14 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// Issue #234: with no width, a break after a parenthesis, or before its close, stays.
 	[Test]
-	public Task A_query_on_the_line_after_its_parenthesis_is_kept() => Unchanged(
-		"""
+	public Task A_query_on_the_line_after_its_parenthesis_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(int[] items)
@@ -1133,11 +1230,13 @@ public class AuthorBreakTests : FormattingTest
 		            .Count();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_expression_on_the_line_after_its_parenthesis_is_kept() => Unchanged(
-		"""
+	public Task An_expression_on_the_line_after_its_parenthesis_is_kept() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -1155,11 +1254,13 @@ public class AuthorBreakTests : FormattingTest
 		            });
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_parenthesized_query_moves_only_as_far_as_its_line() => Formats(
-		"""
+	public Task A_parenthesized_query_moves_only_as_far_as_its_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int[] items)
@@ -1171,7 +1272,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int[] items)
@@ -1182,11 +1283,13 @@ public class AuthorBreakTests : FormattingTest
 		            .Count();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_query_broken_after_its_parenthesis_is_joined_at_a_width() => Formats(
-		"""
+	public Task A_query_broken_after_its_parenthesis_is_joined_at_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int M(int[] items)
@@ -1197,7 +1300,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int M(int[] items)
@@ -1206,14 +1309,16 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// Issue #233: a chain break after an invocation, before or after `?`, before `[` or before `!` was
 	// joined. dotnet format leaves each of these lines where the author put it.
 
 	[Test]
-	public Task A_chain_ending_in_an_indexer_keeps_its_breaks() => Unchanged(
-		"""
+	public Task A_chain_ending_in_an_indexer_keeps_its_breaks() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public string M(string s)
@@ -1228,11 +1333,13 @@ public class AuthorBreakTests : FormattingTest
 		        return a;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_break_either_side_of_a_conditional_access_stays() => Unchanged(
-		"""
+	public Task A_break_either_side_of_a_conditional_access_stays() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int N(int[]? items)
@@ -1256,11 +1363,13 @@ public class AuthorBreakTests : FormattingTest
 		            .Count() ?? 0;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_bracket_or_null_forgiving_operator_on_its_own_line_stays() => Unchanged(
-		"""
+	public Task A_bracket_or_null_forgiving_operator_on_its_own_line_stays() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public object M(string? s)
@@ -1275,11 +1384,13 @@ public class AuthorBreakTests : FormattingTest
 		        return a;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_reindented_statement_takes_its_conditional_access_lines_along() => Formats(
-		"""
+	public Task A_reindented_statement_takes_its_conditional_access_lines_along() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int N(int[]? items)
@@ -1292,7 +1403,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int N(int[]? items)
@@ -1304,11 +1415,13 @@ public class AuthorBreakTests : FormattingTest
 		            .Count() ?? 0;
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Deterministic_layout_still_decides_a_conditional_access_break() => Formats(
-		"""
+	public Task Deterministic_layout_still_decides_a_conditional_access_break() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public int N(int[]? items)
@@ -1321,7 +1434,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public int N(int[]? items)
@@ -1331,15 +1444,17 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// ---- a one-line lambda block after a broken parameter list ----------------------------------------
 
 	[Test]
-	public Task A_one_line_lambda_block_goes_below_a_parameter_list_the_author_broke() => Formats(
-		// dotnet format moves the block off the arrow's line, to the statement's indent, as it moves a one-line
-		// body below a `where` clause. An expression body stays (issue #274).
-		"""
+	public Task A_one_line_lambda_block_goes_below_a_parameter_list_the_author_broke() =>
+		Formats(
+			// dotnet format moves the block off the arrow's line, to the statement's indent, as it moves a one-line
+			// body below a `where` clause. An expression body stays (issue #274).
+			"""
 		using System;
 
 		public class C
@@ -1363,7 +1478,7 @@ public class AuthorBreakTests : FormattingTest
 		    private void Use(Action<int, int> a) { }
 		}
 		""",
-		"""
+			"""
 		using System;
 
 		public class C
@@ -1391,11 +1506,13 @@ public class AuthorBreakTests : FormattingTest
 
 		    private void Use(Action<int, int> a) { }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_one_line_lambda_block_stays_on_the_arrow_line_when_lambda_braces_do_not_take_one() => Unchanged(
-		"""
+	public Task A_one_line_lambda_block_stays_on_the_arrow_line_when_lambda_braces_do_not_take_one() =>
+		Unchanged(
+			"""
 		using System;
 
 		public class C {
@@ -1417,13 +1534,15 @@ public class AuthorBreakTests : FormattingTest
 		    private void Use(Action<int, int> a) { }
 		}
 		""",
-		editorConfig: "csharp_new_line_before_open_brace = none");
+			editorConfig: "csharp_new_line_before_open_brace = none"
+		);
 
 	// A closing bracket on a line of its own stays at the column the author gave it, moved as far as the
 	// statement's line moved, as dotnet format leaves it. Curb put it at the statement's indent (issue #324).
 	[Test]
-	public Task A_closing_bracket_on_its_own_line_keeps_its_column() => Formats(
-		"""
+	public Task A_closing_bracket_on_its_own_line_keeps_its_column() =>
+		Formats(
+			"""
 		using System;
 
 		public class C
@@ -1455,7 +1574,7 @@ public class AuthorBreakTests : FormattingTest
 		      private void Call(int x, int y) { }
 		}
 		""",
-		"""
+			"""
 		using System;
 
 		public class C
@@ -1486,14 +1605,16 @@ public class AuthorBreakTests : FormattingTest
 
 		    private void Call(int x, int y) { }
 		}
-		""");
+		"""
+		);
 
 	// A condition the author put below its `(` keeps their column, moved as far as the keyword's line moved, and
 	// its own continuation lines keep their offset from it, in an `if`, `while`, `switch` or `lock` alike.
 	// Curb moved it one level in from the keyword (issue #340).
 	[Test]
-	public Task A_condition_below_its_open_parenthesis_keeps_its_column() => Formats(
-		"""
+	public Task A_condition_below_its_open_parenthesis_keeps_its_column() =>
+		Formats(
+			"""
 		public class C
 		{
 		      public void M(int x, int y)
@@ -1518,7 +1639,7 @@ public class AuthorBreakTests : FormattingTest
 		      }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x, int y)
@@ -1542,13 +1663,15 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	// Where Curb moved the header to a line of its own there is no source line to measure from, and the
 	// condition goes a level in from the keyword, as before.
 	[Test]
-	public Task A_condition_below_the_open_parenthesis_of_a_moved_header_goes_a_level_in() => Formats(
-		"""
+	public Task A_condition_below_the_open_parenthesis_of_a_moved_header_goes_a_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -1558,7 +1681,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(bool a, bool b)
@@ -1570,14 +1693,16 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	// The `using`, `fixed` and `foreach` headers keep a break just inside their parentheses as an `if` does: what
 	// the author put below the `(` keeps their column, moved as far as the keyword's line moved, and a `)` on a
 	// line of its own keeps its column. Curb joined them (issue #346).
 	[Test]
-	public Task A_break_inside_using_fixed_and_foreach_parentheses_is_kept() => Formats(
-		"""
+	public Task A_break_inside_using_fixed_and_foreach_parentheses_is_kept() =>
+		Formats(
+			"""
 		public class C
 		{
 		      public async unsafe void M(int[] xs, System.IDisposable d, System.IAsyncDisposable ad)
@@ -1618,7 +1743,7 @@ public class AuthorBreakTests : FormattingTest
 		      }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public async unsafe void M(int[] xs, System.IDisposable d, System.IAsyncDisposable ad)
@@ -1658,11 +1783,13 @@ public class AuthorBreakTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Using_fixed_and_foreach_headers_are_joined_under_a_width() => Formats(
-		"""
+	public Task Using_fixed_and_foreach_headers_are_joined_under_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public unsafe void M(int[] xs, System.IDisposable d)
@@ -1685,7 +1812,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public unsafe void M(int[] xs, System.IDisposable d)
@@ -1705,14 +1832,16 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// A line the author broke between two declarators, after the comma or before it, keeps their column, moved
 	// as far as the declaration's first line moved, with any comment or blank line they left there. In a field,
 	// an event field, a constant, a local, a `using`, a `for` and a `fixed` alike. Curb joined it (issue #350).
 	[Test]
-	public Task A_declaration_broken_between_its_declarators_keeps_its_lines() => Formats(
-		"""
+	public Task A_declaration_broken_between_its_declarators_keeps_its_lines() =>
+		Formats(
+			"""
 		public class C
 		{
 		      private int _a = 1,
@@ -1753,7 +1882,7 @@ public class AuthorBreakTests : FormattingTest
 		      static int Call(int a, int b) => a;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int _a = 1,
@@ -1793,13 +1922,15 @@ public class AuthorBreakTests : FormattingTest
 
 		    static int Call(int a, int b) => a;
 		}
-		""");
+		"""
+		);
 
 	// Where Curb moved the declaration to a line of its own there is no source line to measure from, and the
 	// next declarator goes a level in, as dotnet format leaves it.
 	[Test]
-	public Task A_declarator_below_a_moved_declaration_goes_a_level_in() => Formats(
-		"""
+	public Task A_declarator_below_a_moved_declaration_goes_a_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -1809,7 +1940,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int x)
@@ -1820,11 +1951,13 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_preserve_single_line_statements = false");
+			editorConfig: "csharp_preserve_single_line_statements = false"
+		);
 
 	[Test]
-	public Task A_declaration_broken_between_its_declarators_is_joined_under_a_width() => Formats(
-		"""
+	public Task A_declaration_broken_between_its_declarators_is_joined_under_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private int _a = 1,
@@ -1842,7 +1975,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int _a = 1, _b = 2;
@@ -1857,15 +1990,17 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 
 	// A `for` header keeps the lines the author broke in it as the other headers do: just inside its
 	// parentheses, next to either semicolon, and next to a comma between initializers or incrementors. Each
 	// keeps its column, moved as far as the keyword's line moved, and `for (;;)` keeps its own spacing.
 	// Curb joined them (issue #355).
 	[Test]
-	public Task A_break_inside_a_for_header_is_kept() => Formats(
-		"""
+	public Task A_break_inside_a_for_header_is_kept() =>
+		Formats(
+			"""
 		public class C
 		{
 		      public void M(int n, int i, int j)
@@ -1923,7 +2058,7 @@ public class AuthorBreakTests : FormattingTest
 		      void M(System.Action a) { }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int n, int i, int j)
@@ -1980,14 +2115,16 @@ public class AuthorBreakTests : FormattingTest
 
 		    void M(System.Action a) { }
 		}
-		""");
+		"""
+		);
 
 	// Where Curb moved the `for` to a line of its own there is no source line to measure from, and what the
 	// author put below its `(` goes a level in, as dotnet format leaves it. The semicolon options still space
 	// the header.
 	[Test]
-	public Task A_break_inside_a_moved_for_header_goes_a_level_in() => Formats(
-		"""
+	public Task A_break_inside_a_moved_for_header_goes_a_level_in() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int n)
@@ -2005,7 +2142,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int n)
@@ -2024,15 +2161,17 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 			csharp_preserve_single_line_statements = false
 			csharp_space_after_semicolon_in_for_statement = false
 			csharp_space_before_semicolon_in_for_statement = true
-			""");
+			"""
+		);
 
 	[Test]
-	public Task A_for_header_is_joined_under_a_width() => Formats(
-		"""
+	public Task A_for_header_is_joined_under_a_width() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int n, int j)
@@ -2054,7 +2193,7 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int n, int j)
@@ -2070,5 +2209,6 @@ public class AuthorBreakTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "max_line_length = 120");
+			editorConfig: "max_line_length = 120"
+		);
 }

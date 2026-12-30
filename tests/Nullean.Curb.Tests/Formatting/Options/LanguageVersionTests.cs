@@ -20,7 +20,8 @@ namespace Nullean.Curb.Tests.Formatting.Options;
 /// </remarks>
 public class LanguageVersionTests
 {
-	private const string EveryRewrite = """
+	private const string EveryRewrite =
+		"""
 		csharp_style_namespace_declarations = file_scoped
 		csharp_style_expression_bodied_methods = true
 		csharp_style_expression_bodied_constructors = true
@@ -31,7 +32,8 @@ public class LanguageVersionTests
 		csharp_style_expression_bodied_indexers = true
 		""";
 
-	private const string Source = """
+	private const string Source =
+		"""
 		namespace Alpha
 		{
 		    public class C
@@ -62,8 +64,10 @@ public class LanguageVersionTests
 	[Test]
 	public async Task Without_a_version_every_rewrite_still_applies()
 	{
-		Format(Source, LanguageVersion.Default).Should().Be(
-			"""
+		Format(Source, LanguageVersion.Default)
+			.Should()
+			.Be(
+				"""
 			namespace Alpha;
 
 			public class C
@@ -79,7 +83,8 @@ public class LanguageVersionTests
 			    public int this[int i] => i;
 			    public static C operator +(C a, C b) => a;
 			}
-			""");
+			"""
+			);
 		await Task.CompletedTask;
 	}
 
@@ -97,8 +102,10 @@ public class LanguageVersionTests
 	public async Task CSharp_9_keeps_the_block_namespace()
 	{
 		// The issue's case is 7.3; 9 is the last version without file-scoped namespaces.
-		Format(Source, LanguageVersion.CSharp9).Should().Be(
-			"""
+		Format(Source, LanguageVersion.CSharp9)
+			.Should()
+			.Be(
+				"""
 			namespace Alpha
 			{
 			    public class C
@@ -115,7 +122,8 @@ public class LanguageVersionTests
 			        public static C operator +(C a, C b) => a;
 			    }
 			}
-			""");
+			"""
+			);
 		await Task.CompletedTask;
 	}
 
@@ -124,8 +132,10 @@ public class LanguageVersionTests
 	{
 		// Methods, operators and get-only properties and indexers; not constructors, accessors, or any
 		// body that only throws, which would need C# 7's throw expression.
-		Format(Source, LanguageVersion.CSharp6).Should().Be(
-			"""
+		Format(Source, LanguageVersion.CSharp6)
+			.Should()
+			.Be(
+				"""
 			namespace Alpha
 			{
 			    public class C
@@ -142,7 +152,8 @@ public class LanguageVersionTests
 			        public static C operator +(C a, C b) => a;
 			    }
 			}
-			""");
+			"""
+			);
 		await Task.CompletedTask;
 	}
 

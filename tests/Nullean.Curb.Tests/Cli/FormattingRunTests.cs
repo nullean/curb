@@ -125,7 +125,14 @@ public class FormattingRunTests
 		// Latin-1: © and é are single bytes that are not valid UTF-8. Decoded leniently they became
 		// U+FFFD, the verifier compared the already-damaged text, and "café" was written back as "caf�".
 		var fs = Repo();
-		byte[] latin1 = [.. Encoding.ASCII.GetBytes("class A {  // "), 0xA9, .. Encoding.ASCII.GetBytes("\n  string S = \"caf"), 0xE9, .. Encoding.ASCII.GetBytes("\"; }")];
+		byte[] latin1 =
+		[
+			.. Encoding.ASCII.GetBytes("class A {  // "),
+			0xA9,
+			.. Encoding.ASCII.GetBytes("\n  string S = \"caf"),
+			0xE9,
+			.. Encoding.ASCII.GetBytes("\"; }")
+		];
 		fs.AddFile($"{Root}/A.cs", new MockFileData(latin1));
 
 		var summary = FormattingRun.Execute(fs, Root, write: true);
@@ -153,8 +160,7 @@ public class FormattingRunTests
 		summary.Changed.Should().Be(1, "the other file in the same run still gets formatted");
 		summary.ExitCode.Should().Be(3);
 		fs.File.ReadAllText($"{Root}/A.cs").Should().Be("class A { }", "the rest of the tree was not aborted");
-		fs.File.ReadAllText($"{Root}/Broken.cs").Should().Be(
-			"class Broken {    }", "a file the write failed for is left exactly as it was found");
+		fs.File.ReadAllText($"{Root}/Broken.cs").Should().Be("class Broken {    }", "a file the write failed for is left exactly as it was found");
 		await Task.CompletedTask;
 	}
 }

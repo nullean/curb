@@ -15,8 +15,9 @@ public class EmptyBlockStyleTests : FormattingTest
 	// ---- together_same_line: the issue's own scenario ---------------------------------------------
 
 	[Test]
-	public Task An_empty_constructor_stays_on_its_signature_line() => Formats(
-		"""
+	public Task An_empty_constructor_stays_on_its_signature_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private C()
@@ -24,21 +25,23 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private C() { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 120
 		csharp_new_line_before_open_brace = all
 		resharper_csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Without_the_key_the_same_input_still_splits() => Formats(
-		"""
+	public Task Without_the_key_the_same_input_still_splits() =>
+		Formats(
+			"""
 		public class C
 		{
 		    private C()
@@ -46,21 +49,23 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private C()
 		    { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 120
 		csharp_new_line_before_open_brace = all
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_empty_control_block_stays_on_its_header_line_too() => Formats(
-		"""
+	public Task An_empty_control_block_stays_on_its_header_line_too() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(bool a)
@@ -71,7 +76,7 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(bool a)
@@ -80,15 +85,17 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 120
 		csharp_new_line_before_open_brace = all
 		resharper_csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_wrapped_signature_still_takes_its_own_line_for_the_pair() => Formats(
-		"""
+	public Task A_wrapped_signature_still_takes_its_own_line_for_the_pair() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Register(int a, int b)
@@ -96,7 +103,7 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Register(
@@ -106,10 +113,11 @@ public class EmptyBlockStyleTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_wrap_parameters_style = chop_always
 		resharper_csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	/// <summary>
 	/// <c>csharp_preserve_single_line_statements = false</c> keeps a statement's body off its header's
@@ -122,8 +130,9 @@ public class EmptyBlockStyleTests : FormattingTest
 	/// <c>together</c>.
 	/// </remarks>
 	[Test]
-	public Task An_empty_statement_body_stays_off_its_header_line_when_statements_are_not_preserved() => Formats(
-		"""
+	public Task An_empty_statement_body_stays_off_its_header_line_when_statements_are_not_preserved() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M(int[] items, bool ready, object gate)
@@ -140,7 +149,7 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M(int[] items, bool ready, object gate)
@@ -164,14 +173,16 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_statements = false
 		csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	[Test]
-	public Task An_empty_try_or_unsafe_block_stays_off_its_keyword_line_too() => Formats(
-		"""
+	public Task An_empty_try_or_unsafe_block_stays_off_its_keyword_line_too() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public unsafe void M()
@@ -181,9 +192,9 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		// The catch and finally keep theirs: dotnet format leaves a clause's empty pair on its line
-		// with the option off, and joining it is what together_same_line asks for.
-		"""
+			// The catch and finally keep theirs: dotnet format leaves a clause's empty pair on its line
+			// with the option off, and joining it is what together_same_line asks for.
+			"""
 		public class C
 		{
 		    public unsafe void M()
@@ -196,14 +207,16 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_statements = false
 		csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_member_body_still_joins_when_statements_are_not_preserved() => Formats(
-		"""
+	public Task A_member_body_still_joins_when_statements_are_not_preserved() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void M()
@@ -211,22 +224,24 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M() { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_statements = false
 		csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	// ---- together: collapses but does not move the brace -------------------------------------------
 
 	[Test]
-	public Task Together_collapses_an_expanded_pair_without_joining_the_header() => Formats(
-		"""
+	public Task Together_collapses_an_expanded_pair_without_joining_the_header() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -234,18 +249,20 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty()
 		    { }
 		}
 		""",
-		editorConfig: "csharp_empty_block_style = together");
+			editorConfig: "csharp_empty_block_style = together"
+		);
 
 	[Test]
-	public Task Together_ignores_preserve_single_line_blocks_being_off() => Formats(
-		"""
+	public Task Together_ignores_preserve_single_line_blocks_being_off() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -253,29 +270,31 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty()
 		    { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_blocks = false
 		csharp_empty_block_style = together
-		""");
+		"""
+		);
 
 	// ---- multiline: forces an empty pair apart, even one preservation would keep joined ------------
 
 	[Test]
-	public Task Multiline_expands_a_pair_the_author_wrote_on_one_line() => Formats(
-		"""
+	public Task Multiline_expands_a_pair_the_author_wrote_on_one_line() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty() { }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -283,13 +302,14 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_empty_block_style = multiline");
+			editorConfig: "csharp_empty_block_style = multiline"
+		);
 
 	// ---- unset leaves every existing rule alone -----------------------------------------------------
 
 	[Test]
-	public Task Unset_leaves_preservation_exactly_as_it_was() => Unchanged(
-		"""
+	public Task Unset_leaves_preservation_exactly_as_it_was() =>
+		Unchanged("""
 		public class C
 		{
 		    public void Empty() { }
@@ -297,8 +317,9 @@ public class EmptyBlockStyleTests : FormattingTest
 		""");
 
 	[Test]
-	public Task All_four_resharper_spellings_are_accepted() => Formats(
-		"""
+	public Task All_four_resharper_spellings_are_accepted() =>
+		Formats(
+			"""
 		public class C
 		{
 		    public void Empty()
@@ -306,13 +327,14 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void Empty() { }
 		}
 		""",
-		editorConfig: "empty_block_style = together_same_line");
+			editorConfig: "empty_block_style = together_same_line"
+		);
 
 	// ---- a // comment after the brace keeps the pair open (issue #183) -------------------------------
 	//
@@ -377,33 +399,35 @@ public class EmptyBlockStyleTests : FormattingTest
 		""";
 
 	[Test]
-	public Task A_comment_after_an_empty_brace_keeps_the_pair_open() =>
-		Formats(CommentAfterTheBrace, CommentAfterTheBraceKept("    void E()\n    {\n    }"));
+	public Task A_comment_after_an_empty_brace_keeps_the_pair_open() => Formats(CommentAfterTheBrace, CommentAfterTheBraceKept("    void E()\n    {\n    }"));
 
 	[Test]
 	public Task A_comment_after_an_empty_brace_keeps_the_pair_open_at_a_width() =>
 		Formats(CommentAfterTheBrace, CommentAfterTheBraceKept("    void E()\n    { }"), editorConfig: "max_line_length = 120");
 
 	[Test]
-	public Task A_comment_after_an_empty_brace_keeps_the_pair_open_under_together_same_line() => Formats(
-		CommentAfterTheBrace,
-		CommentAfterTheBraceKept("    void E() { }"),
-		editorConfig: """
+	public Task A_comment_after_an_empty_brace_keeps_the_pair_open_under_together_same_line() =>
+		Formats(
+			CommentAfterTheBrace,
+			CommentAfterTheBraceKept("    void E() { }"),
+			editorConfig: """
 		max_line_length = 120
 		csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	// Issue #309 keeps a constructor body on its initializer's line whatever csharp_preserve_single_line_blocks
 	// says; an empty one still answers to this key first.
 	[Test]
-	public Task Multiline_opens_an_empty_constructor_body_on_its_initializers_line() => Formats(
-		"""
+	public Task Multiline_opens_an_empty_constructor_body_on_its_initializers_line() =>
+		Formats(
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) { }
 		}
 		""",
-		"""
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x)
@@ -411,16 +435,18 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_preserve_single_line_blocks = false
 		csharp_empty_block_style = multiline
-		""");
+		"""
+		);
 
 	// A trailing comment on the initializer already ends the line; the joined pair then goes below it at the
 	// constructor's column, where dotnet format puts it, not a level in with the initializer (issue #330).
 	[Test]
-	public Task Together_same_line_puts_a_body_after_an_initializers_comment_at_the_members_column() => Formats(
-		"""
+	public Task Together_same_line_puts_a_body_after_an_initializers_comment_at_the_members_column() =>
+		Formats(
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) // note
@@ -438,7 +464,7 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) // note
@@ -453,11 +479,13 @@ public class EmptyBlockStyleTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: "csharp_empty_block_style = together_same_line");
+			editorConfig: "csharp_empty_block_style = together_same_line"
+		);
 
 	[Test]
-	public Task Together_same_line_puts_a_body_after_an_initializers_comment_at_the_members_column_under_a_width() => Formats(
-		"""
+	public Task Together_same_line_puts_a_body_after_an_initializers_comment_at_the_members_column_under_a_width() =>
+		Formats(
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) // note
@@ -471,7 +499,7 @@ public class EmptyBlockStyleTests : FormattingTest
 		    }
 		}
 		""",
-		"""
+			"""
 		public class C : B
 		{
 		    public C(int x) : base(x) // note
@@ -481,10 +509,11 @@ public class EmptyBlockStyleTests : FormattingTest
 		    { }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 120
 		csharp_empty_block_style = together_same_line
-		""");
+		"""
+		);
 
 	// The key lays out empty bodies. A block statement is not one, so every value leaves it as without the
 	// key: kept on one line under csharp_preserve_single_line_blocks. together and together_same_line
@@ -494,14 +523,14 @@ public class EmptyBlockStyleTests : FormattingTest
 		Unchanged(EmptyBlockStatements, editorConfig: "csharp_empty_block_style = together_same_line");
 
 	[Test]
-	public Task An_empty_block_statement_is_not_a_body_under_together() =>
-		Unchanged(EmptyBlockStatements, editorConfig: "csharp_empty_block_style = together");
+	public Task An_empty_block_statement_is_not_a_body_under_together() => Unchanged(EmptyBlockStatements, editorConfig: "csharp_empty_block_style = together");
 
 	[Test]
 	public Task An_empty_block_statement_is_not_a_body_under_multiline() =>
 		Unchanged(EmptyBlockStatements, editorConfig: "csharp_empty_block_style = multiline");
 
-	private const string EmptyBlockStatements = """
+	private const string EmptyBlockStatements =
+		"""
 		public class C
 		{
 		    public void M()

@@ -29,7 +29,8 @@ public class UsingMoveVerificationTests
 		RoundTrip(
 			"global using System.Linq;\nusing System;\n\nnamespace N\n{\n    class C { }\n}\n",
 			"global using System.Linq;\n\nnamespace N;\n\nusing System;\n\nclass C { }\n",
-			out var failure).Should().BeTrue(failure);
+			out var failure
+		).Should().BeTrue(failure);
 		await Task.CompletedTask;
 	}
 
@@ -40,7 +41,8 @@ public class UsingMoveVerificationTests
 		RoundTrip(
 			"global using System.Linq;\nusing System;\n\nnamespace N\n{\n    class C { }\n}\n",
 			"namespace N;\n\nglobal using System.Linq;\nusing System;\n\nclass C { }\n",
-			out var failure).Should().BeFalse();
+			out var failure
+		).Should().BeFalse();
 		failure.Should().Contain("global using");
 		await Task.CompletedTask;
 	}
@@ -51,7 +53,8 @@ public class UsingMoveVerificationTests
 		RoundTrip(
 			"global using System.Linq;\n\nnamespace N\n{\n    class C { }\n}\n",
 			"namespace N\n{\n    global using System.Linq;\n\n    class C { }\n}\n",
-			out _).Should().BeFalse();
+			out _
+		).Should().BeFalse();
 		await Task.CompletedTask;
 	}
 
@@ -59,20 +62,18 @@ public class UsingMoveVerificationTests
 	public async Task A_global_using_sorted_after_one_that_is_not_is_refused()
 	{
 		// CS8915.
-		RoundTrip(
-			"global using System.Linq;\nusing System;\n\nclass C { }\n",
-			"using System;\nglobal using System.Linq;\n\nclass C { }\n",
-			out _).Should().BeFalse();
+		RoundTrip("global using System.Linq;\nusing System;\n\nclass C { }\n", "using System;\nglobal using System.Linq;\n\nclass C { }\n", out _)
+			.Should()
+			.BeFalse();
 		await Task.CompletedTask;
 	}
 
 	[Test]
 	public async Task A_source_already_out_of_order_is_not_blamed_on_the_formatter()
 	{
-		RoundTrip(
-			"using System;\nglobal using System.Linq;\n\nclass C { }\n",
-			"using System;\nglobal using System.Linq;\n\nclass C { }\n",
-			out var failure).Should().BeTrue(failure);
+		RoundTrip("using System;\nglobal using System.Linq;\n\nclass C { }\n", "using System;\nglobal using System.Linq;\n\nclass C { }\n", out var failure)
+			.Should()
+			.BeTrue(failure);
 		await Task.CompletedTask;
 	}
 
@@ -121,8 +122,7 @@ public class UsingMoveVerificationTests
 		// Taken in the region, so a second brace turned into a semicolon later in the file is damage.
 		const string source = "using System;\nnamespace N\n{\n    class C { void M() { } }\n}\n";
 		TextSpan[] region = [TextSpan.FromBounds(0, source.IndexOf('{', StringComparison.Ordinal) + 1)];
-		ContentVerifier.Verify(source, "namespace N;\nusing System;\nclass C { void M() ; } }\n", out _, region, namespaceUnwrapped: true)
-			.Should().BeFalse();
+		ContentVerifier.Verify(source, "namespace N;\nusing System;\nclass C { void M() ; } }\n", out _, region, namespaceUnwrapped: true).Should().BeFalse();
 		await Task.CompletedTask;
 	}
 }

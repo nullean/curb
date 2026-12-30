@@ -18,7 +18,8 @@ namespace Nullean.Curb.Tests.Formatting.Options;
 /// </remarks>
 public class IgnoreSpacingTests : FormattingTest
 {
-	private const string Ragged = """
+	private const string Ragged =
+		"""
 		public class C
 		{
 		    public void M()
@@ -37,11 +38,12 @@ public class IgnoreSpacingTests : FormattingTest
 	// ---- csharp_space_around_binary_operators = ignore --------------------------------------------
 
 	[Test]
-	public Task Ignore_leaves_operator_spacing_exactly_as_written() => Formats(
-		Ragged,
-		// The declarations normalise — that is the other option's business, and it is at its
-		// default — while everything around an operator is reproduced.
-		"""
+	public Task Ignore_leaves_operator_spacing_exactly_as_written() =>
+		Formats(
+			Ragged,
+			// The declarations normalise — that is the other option's business, and it is at its
+			// default — while everything around an operator is reproduced.
+			"""
 		public class C
 		{
 		    public void M()
@@ -56,11 +58,13 @@ public class IgnoreSpacingTests : FormattingTest
 		    private int _field = 3;
 		}
 		""",
-		editorConfig: "csharp_space_around_binary_operators = ignore");
+			editorConfig: "csharp_space_around_binary_operators = ignore"
+		);
 
 	[Test]
-	public Task Ignore_covers_assignment_as_well_as_binary_operators() => Unchanged(
-		"""
+	public Task Ignore_covers_assignment_as_well_as_binary_operators() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -70,11 +74,13 @@ public class IgnoreSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_around_binary_operators = ignore");
+			editorConfig: "csharp_space_around_binary_operators = ignore"
+		);
 
 	[Test]
-	public Task Ignore_beats_the_line_width() => Unchanged(
-		"""
+	public Task Ignore_beats_the_line_width() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -83,19 +89,21 @@ public class IgnoreSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		max_line_length = 40
 		csharp_space_around_binary_operators = ignore
-		""");
+		"""
+		);
 
 	// ---- csharp_space_around_declaration_statements = ignore --------------------------------------
 
 	[Test]
-	public Task Ignore_leaves_a_declaration_exactly_as_written() => Formats(
-		Ragged,
-		// The whole declaration is reproduced, initializer included — so the operators inside
-		// `var b = x   >   1` survive too, while the expression statements normalise.
-		"""
+	public Task Ignore_leaves_a_declaration_exactly_as_written() =>
+		Formats(
+			Ragged,
+			// The whole declaration is reproduced, initializer included — so the operators inside
+			// `var b = x   >   1` survive too, while the expression statements normalise.
+			"""
 		public class C
 		{
 		    public void M()
@@ -110,11 +118,13 @@ public class IgnoreSpacingTests : FormattingTest
 		    private int      _field     =     3;
 		}
 		""",
-		editorConfig: "csharp_space_around_declaration_statements = ignore");
+			editorConfig: "csharp_space_around_declaration_statements = ignore"
+		);
 
 	[Test]
-	public Task An_aligned_column_of_fields_survives() => Unchanged(
-		"""
+	public Task An_aligned_column_of_fields_survives() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    private readonly int    _first  = 1;
@@ -122,16 +132,18 @@ public class IgnoreSpacingTests : FormattingTest
 		    private readonly bool   _third  = true;
 		}
 		""",
-		editorConfig: "csharp_space_around_declaration_statements = ignore");
+			editorConfig: "csharp_space_around_declaration_statements = ignore"
+		);
 
 	// ---- the default is to normalise ---------------------------------------------------------------
 
 	[Test]
 	// Not paired with an explicit `= false` case: that spelling formats identically to leaving the
 	// key unset, so a second case asserting it would prove nothing beyond what this one already does.
-	public Task The_default_matches_false() => Formats(
-		Ragged,
-		"""
+	public Task The_default_matches_false() =>
+		Formats(
+			Ragged,
+			"""
 		public class C
 		{
 		    public void M()
@@ -145,13 +157,15 @@ public class IgnoreSpacingTests : FormattingTest
 
 		    private int _field = 3;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task True_is_not_a_value_this_option_takes() => FallsBackToDefault(
-		Ragged,
-		// Reported and the default kept, rather than guessed at.
-		"""
+	public Task True_is_not_a_value_this_option_takes() =>
+		FallsBackToDefault(
+			Ragged,
+			// Reported and the default kept, rather than guessed at.
+			"""
 		public class C
 		{
 		    public void M()
@@ -166,13 +180,15 @@ public class IgnoreSpacingTests : FormattingTest
 		    private int _field = 3;
 		}
 		""",
-		editorConfig: "csharp_space_around_declaration_statements = true");
+			editorConfig: "csharp_space_around_declaration_statements = true"
+		);
 
 	// ---- the two together ---------------------------------------------------------------------------
 
 	[Test]
-	public Task Both_ignored_leaves_the_whole_method_alone() => Unchanged(
-		"""
+	public Task Both_ignored_leaves_the_whole_method_alone() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -183,14 +199,16 @@ public class IgnoreSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: """
+			editorConfig: """
 		csharp_space_around_binary_operators = ignore
 		csharp_space_around_declaration_statements = ignore
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Ignoring_does_not_stop_the_surrounding_indent_being_fixed() => Formats(
-		"""
+	public Task Ignoring_does_not_stop_the_surrounding_indent_being_fixed() =>
+		Formats(
+			"""
 		public class C
 		{
 		public void M()
@@ -199,7 +217,7 @@ public class IgnoreSpacingTests : FormattingTest
 		}
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    public void M()
@@ -208,5 +226,6 @@ public class IgnoreSpacingTests : FormattingTest
 		    }
 		}
 		""",
-		editorConfig: "csharp_space_around_declaration_statements = ignore");
+			editorConfig: "csharp_space_around_declaration_statements = ignore"
+		);
 }

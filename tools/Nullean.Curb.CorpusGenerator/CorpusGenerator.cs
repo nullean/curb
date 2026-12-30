@@ -257,11 +257,8 @@ public static class CorpusGenerator
 	private static string WithModernExclusion(string project)
 	{
 		var close = project.LastIndexOf("</Project>", StringComparison.Ordinal);
-		return project[..close]
-			+ "\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'netstandard2.0'\">\n"
-			+ "    <Compile Remove=\"" + Domain.ModernFolder + "/**\" />\n"
-			+ "  </ItemGroup>\n"
-			+ project[close..];
+		return project[..close] + "\n  <ItemGroup Condition=\"'$(TargetFramework)' == 'netstandard2.0'\">\n" + "    <Compile Remove=\"" + Domain.ModernFolder +
+			"/**\" />\n" + "  </ItemGroup>\n" + project[close..];
 	}
 
 	private static void WriteProjects(Rng r, Action<string, string> write)
@@ -274,18 +271,20 @@ public static class CorpusGenerator
 		// the same numbers from `r` as before and the rest of the corpus is unchanged.
 		write(
 			"src/Corpus.Abstractions/Corpus.Abstractions.csproj",
-			WithModernExclusion(Scaffold.Project(
-				r,
-				"Microsoft.NET.Sdk",
-				P(
-					("TargetFrameworks", "netstandard2.0;net10.0"),
-					("ImplicitUsings", "disable"),
-					("RootNamespace", "Corpus.Abstractions"),
-					("PackageId", "Corpus.Abstractions"),
-					("Version", "1.2.3")
-				),
-				I(("InternalsVisibleTo", "Corpus.Core", null), ("InternalsVisibleTo", "Corpus.Tests", null))
-			))
+			WithModernExclusion(
+				Scaffold.Project(
+					r,
+					"Microsoft.NET.Sdk",
+					P(
+						("TargetFrameworks", "netstandard2.0;net10.0"),
+						("ImplicitUsings", "disable"),
+						("RootNamespace", "Corpus.Abstractions"),
+						("PackageId", "Corpus.Abstractions"),
+						("Version", "1.2.3")
+					),
+					I(("InternalsVisibleTo", "Corpus.Core", null), ("InternalsVisibleTo", "Corpus.Tests", null))
+				)
+			)
 		);
 
 		write(
@@ -420,8 +419,10 @@ public static class CorpusGenerator
 
 		// Preservation works at every width. The no-width conformance run would refuse an explicit
 		// request for deterministic layout (CURB1007).
-		return !key.Equals("csharp_keep_existing_linebreaks", StringComparison.OrdinalIgnoreCase)
-			|| setting.AsSpan(separator + 1).Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+		return !key.Equals("csharp_keep_existing_linebreaks", StringComparison.OrdinalIgnoreCase) || setting
+			.AsSpan(separator + 1)
+			.Trim()
+			.Equals("true", StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

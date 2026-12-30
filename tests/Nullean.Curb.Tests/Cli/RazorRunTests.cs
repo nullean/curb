@@ -290,7 +290,11 @@ public class RazorRunTests
 
 		var opted = Repo("root = true\n[*]\ncurb_razor_format_code_blocks = true\n");
 		opted.AddFile($"{Root}/A.razor", new MockFileData(Unformatted));
-		FormattingRun.Execute(opted, $"{Root}/A.razor", write: false).NamedDeclined.Should().Be(1, "the key in [*] passes the cheap check but not the explicit one");
+		FormattingRun
+			.Execute(opted, $"{Root}/A.razor", write: false)
+			.NamedDeclined
+			.Should()
+			.Be(1, "the key in [*] passes the cheap check but not the explicit one");
 		await Task.CompletedTask;
 	}
 
@@ -300,8 +304,7 @@ public class RazorRunTests
 		var fs = Repo(OptIn);
 		fs.AddFile($"{Root}/A.razor", new MockFileData(Unformatted));
 
-		var summary = FormattingRun.Execute(
-			fs, Root, write: true, explicitFiles: [$"{Root}/A.cs", $"{Root}/A.razor"], languages: LanguageRegistry.CSharpOnly);
+		var summary = FormattingRun.Execute(fs, Root, write: true, explicitFiles: [$"{Root}/A.cs", $"{Root}/A.razor"], languages: LanguageRegistry.CSharpOnly);
 
 		summary.Files.Should().Be(1);
 		fs.File.ReadAllText($"{Root}/A.razor").Should().Be(Unformatted);

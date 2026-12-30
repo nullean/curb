@@ -12,8 +12,9 @@ namespace Nullean.Curb.Tests.Formatting.Trivia;
 public class SuppressionTests : FormattingTest
 {
 	[Test]
-	public Task A_suppressed_region_keeps_its_alignment() => Unchanged(
-		"""
+	public Task A_suppressed_region_keeps_its_alignment() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0055
@@ -24,11 +25,13 @@ public class SuppressionTests : FormattingTest
 		    };
 		#pragma warning restore IDE0055
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Code_outside_the_region_is_still_formatted() => Formats(
-		"""
+	public Task Code_outside_the_region_is_still_formatted() =>
+		Formats(
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0055
@@ -38,7 +41,7 @@ public class SuppressionTests : FormattingTest
 		        private int    Normalised   =   2;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0055
@@ -47,22 +50,26 @@ public class SuppressionTests : FormattingTest
 
 		    private int Normalised = 2;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_bare_disable_covers_every_rule_including_this_one() => Unchanged(
-		"""
+	public Task A_bare_disable_covers_every_rule_including_this_one() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#pragma warning disable
 		    private int    Kept   =   1;
 		#pragma warning restore
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_pragma_for_another_rule_does_not_suppress_formatting() => Formats(
-		"""
+	public Task A_pragma_for_another_rule_does_not_suppress_formatting() =>
+		Formats(
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0059
@@ -70,30 +77,34 @@ public class SuppressionTests : FormattingTest
 		#pragma warning restore IDE0059
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0059
 		    private int Normalised = 1;
 		#pragma warning restore IDE0059
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_disable_that_is_never_restored_runs_to_the_end_of_the_file() => Unchanged(
-		// What the compiler does with an unrestored pragma, so it is what Curb does too.
-		"""
+	public Task A_disable_that_is_never_restored_runs_to_the_end_of_the_file() =>
+		Unchanged(
+			// What the compiler does with an unrestored pragma, so it is what Curb does too.
+			"""
 		public class C
 		{
 		#pragma warning disable IDE0055
 		    private int    First   =   1;
 		    private int    Second   =   2;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Statements_are_suppressed_as_well_as_members() => Unchanged(
-		"""
+	public Task Statements_are_suppressed_as_well_as_members() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -104,26 +115,30 @@ public class SuppressionTests : FormattingTest
 		#pragma warning restore IDE0055
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task The_format_id_suppresses_like_IDE0055() => Unchanged(
-		// `format` is the id Roslyn's formatter reads, so Format Document and dotnet format whitespace
-		// honour it (issue #403).
-		"""
+	public Task The_format_id_suppresses_like_IDE0055() =>
+		Unchanged(
+			// `format` is the id Roslyn's formatter reads, so Format Document and dotnet format whitespace
+			// honour it (issue #403).
+			"""
 		public class C
 		{
 		#pragma warning disable format
 		    private int    Kept   =   1;
 		#pragma warning restore format
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_region_after_a_blank_line_or_a_comment_still_suppresses() => Formats(
-		// The leading trivia of the first suppressed member starts at the blank line or the comment, so
-		// the member is not "wholly inside" the region if its full span is tested (issue #403).
-		"""
+	public Task A_region_after_a_blank_line_or_a_comment_still_suppresses() =>
+		Formats(
+			// The leading trivia of the first suppressed member starts at the blank line or the comment, so
+			// the member is not "wholly inside" the region if its full span is tested (issue #403).
+			"""
 		public class C
 		{
 		    private int    plain   =   1;
@@ -138,7 +153,7 @@ public class SuppressionTests : FormattingTest
 		#pragma warning restore IDE0055
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int plain = 1;
@@ -152,13 +167,15 @@ public class SuppressionTests : FormattingTest
 		    private int    AfterComment   =   4;
 		#pragma warning restore IDE0055
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_region_that_ends_inside_a_statement_keeps_the_whole_statement() => Unchanged(
-		// Printing works on whole statements, so a region that cuts through one widens to it. The part
-		// outside is already formatted, which keeps the case a fixed point of dotnet format (issue #403).
-		"""
+	public Task A_region_that_ends_inside_a_statement_keeps_the_whole_statement() =>
+		Unchanged(
+			// Printing works on whole statements, so a region that cuts through one widens to it. The part
+			// outside is already formatted, which keeps the case a fixed point of dotnet format (issue #403).
+			"""
 		public class C
 		{
 		    public void M(int a, int b)
@@ -169,11 +186,13 @@ public class SuppressionTests : FormattingTest
 		#pragma warning restore format
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_region_that_starts_inside_a_member_keeps_the_whole_member() => Unchanged(
-		"""
+	public Task A_region_that_starts_inside_a_member_keeps_the_whole_member() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public int M(int a,
@@ -184,20 +203,23 @@ public class SuppressionTests : FormattingTest
 		    }
 		#pragma warning restore format
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_file_with_no_pragma_is_untouched_by_any_of_this() => Formats(
-		"""
+	public Task A_file_with_no_pragma_is_untouched_by_any_of_this() =>
+		Formats(
+			"""
 		public class C
 		{
 		        private int    X   =   1;
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		    private int X = 1;
 		}
-		""");
+		"""
+		);
 }

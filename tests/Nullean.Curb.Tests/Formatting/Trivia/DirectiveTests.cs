@@ -12,8 +12,8 @@ namespace Nullean.Curb.Tests.Formatting.Trivia;
 public class DirectiveTests : FormattingTest
 {
 	[Test]
-	public Task Conditional_around_a_using_directive() => Unchanged(
-		"""
+	public Task Conditional_around_a_using_directive() =>
+		Unchanged("""
 		using System;
 		#if DEBUG
 		using System.Diagnostics;
@@ -22,8 +22,9 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Conditional_directives_sit_at_column_zero_inside_indented_code() => Unchanged(
-		"""
+	public Task Conditional_directives_sit_at_column_zero_inside_indented_code() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -35,26 +36,30 @@ public class DirectiveTests : FormattingTest
 		        Last();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task A_directive_never_ends_up_on_the_previous_line() => Formats(
-		"""
+	public Task A_directive_never_ends_up_on_the_previous_line() =>
+		Formats(
+			"""
 		using System;
 		#if DEBUG
 		using System.Diagnostics;
 		#endif
 		""",
-		"""
+			"""
 		using System;
 		#if DEBUG
 		using System.Diagnostics;
 		#endif
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Else_branch() => Unchanged(
-		"""
+	public Task Else_branch() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#if DEBUG
@@ -63,11 +68,13 @@ public class DirectiveTests : FormattingTest
 		    public int Value = 2;
 		#endif
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Elif_branch() => Unchanged(
-		"""
+	public Task Elif_branch() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#if FIRST
@@ -78,11 +85,12 @@ public class DirectiveTests : FormattingTest
 		    public int Value = 3;
 		#endif
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nested_conditionals() => Unchanged(
-		"""
+	public Task Nested_conditionals() =>
+		Unchanged("""
 		public class C
 		{
 		#if OUTER
@@ -94,8 +102,9 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Disabled_code_keeps_its_own_indentation() => Unchanged(
-		"""
+	public Task Disabled_code_keeps_its_own_indentation() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -106,11 +115,13 @@ public class DirectiveTests : FormattingTest
 		        Call();
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Disabled_code_is_not_reformatted() => Unchanged(
-		"""
+	public Task Disabled_code_is_not_reformatted() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#if NEVER_DEFINED
@@ -118,22 +129,25 @@ public class DirectiveTests : FormattingTest
 		#endif
 		    public int Value;
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Pragma_warning_disable_and_restore() => Unchanged(
-		"""
+	public Task Pragma_warning_disable_and_restore() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		#pragma warning disable CS0168
 		    public int Value;
 		#pragma warning restore CS0168
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Nullable_directive() => Unchanged(
-		"""
+	public Task Nullable_directive() =>
+		Unchanged("""
 		#nullable enable
 		using System;
 
@@ -144,16 +158,15 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Define_and_undef_at_the_top_of_a_file() => Unchanged(
-		"""
+	public Task Define_and_undef_at_the_top_of_a_file() => Unchanged("""
 		#define FEATURE
 		#undef OTHER
 		using System;
 		""");
 
 	[Test]
-	public Task Line_directive() => Unchanged(
-		"""
+	public Task Line_directive() =>
+		Unchanged("""
 		public class C
 		{
 		#line 42 "Other.cs"
@@ -163,8 +176,8 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Directive_immediately_before_a_type() => Unchanged(
-		"""
+	public Task Directive_immediately_before_a_type() =>
+		Unchanged("""
 		using System;
 
 		#if DEBUG
@@ -176,8 +189,9 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Directive_wrapping_an_entire_method_body() => Unchanged(
-		"""
+	public Task Directive_wrapping_an_entire_method_body() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M()
@@ -187,19 +201,19 @@ public class DirectiveTests : FormattingTest
 		#endif
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Directive_as_the_last_thing_in_a_file() => Unchanged(
-		"""
+	public Task Directive_as_the_last_thing_in_a_file() => Unchanged("""
 		using System;
 		#if DEBUG
 		#endif
 		""");
 
 	[Test]
-	public Task Directive_between_members() => Unchanged(
-		"""
+	public Task Directive_between_members() =>
+		Unchanged("""
 		public class C
 		{
 		    public int First;
@@ -211,8 +225,8 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_comment_above_a_directive() => Unchanged(
-		"""
+	public Task A_comment_above_a_directive() =>
+		Unchanged("""
 		using System;
 
 		// only in debug builds
@@ -222,8 +236,9 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task A_directive_inside_a_switch() => Unchanged(
-		"""
+	public Task A_directive_inside_a_switch() =>
+		Unchanged(
+			"""
 		public class C
 		{
 		    public void M(int value)
@@ -241,11 +256,12 @@ public class DirectiveTests : FormattingTest
 		        }
 		    }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Error_directive_in_a_false_branch() => Unchanged(
-		"""
+	public Task Error_directive_in_a_false_branch() =>
+		Unchanged("""
 		public class C
 		{
 		#if NEVER_DEFINED
@@ -258,8 +274,9 @@ public class DirectiveTests : FormattingTest
 	// An active #error reports CS1029, which says the author asked the compiler to stop, not that the
 	// parse went wrong. dotnet format formats the file around it, and so does Curb (issue #26).
 	[Test]
-	public Task Active_error_directive_is_formatted_rather_than_refused() => Formats(
-		"""
+	public Task Active_error_directive_is_formatted_rather_than_refused() =>
+		Formats(
+			"""
 		public class C
 		{
 		#error not supported
@@ -267,18 +284,18 @@ public class DirectiveTests : FormattingTest
 		  public   void M( ) { }
 		}
 		""",
-		"""
+			"""
 		public class C
 		{
 		#error not supported
 		    public int Value;
 		    public void M() { }
 		}
-		""");
+		"""
+		);
 
 	[Test]
-	public Task Warning_directive() => Unchanged(
-		"""
+	public Task Warning_directive() => Unchanged("""
 		public class C
 		{
 		#warning this is temporary
@@ -287,10 +304,11 @@ public class DirectiveTests : FormattingTest
 		""");
 
 	[Test]
-	public Task Blank_line_closing_a_false_branch_is_kept() => Unchanged(
-		// Disabled text is emitted with its trailing line endings trimmed, and the blank line they
-		// carried used to be dropped in front of the directive that follows.
-		"""
+	public Task Blank_line_closing_a_false_branch_is_kept() =>
+		Unchanged(
+			// Disabled text is emitted with its trailing line endings trimmed, and the blank line they
+			// carried used to be dropped in front of the directive that follows.
+			"""
 		public class C
 		{
 		    public void M()
@@ -303,5 +321,6 @@ public class DirectiveTests : FormattingTest
 		#endif
 		    }
 		}
-		""");
+		"""
+		);
 }

@@ -18,17 +18,9 @@ public class CorpusGeneratorTests
 
 	private static readonly (string TestCase, string Source, string Settings)[] Cases =
 	[
-		(
-			"SpacingTests.Binary_operators",
-			"class C { int M(int a,int b) => a+b; }",
-			"csharp_space_around_binary_operators = before_and_after\ncsharp_keep_existing_linebreaks = false"
-		),
+		("SpacingTests.Binary_operators", "class C { int M(int a,int b) => a+b; }", "csharp_space_around_binary_operators = before_and_after\ncsharp_keep_existing_linebreaks = false"),
 		("BraceTests.Allman", "class C\n{\n    void M() { if (true) { } }\n}", ""),
-		(
-			"BraceTests.Allman",
-			"namespace N { class D { void M() { } } }",
-			"csharp_new_line_before_open_brace = none\ncsharp_keep_existing_linebreaks = true"
-		),
+		("BraceTests.Allman", "namespace N { class D { void M() { } } }", "csharp_new_line_before_open_brace = none\ncsharp_keep_existing_linebreaks = true"),
 		("CommentTests.Trailing", "class E\n{\n    int x; // the x\n}", ""),
 	];
 

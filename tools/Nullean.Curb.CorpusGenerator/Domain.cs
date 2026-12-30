@@ -259,7 +259,8 @@ internal static class Domain
 	/// </summary>
 	public static IEnumerable<(string Name, string Source)> ModernFiles()
 	{
-		yield return (ModernFolder + "/Counter.cs", """
+		yield return (ModernFolder +
+			"/Counter.cs", """
 			using System;
 			using System.Collections.Generic;
 
@@ -294,7 +295,8 @@ internal static class Domain
 	/// wrote code that does not compile; snippets cover <c>csharp_using_directive_placement</c> itself, this keeps
 	/// the shape in the built solution. Corpus.Core only, which targets net10.0.
 	/// </remarks>
-	public const string GlobalUsings = """
+	public const string GlobalUsings =
+		"""
 		global using System.Collections.Concurrent;
 		global using System.Globalization;
 		global using static System.StringComparison;

@@ -28,7 +28,8 @@ public class FantomasToolTests
 
 	private const string OtherTools = """{ "version": 1, "isRoot": false, "tools": { "minver-cli": { "version": "7.0.0", "commands": ["minver"] } } }""";
 
-	private const string RootWithoutFantomas = """{ "version": 1, "isRoot": true, "tools": { "minver-cli": { "version": "7.0.0", "commands": ["minver"] } } }""";
+	private const string RootWithoutFantomas =
+		"""{ "version": 1, "isRoot": true, "tools": { "minver-cli": { "version": "7.0.0", "commands": ["minver"] } } }""";
 
 	[Test]
 	public async Task A_manifest_at_the_root_is_found_from_a_nested_folder()
@@ -143,8 +144,12 @@ public class FantomasToolTests
 		var fs = new MockFileSystem();
 		const string dll = "/somewhere/fantomas.dll";
 		fs.AddFile(dll, new MockFileData(""));
-		fs.AddFile($"{Home}/.dotnet/toolResolverCache/1/fantomas", new MockFileData(
-			$"[{{\"Version\":\"9.0.0\",\"PathToExecutable\":\"/nine/fantomas.dll\"}},{{\"Version\":\"8.1.0\",\"PathToExecutable\":\"{dll}\"}}]"));
+		fs.AddFile(
+			$"{Home}/.dotnet/toolResolverCache/1/fantomas",
+			new MockFileData(
+				$"[{{\"Version\":\"9.0.0\",\"PathToExecutable\":\"/nine/fantomas.dll\"}},{{\"Version\":\"8.1.0\",\"PathToExecutable\":\"{dll}\"}}]"
+			)
+		);
 
 		var tool = Resolver(fs).Resolve(Pinned()).Tool;
 
@@ -193,7 +198,10 @@ public class FantomasToolTests
 	public async Task A_version_2_package_points_at_its_any_runtime_package()
 	{
 		var fs = new MockFileSystem();
-		fs.AddFile($"{Home}/.nuget/packages/fantomas/9.0.0-alpha-002/tools/any/any/DotnetToolSettings.xml", new MockFileData("""
+		fs.AddFile(
+			$"{Home}/.nuget/packages/fantomas/9.0.0-alpha-002/tools/any/any/DotnetToolSettings.xml",
+			new MockFileData(
+				"""
 			<?xml version="1.0" encoding="utf-8"?>
 			<DotNetCliTool Version="2">
 			  <Commands><Command Name="fantomas" /></Commands>
@@ -202,7 +210,9 @@ public class FantomasToolTests
 			    <RuntimeIdentifierPackage RuntimeIdentifier="any" Id="fantomas.any" />
 			  </RuntimeIdentifierPackages>
 			</DotNetCliTool>
-			"""));
+			"""
+			)
+		);
 		AddVersion1(fs, $"{Home}/.nuget/packages/fantomas.any/9.0.0-alpha-002/tools/net10.0/any");
 
 		var tool = Resolver(fs).Resolve(Pinned("9.0.0-alpha-002")).Tool;
@@ -215,8 +225,12 @@ public class FantomasToolTests
 	public async Task A_package_curb_cannot_read_is_left_to_dotnet_tool_run()
 	{
 		var fs = new MockFileSystem();
-		fs.AddFile($"{Home}/.nuget/packages/fantomas/8.1.0/tools/net10.0/any/DotnetToolSettings.xml", new MockFileData(
-			"""<DotNetCliTool Version="1"><Commands><Command Name="fantomas" EntryPoint="fantomas" Runner="executable" /></Commands></DotNetCliTool>"""));
+		fs.AddFile(
+			$"{Home}/.nuget/packages/fantomas/8.1.0/tools/net10.0/any/DotnetToolSettings.xml",
+			new MockFileData(
+				"""<DotNetCliTool Version="1"><Commands><Command Name="fantomas" EntryPoint="fantomas" Runner="executable" /></Commands></DotNetCliTool>"""
+			)
+		);
 
 		var tool = Resolver(fs).Resolve(Pinned()).Tool;
 
@@ -331,8 +345,10 @@ public class FantomasToolTests
 	public async Task Errors_are_shortened_to_their_first_diagnostic_without_the_path()
 	{
 		const string path = "/repo/A.fs";
-		FantomasRunner.DescribeError($"{path} could not be parsed by Fantomas:\n\n{path}(1,9): error FS0583: Unmatched '('\n\n1 | let z = (\n", path)
-			.Should().Be("(1,9): error FS0583: Unmatched '('");
+		FantomasRunner
+			.DescribeError($"{path} could not be parsed by Fantomas:\n\n{path}(1,9): error FS0583: Unmatched '('\n\n1 | let z = (\n", path)
+			.Should()
+			.Be("(1,9): error FS0583: Unmatched '('");
 		FantomasRunner.DescribeError("something odd\nmore", path).Should().Be("something odd");
 		FantomasRunner.DescribeError(null, path).Should().Be("Fantomas gave no reason");
 		await Task.CompletedTask;
@@ -340,8 +356,12 @@ public class FantomasToolTests
 
 	private static void AddVersion1(MockFileSystem fs, string folder)
 	{
-		fs.AddFile($"{folder}/DotnetToolSettings.xml", new MockFileData(
-			"""<DotNetCliTool Version="1"><Commands><Command Name="fantomas" EntryPoint="fantomas.dll" Runner="dotnet" /></Commands></DotNetCliTool>"""));
+		fs.AddFile(
+			$"{folder}/DotnetToolSettings.xml",
+			new MockFileData(
+				"""<DotNetCliTool Version="1"><Commands><Command Name="fantomas" EntryPoint="fantomas.dll" Runner="dotnet" /></Commands></DotNetCliTool>"""
+			)
+		);
 		fs.AddFile($"{folder}/fantomas.dll", new MockFileData(""));
 	}
 }

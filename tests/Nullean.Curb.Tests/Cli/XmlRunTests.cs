@@ -177,9 +177,13 @@ public class XmlRunTests
 	public async Task Core_keys_from_star_sections_do_not_reach_xml()
 	{
 		var fs = new MockFileSystem();
-		fs.AddFile($"{Root}/.editorconfig", new MockFileData(
-			"root = true\n[*]\nindent_size = 4\nindent_style = tab\nmax_line_length = 20\nend_of_line = crlf\ninsert_final_newline = true\n"
-			+ "trim_trailing_whitespace = true\ncharset = utf-8-bom\nxml_max_blank_lines_between_tags = 0\n[*.*]\nindent_size = 8\n[**]\ntab_width = 3\n"));
+		fs.AddFile(
+			$"{Root}/.editorconfig",
+			new MockFileData(
+				"root = true\n[*]\nindent_size = 4\nindent_style = tab\nmax_line_length = 20\nend_of_line = crlf\ninsert_final_newline = true\n" +
+					"trim_trailing_whitespace = true\ncharset = utf-8-bom\nxml_max_blank_lines_between_tags = 0\n[*.*]\nindent_size = 8\n[**]\ntab_width = 3\n"
+			)
+		);
 		fs.AddFile($"{Root}/A.csproj", new MockFileData(""));
 
 		var options = XmlOptionsBinder.Bind(new CurbEditorConfig(fs), $"{Root}/A.csproj");
@@ -247,7 +251,14 @@ public class XmlRunTests
 	public async Task A_project_file_that_is_not_utf8_is_left_byte_for_byte()
 	{
 		var fs = Repo();
-		byte[] latin1 = [.. Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"windows-1252\"?>\n<Project>\n<PropertyGroup>\n<Copyright>"), 0xA9, .. Encoding.ASCII.GetBytes(" Ma"), 0xEF, .. Encoding.ASCII.GetBytes("s</Copyright>\n</PropertyGroup>\n</Project>\n")];
+		byte[] latin1 =
+		[
+			.. Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"windows-1252\"?>\n<Project>\n<PropertyGroup>\n<Copyright>"),
+			0xA9,
+			.. Encoding.ASCII.GetBytes(" Ma"),
+			0xEF,
+			.. Encoding.ASCII.GetBytes("s</Copyright>\n</PropertyGroup>\n</Project>\n")
+		];
 		fs.AddFile($"{Root}/A.csproj", new MockFileData(latin1));
 		byte[] ascii = Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"windows-1252\"?>\n<Project>\n<PropertyGroup />\n</Project>\n");
 		fs.AddFile($"{Root}/B.csproj", new MockFileData(ascii));
@@ -269,8 +280,12 @@ public class XmlRunTests
 	public async Task Matching_every_section_reproduces_the_parser()
 	{
 		var fs = new MockFileSystem();
-		fs.AddFile($"{Root}/.editorconfig", new MockFileData(
-			"root = true\n[*]\nindent_size = 4\n[*.{csproj,props}]\nindent_size = 2\nx = root\n[src/**]\ny = src\n[**/Directory.*.props]\nz = dir\n[*.cs]\nw = cs\n"));
+		fs.AddFile(
+			$"{Root}/.editorconfig",
+			new MockFileData(
+				"root = true\n[*]\nindent_size = 4\n[*.{csproj,props}]\nindent_size = 2\nx = root\n[src/**]\ny = src\n[**/Directory.*.props]\nz = dir\n[*.cs]\nw = cs\n"
+			)
+		);
 		fs.AddFile($"{Root}/src/.editorconfig", new MockFileData("[*.csproj]\nx = src\n[{A,B}.props]\nv = ab\n[*]\ny = star\n"));
 		var editorConfig = new CurbEditorConfig(fs);
 

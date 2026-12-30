@@ -46,7 +46,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Readonly_is_added_after_the_accessibility()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -73,7 +74,8 @@ public class ModifierRulesTests
 		// Roslyn's order is `static` then `readonly` then `unsafe`. Appending to the modifier list would
 		// give `private unsafe readonly`, which compiles and is then reported by IDE0036 — fixing one rule
 		// by breaking another.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -96,7 +98,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Readonly_lands_after_an_attribute_not_before_it()
 	{
-		const string source = """
+		const string source =
+			"""
 			using System;
 
 			namespace N;
@@ -112,8 +115,7 @@ public class ModifierRulesTests
 		var result = Clean(source, At("IDE0044", source, "_name ="));
 
 		result.Applied.Should().Be(1);
-		result.Text.Should().Contain("[Obsolete]\n\treadonly string _name",
-			"writing the keyword before the attribute would not compile");
+		result.Text.Should().Contain("[Obsolete]\n\treadonly string _name", "writing the keyword before the attribute would not compile");
 
 		await Task.CompletedTask;
 	}
@@ -122,7 +124,8 @@ public class ModifierRulesTests
 	public async Task Start_alone_is_enough_for_readonly()
 	{
 		// No end position, which is all MSBuild's console output carries.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -142,7 +145,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task A_field_that_is_already_readonly_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -165,7 +169,8 @@ public class ModifierRulesTests
 	{
 		// `int a, b;` is one declaration and two fields. readonly would apply to both, and the compiler
 		// only said one of them qualifies.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -188,7 +193,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task A_position_naming_something_that_is_not_a_field_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -211,7 +217,8 @@ public class ModifierRulesTests
 	{
 		// What a stale log looks like: the position still lands on an identifier, but one inside a body
 		// rather than a member's name. Without this gate the modifier would go on whatever encloses it.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -236,7 +243,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task A_type_member_gets_private()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -279,7 +287,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task An_interface_member_gets_public()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public interface IWidget
@@ -300,7 +309,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Accessibility_goes_first_in_the_modifier_list()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -321,7 +331,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task A_declaration_that_already_states_its_accessibility_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -344,7 +355,8 @@ public class ModifierRulesTests
 	{
 		// The other part may carry the accessibility, and two would not compile. Deciding it needs the
 		// whole type, which is more than this rule is allowed to know.
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public partial class Widget
@@ -386,7 +398,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task An_explicit_interface_implementation_is_refused()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public interface IWidget
@@ -414,7 +427,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Both_rules_on_the_same_field_apply_together()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -429,8 +443,7 @@ public class ModifierRulesTests
 		var result = Clean(source, At("IDE0040", source, "_name;"), At("IDE0044", source, "_name;"));
 
 		result.Applied.Should().Be(2);
-		result.Text.Should().Contain("private readonly string _name;",
-			"accessibility sorts first and readonly after it, so the two insertions do not fight");
+		result.Text.Should().Contain("private readonly string _name;", "accessibility sorts first and readonly after it, so the two insertions do not fight");
 
 		await Task.CompletedTask;
 	}
@@ -438,7 +451,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Cleaning_the_output_again_changes_nothing()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -470,7 +484,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Readonly_reported_twice_at_one_field_is_inserted_once()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -495,7 +510,8 @@ public class ModifierRulesTests
 	[Test]
 	public async Task Accessibility_reported_twice_at_one_member_is_inserted_once()
 	{
-		const string source = """
+		const string source =
+			"""
 			namespace N;
 
 			public sealed class Widget
@@ -508,7 +524,12 @@ public class ModifierRulesTests
 			""";
 
 		var result = Clean(
-			source, At("IDE0040", source, "_name;"), At("IDE0044", source, "_name;"), At("IDE0040", source, "_name;"), At("IDE0044", source, "_name;"));
+			source,
+			At("IDE0040", source, "_name;"),
+			At("IDE0044", source, "_name;"),
+			At("IDE0040", source, "_name;"),
+			At("IDE0044", source, "_name;")
+		);
 
 		result.Status.Should().Be(CleanupStatus.Cleaned);
 		result.Text.Should().Contain("\tprivate readonly string _name;");

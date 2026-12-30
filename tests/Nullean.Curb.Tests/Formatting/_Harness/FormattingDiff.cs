@@ -69,6 +69,5 @@ internal static class FormattingDiff
 			report.Append("  ").AppendLine(Visible(line));
 	}
 
-	private static string Visible(string line) =>
-		line.Replace(" ", Space, StringComparison.Ordinal).Replace("\t", Tab, StringComparison.Ordinal);
+	private static string Visible(string line) => line.Replace(" ", Space, StringComparison.Ordinal).Replace("\t", Tab, StringComparison.Ordinal);
 }

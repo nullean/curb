@@ -50,9 +50,10 @@ public class TargetAgreementTests
 		verdict.Agreed[Widget].Should().ContainSingle().Which.RuleId.Should().Be("IDE0044");
 		var declined = verdict.Declined.Should().ContainSingle().Subject;
 		declined.Diagnostic.RuleId.Should().Be("IDE0005");
-		declined.Reason.Should().Be(
-			"IDE0005: reported for net10.0 but not for netstandard2.0, which compiles this file too, "
-			+ "so fixing it could break that build");
+		declined
+			.Reason
+			.Should()
+			.Be("IDE0005: reported for net10.0 but not for netstandard2.0, which compiles this file too, " + "so fixing it could break that build");
 
 		await Task.CompletedTask;
 	}

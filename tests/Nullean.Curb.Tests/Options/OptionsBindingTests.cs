@@ -30,15 +30,15 @@ public class OptionsBindingTests
 		options.UseTabs.Should().BeFalse();
 		options.InsertFinalNewLine.Should().BeTrue();
 		options.TrimTrailingWhitespace.Should().BeTrue();
-		options.MaxLineLength.Should().Be(FormatOptions.Off,
-			"reflow is opt-in so Curb is a no-op on an IDE0055-clean repository");
+		options.MaxLineLength.Should().Be(FormatOptions.Off, "reflow is opt-in so Curb is a no-op on an IDE0055-clean repository");
 		await Task.CompletedTask;
 	}
 
 	[Test]
 	public async Task Binds_the_core_keys()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
@@ -48,7 +48,9 @@ public class OptionsBindingTests
 			end_of_line = crlf
 			insert_final_newline = false
 			trim_trailing_whitespace = false
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		options.UseTabs.Should().BeTrue();
 		options.IndentSize.Should().Be(2);
@@ -85,8 +87,7 @@ public class OptionsBindingTests
 		var options = Bind("root = true\n\n[*.cs]\nindent_style = spaces\n", out var diagnostics);
 
 		options.UseTabs.Should().BeFalse("the default survives");
-		diagnostics.Should().ContainSingle()
-			.Which.Id.Should().Be("CURB1001");
+		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1001");
 		diagnostics[0].Message.Should().Contain("'spaces'").And.Contain("tab or space");
 		await Task.CompletedTask;
 	}
@@ -97,10 +98,7 @@ public class OptionsBindingTests
 		// CURB1003 — "Curb knows this key but does not act on it yet" — has nothing left to report.
 		// The diagnostic stays wired up for whenever Microsoft adds an option and the catalog grows
 		// ahead of the printers; this asserts the gap is currently empty rather than untested.
-		var outstanding = OptionCatalog.FormattingKeys
-			.Where(key => !OptionCatalog.IsImplemented(key))
-			.Order(StringComparer.Ordinal)
-			.ToArray();
+		var outstanding = OptionCatalog.FormattingKeys.Where(key => !OptionCatalog.IsImplemented(key)).Order(StringComparer.Ordinal).ToArray();
 
 		outstanding.Should().BeEmpty();
 		await Task.CompletedTask;
@@ -122,7 +120,8 @@ public class OptionsBindingTests
 		// The csharp_* namespace is shared with ReSharper and Rider. These are real keys taken from
 		// a real repository's .editorconfig; warning about them would fire nearly everywhere and
 		// would be wrong.
-		Bind("""
+		Bind(
+			"""
 			root = true
 
 			[*.cs]
@@ -132,7 +131,9 @@ public class OptionsBindingTests
 			csharp_preferred_modifier_order = public, private, protected
 			csharp_max_initializer_elements_on_line = 5
 			csharp_place_simple_initializer_on_single_line = true
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty("those belong to ReSharper, not to Curb");
 		await Task.CompletedTask;
@@ -145,12 +146,15 @@ public class OptionsBindingTests
 		// the mode this configuration asked for. Forcing an initializer to wrap moves what is nested
 		// inside it, and preservation mode has other rules reading that nesting's indentation from the
 		// source — 140 corpus files stopped settling. Saying which mode it needs is the useful answer.
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_object_and_collection_initializer_style = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
 		diagnostics[0].Message.Should().Contain("csharp_keep_existing_linebreaks = false");
@@ -161,14 +165,17 @@ public class OptionsBindingTests
 	[Test]
 	public async Task The_same_wrap_style_binds_under_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_arguments_style = chop_always
 			csharp_wrap_object_and_collection_initializer_style = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.KeepExistingLinebreaks.Should().BeFalse("a width was asked for, so layout is deterministic");
@@ -183,12 +190,15 @@ public class OptionsBindingTests
 		// The same risk as csharp_wrap_object_and_collection_initializer_style above: forcing every
 		// operand onto its own line moves indentation preservation mode's rules would otherwise read
 		// from the source.
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_chained_binary_expressions = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
 		diagnostics[0].Message.Should().Contain("csharp_keep_existing_linebreaks = false");
@@ -199,13 +209,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task The_binary_chop_style_binds_under_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_chained_binary_expressions = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.WrapChainedBinaryExpressions.Should().Be(WrapStyle.ChopAlways);
@@ -215,13 +228,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Chop_if_long_binds_for_chained_method_calls()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_chained_method_calls = chop_if_long
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.WrapChainedMethodCalls.Should().Be(WrapStyle.ChopIfLong);
@@ -231,12 +247,15 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Chop_always_needs_deterministic_layout_for_chained_method_calls()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_chained_method_calls = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
 		options.WrapChainedMethodCalls.Should().BeNull("the value was dropped, not applied");
@@ -246,13 +265,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Chop_always_binds_for_chained_method_calls_under_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_chained_method_calls = chop_always
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.WrapChainedMethodCalls.Should().Be(WrapStyle.ChopAlways);
@@ -262,13 +284,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Wrap_if_long_is_not_accepted_for_chained_method_calls()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_chained_method_calls = wrap_if_long
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1001");
 		options.WrapChainedMethodCalls.Should().BeNull();
@@ -278,12 +303,15 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Max_chained_method_calls_on_line_needs_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_max_chained_method_calls_on_line = 2
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
 		diagnostics[0].Message.Should().Contain("csharp_keep_existing_linebreaks = false");
@@ -294,13 +322,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Max_chained_method_calls_on_line_binds_under_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_max_chained_method_calls_on_line = 2
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.MaxChainedMethodCallsOnLine.Should().Be(2);
@@ -312,7 +343,8 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Wrap_if_long_binds_under_deterministic_layout()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
@@ -320,7 +352,9 @@ public class OptionsBindingTests
 			csharp_wrap_parameters_style = wrap_if_long
 			csharp_wrap_arguments_style = wrap_if_long
 			csharp_wrap_chained_binary_expressions = wrap_if_long
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.WrapParametersStyle.Should().Be(WrapStyle.WrapIfLong);
@@ -332,13 +366,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Wrap_if_long_needs_deterministic_layout_on_the_two_keys_already_restricted_there()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_arguments_style = wrap_if_long
 			csharp_wrap_chained_binary_expressions = wrap_if_long
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().HaveCount(2).And.OnlyContain(d => d.Id == "CURB1005");
 		options.WrapArgumentsStyle.Should().BeNull();
@@ -353,13 +390,16 @@ public class OptionsBindingTests
 		// unconditionally, so a packed layout is never a fixed point of it — unlike parameters,
 		// arguments and chained binary expressions, which carry no such rule from dotnet format. This
 		// is refused outright rather than merely gated to deterministic layout, in either mode.
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_object_and_collection_initializer_style = wrap_if_long
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1001");
 		diagnostics[0].Message.Should().Contain("chop_always or chop_if_long");
@@ -374,22 +414,28 @@ public class OptionsBindingTests
 		// the layout being decided and is safe in preservation mode, but wrap_if_long forces a break by
 		// measuring width the same way chop_always does for arguments and initializers, so it alone
 		// needs the restriction those two keys apply to themselves as a whole.
-		var chopAlways = Bind("""
+		var chopAlways = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_parameters_style = chop_always
-			""", out var chopDiagnostics);
+			""",
+			out var chopDiagnostics
+		);
 
 		chopAlways.WrapParametersStyle.Should().Be(WrapStyle.ChopAlways);
 		chopDiagnostics.Should().BeEmpty();
 
-		var wrapIfLong = Bind("""
+		var wrapIfLong = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_parameters_style = wrap_if_long
-			""", out var wrapDiagnostics);
+			""",
+			out var wrapDiagnostics
+		);
 
 		wrapDiagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1005");
 		wrapDiagnostics[0].Message.Should().Contain("csharp_keep_existing_linebreaks = false");
@@ -435,13 +481,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task An_explicit_true_opts_back_out_of_it()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_keep_existing_linebreaks = true
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.KeepExistingLinebreaksOption.Should().BeTrue();
@@ -476,21 +525,27 @@ public class OptionsBindingTests
 	[Test]
 	public async Task A_deterministic_only_key_sees_the_width_whichever_order_it_is_written_in()
 	{
-		var before = Bind("""
+		var before = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			csharp_wrap_arguments_style = chop_always
 			max_line_length = 120
-			""", out var beforeDiagnostics);
+			""",
+			out var beforeDiagnostics
+		);
 
-		var after = Bind("""
+		var after = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_wrap_arguments_style = chop_always
-			""", out var afterDiagnostics);
+			""",
+			out var afterDiagnostics
+		);
 
 		beforeDiagnostics.Should().BeEmpty();
 		afterDiagnostics.Should().BeEmpty();
@@ -511,13 +566,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task An_attribute_placement_dotnet_format_would_undo_is_refused()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_place_method_attribute_on_same_line = true
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1006");
 		diagnostics[0].Message.Should().Contain("if_owner_is_single_line");
@@ -529,13 +587,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task The_conditional_attribute_placement_binds_and_asks_for_a_member_group()
 	{
-		var options = Bind("""
+		var options = Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_place_property_attribute_on_same_line = if_owner_is_single_line
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty();
 		options.PlacePropertyAttributeOnSameLine.Should().Be(AttributePlacement.IfOwnerIsSingleLine);
@@ -547,13 +608,16 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Preservation_keys_report_that_deterministic_layout_ignores_them()
 	{
-		Bind("""
+		Bind(
+			"""
 			root = true
 
 			[*.cs]
 			max_line_length = 120
 			csharp_preserve_single_line_blocks = true
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().ContainSingle().Which.Id.Should().Be("CURB1004");
 		await Task.CompletedTask;
@@ -562,13 +626,7 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Empty_block_style_binds_under_all_four_resharper_spellings()
 	{
-		foreach (var key in new[]
-		{
-			"resharper_csharp_empty_block_style",
-			"csharp_empty_block_style",
-			"resharper_empty_block_style",
-			"empty_block_style",
-		})
+		foreach (var key in new[] { "resharper_csharp_empty_block_style", "csharp_empty_block_style", "resharper_empty_block_style", "empty_block_style", })
 		{
 			var options = Bind($"root = true\n\n[*.cs]\n{key} = together_same_line\n", out var diagnostics);
 
@@ -602,7 +660,8 @@ public class OptionsBindingTests
 	[Test]
 	public async Task Code_style_and_naming_keys_are_not_our_business()
 	{
-		Bind("""
+		Bind(
+			"""
 			root = true
 
 			[*.cs]
@@ -610,7 +669,9 @@ public class OptionsBindingTests
 			dotnet_style_readonly_field = true
 			dotnet_naming_rule.x.severity = warning
 			dotnet_diagnostic.IDE0055.severity = warning
-			""", out var diagnostics);
+			""",
+			out var diagnostics
+		);
 
 		diagnostics.Should().BeEmpty("those belong to dotnet format style, not to a formatter");
 		await Task.CompletedTask;
@@ -677,10 +738,7 @@ public class OptionsBindingTests
 		// OptionValues about it would be reported as blank rather than left out. Fail here instead.
 		var options = new FormatOptions();
 
-		var missing = OptionCatalog.ImplementedKeys
-			.Where(key => OptionValues.Of(options, key) is null)
-			.Order(StringComparer.Ordinal)
-			.ToArray();
+		var missing = OptionCatalog.ImplementedKeys.Where(key => OptionValues.Of(options, key) is null).Order(StringComparer.Ordinal).ToArray();
 
 		missing.Should().BeEmpty("print-config would report these as blank");
 		await Task.CompletedTask;
@@ -691,7 +749,8 @@ public class OptionsBindingTests
 	{
 		var options = new FormatOptions();
 
-		var claimed = OptionCatalog.FormattingKeys
+		var claimed = OptionCatalog
+			.FormattingKeys
 			.Where(key => !OptionCatalog.IsImplemented(key))
 			.Where(key => OptionValues.Of(options, key) is not null)
 			.Order(StringComparer.Ordinal)
@@ -715,12 +774,16 @@ public class OptionsBindingTests
 	{
 		// The option reference and the coverage check split on this. Getting it wrong would move a page
 		// or drop a key from a check without failing anything.
-		var misclassified = OptionDescriptor.All
-			.Where(descriptor => descriptor.Language != (
-				OptionCatalog.CoreKeys.Contains(descriptor.Key) ? OptionLanguage.Shared
-				: OptionCatalog.XmlKeys.Contains(descriptor.Key) ? OptionLanguage.Xml
-				: OptionCatalog.RazorKeys.Contains(descriptor.Key) ? OptionLanguage.Razor
-				: OptionLanguage.CSharp))
+		var misclassified = OptionDescriptor
+			.All
+			.Where(
+				descriptor => descriptor.Language !=
+					(OptionCatalog.CoreKeys.Contains(descriptor.Key)
+						? OptionLanguage.Shared
+						: OptionCatalog.XmlKeys.Contains(descriptor.Key)
+							? OptionLanguage.Xml
+							: OptionCatalog.RazorKeys.Contains(descriptor.Key) ? OptionLanguage.Razor : OptionLanguage.CSharp)
+			)
 			.Select(descriptor => descriptor.Key)
 			.ToArray();
 
@@ -755,7 +818,8 @@ public class OptionsBindingTests
 		var sources = string.Concat(
 			File.ReadAllText(Path.Combine(tests, "Formatting", "Xml", "XmlFormattingTests.cs")),
 			File.ReadAllText(Path.Combine(tests, "Cli", "XmlRunTests.cs")),
-			File.ReadAllText(Path.Combine(tests, "Formatting", "_Harness", "XmlFormattingTest.cs")));
+			File.ReadAllText(Path.Combine(tests, "Formatting", "_Harness", "XmlFormattingTest.cs"))
+		);
 
 		OptionCatalog.XmlKeys.Where(key => !sources.Contains(key, StringComparison.Ordinal)).Should().BeEmpty();
 		await Task.CompletedTask;
@@ -771,8 +835,7 @@ public class OptionsBindingTests
 		var xml = new LayoutOptions { IndentSize = 2, TabWidth = 2 };
 
 		LayoutOptionsBinder.Bind(new Dictionary<string, string>(), null, xml).Should().Be(xml);
-		LayoutOptionsBinder.Bind(new Dictionary<string, string> { ["indent_size"] = "3" }, null, xml)
-			.Should().Be(xml with { IndentSize = 3, TabWidth = 3 });
+		LayoutOptionsBinder.Bind(new Dictionary<string, string> { ["indent_size"] = "3" }, null, xml).Should().Be(xml with { IndentSize = 3, TabWidth = 3 });
 		await Task.CompletedTask;
 	}
 
@@ -781,14 +844,13 @@ public class OptionsBindingTests
 	{
 		// The C# binder binds csharp_keep_existing_linebreaks between the two halves of the core keys,
 		// as it always has. Diagnostics are reported in binding order, so this pins it.
-		Bind(
-			"root = true\n\n[*.cs]\nindent_style = tabs\ncsharp_keep_existing_linebreaks = false\nend_of_line = cr\n",
-			out var diagnostics);
+		Bind("root = true\n\n[*.cs]\nindent_style = tabs\ncsharp_keep_existing_linebreaks = false\nend_of_line = cr\n", out var diagnostics);
 
 		diagnostics.Should().Equal(
 			CurbDiagnostic.UnrecognisedValue("indent_style", "tabs", "tab or space"),
 			CurbDiagnostic.DeterministicLayoutNeedsAWidth(),
-			CurbDiagnostic.UnrecognisedValue("end_of_line", "cr", "lf or crlf; cr is not supported"));
+			CurbDiagnostic.UnrecognisedValue("end_of_line", "cr", "lf or crlf; cr is not supported")
+		);
 		await Task.CompletedTask;
 	}
 }

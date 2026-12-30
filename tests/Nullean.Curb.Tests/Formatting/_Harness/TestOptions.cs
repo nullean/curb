@@ -20,11 +20,7 @@ internal static class TestOptions
 	/// Tests default to LF and no reflow. LF keeps expected output stable across platforms; reflow
 	/// off matches the shipped default, so a test only opts into wrapping when that is the subject.
 	/// </summary>
-	private static readonly FormatOptions Defaults = new()
-	{
-		EndOfLine = EndOfLine.Lf,
-		MaxLineLength = FormatOptions.Off,
-	};
+	private static readonly FormatOptions Defaults = new() { EndOfLine = EndOfLine.Lf, MaxLineLength = FormatOptions.Off, };
 
 	private static readonly ConcurrentDictionary<string, FormatOptions> Cache = new(StringComparer.Ordinal);
 
@@ -54,9 +50,6 @@ internal static class TestOptions
 
 		// A test that does not mention end_of_line still wants LF, so expected strings stay stable
 		// on Windows; likewise reflow stays off unless max_line_length was actually specified.
-		return bound with
-		{
-			EndOfLine = editorConfig.Contains("end_of_line", StringComparison.Ordinal) ? bound.EndOfLine : EndOfLine.Lf,
-		};
+		return bound with { EndOfLine = editorConfig.Contains("end_of_line", StringComparison.Ordinal) ? bound.EndOfLine : EndOfLine.Lf, };
 	}
 }

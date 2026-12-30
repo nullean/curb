@@ -165,9 +165,8 @@ public class CleanupRunTests
 		var line = text.Lines.GetLineFromPosition(offset);
 		var position = $"{line.LineNumber + 1},{offset - line.Start + 1}";
 
-		var diagnosticLine =
-			$"{Root}/Widget.cs({position}): warning IDE0044: Make field readonly (https://example/ide0044) [{Root}/e1.csproj::TargetFramework=net10.0]\n"
-			+ $"{Root}/Broken.cs({position}): warning IDE0044: Make field readonly (https://example/ide0044) [{Root}/e1.csproj::TargetFramework=net10.0]\n";
+		var diagnosticLine = $"{Root}/Widget.cs({position}): warning IDE0044: Make field readonly (https://example/ide0044) [{Root}/e1.csproj::TargetFramework=net10.0]\n" +
+			$"{Root}/Broken.cs({position}): warning IDE0044: Make field readonly (https://example/ide0044) [{Root}/e1.csproj::TargetFramework=net10.0]\n";
 
 		fs.AddFile($"{Root}/Widget.cs", new MockFileData(source));
 		fs.AddFile($"{Root}/Broken.cs", new MockFileData(source));
@@ -181,10 +180,8 @@ public class CleanupRunTests
 		var exitCode = CleanupRun.Execute(fs, Root, write: true);
 
 		exitCode.Should().Be(3, "one file failed to write");
-		fs.File.ReadAllText($"{Root}/Widget.cs").Should().Contain(
-			"private readonly string _name;", "the other file in the same batch still gets cleaned");
-		fs.File.ReadAllText($"{Root}/Broken.cs").Should().Be(
-			source, "a file the write failed for is left exactly as it was found");
+		fs.File.ReadAllText($"{Root}/Widget.cs").Should().Contain("private readonly string _name;", "the other file in the same batch still gets cleaned");
+		fs.File.ReadAllText($"{Root}/Broken.cs").Should().Be(source, "a file the write failed for is left exactly as it was found");
 
 		await Task.CompletedTask;
 	}
@@ -371,8 +368,8 @@ public class CleanupRunTests
 			var text = SourceText.From(source);
 			var offset = source.IndexOf(at, StringComparison.Ordinal);
 			var line = text.Lines.GetLineFromPosition(offset);
-			return $"{Root}/Widget.cs({line.LineNumber + 1},{offset - line.Start + 1}): warning IDE0044: Make field readonly "
-				+ $"[{Root}/e1.csproj::TargetFramework={framework}]";
+			return $"{Root}/Widget.cs({line.LineNumber + 1},{offset - line.Start + 1}): warning IDE0044: Make field readonly " +
+				$"[{Root}/e1.csproj::TargetFramework={framework}]";
 		}
 
 		// _name from both frameworks, _label from net10.0 only, and each line twice the way MSBuild prints them.
@@ -447,18 +444,12 @@ public class CleanupRunTests
 		fs.File.SetLastWriteTimeUtc($"{Root}/C.cs", DateTime.UtcNow);
 
 		var invoked = 0;
-		var exitCode = CleanupRun.Execute(
-			fs,
-			Root,
-			write: true,
-			forward: true,
-			forwardTool: (_, _) =>
-			{
-				invoked++;
-				fs.File.WriteAllText($"{Root}/C.cs", afterFix);
-				return 0;
-			}
-		);
+		var exitCode = CleanupRun.Execute(fs, Root, write: true, forward: true, forwardTool: (_, _) =>
+		{
+			invoked++;
+			fs.File.WriteAllText($"{Root}/C.cs", afterFix);
+			return 0;
+		});
 
 		invoked.Should().BeGreaterThan(0, "the diagnostic is one dotnet format is handed");
 		exitCode.Should().Be(0);

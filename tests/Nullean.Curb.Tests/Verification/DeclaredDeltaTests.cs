@@ -28,9 +28,8 @@ public class DeclaredDeltaTests
 		bool trailingCommas = false,
 		bool bracesAdded = false,
 		IReadOnlyList<string>? inserted = null,
-		IReadOnlyList<TextSpan>? dropped = null) =>
-		ContentVerifier.Verify(source, output, out _, reordered, trailingCommas, bracesAdded,
-			dropped: dropped, inserted: Locate(output, inserted));
+		IReadOnlyList<TextSpan>? dropped = null
+	) => ContentVerifier.Verify(source, output, out _, reordered, trailingCommas, bracesAdded, dropped: dropped, inserted: Locate(output, inserted));
 
 	/// <summary>
 	/// Turns declared words into the offsets the verifier matches on, by finding each in the output in turn.
@@ -91,8 +90,7 @@ public class DeclaredDeltaTests
 	[Test]
 	public async Task Several_declared_words_may_appear()
 	{
-		Verify("string _n; int _c;", "private string _n; private int _c;", inserted: ["private", "private"])
-			.Should().BeTrue();
+		Verify("string _n; int _c;", "private string _n; private int _c;", inserted: ["private", "private"]).Should().BeTrue();
 
 		await Task.CompletedTask;
 	}
@@ -101,8 +99,7 @@ public class DeclaredDeltaTests
 	public async Task A_word_that_was_not_declared_is_still_damage()
 	{
 		Verify("private string _n;", "private readonly string _n;").Should().BeFalse("nothing was declared");
-		Verify("private string _n;", "private static readonly string _n;", inserted: ["readonly"])
-			.Should().BeFalse("only one of the two words was declared");
+		Verify("private string _n;", "private static readonly string _n;", inserted: ["readonly"]).Should().BeFalse("only one of the two words was declared");
 
 		await Task.CompletedTask;
 	}
@@ -130,7 +127,8 @@ public class DeclaredDeltaTests
 		// and still be told the output was fine.
 		Verify("int _n;", "int _n;", inserted: ["private"]).Should().BeFalse();
 		Verify("string _n; int _c;", "private string _n; int _c;", inserted: ["private", "private"])
-			.Should().BeFalse("only one of the two declared insertions was made");
+			.Should()
+			.BeFalse("only one of the two declared insertions was made");
 
 		await Task.CompletedTask;
 	}
@@ -138,11 +136,9 @@ public class DeclaredDeltaTests
 	[Test]
 	public async Task A_declared_word_does_not_excuse_losing_content()
 	{
-		Verify("private string _n;", "private readonly string;", inserted: ["readonly"])
-			.Should().BeFalse("the field name went missing");
+		Verify("private string _n;", "private readonly string;", inserted: ["readonly"]).Should().BeFalse("the field name went missing");
 
-		Verify("private string _n; int _c;", "private readonly string _n;", inserted: ["readonly"])
-			.Should().BeFalse("a whole declaration went missing");
+		Verify("private string _n; int _c;", "private readonly string _n;", inserted: ["readonly"]).Should().BeFalse("a whole declaration went missing");
 
 		await Task.CompletedTask;
 	}
@@ -156,11 +152,9 @@ public class DeclaredDeltaTests
 		// regression.
 		var dropped = new[] { new TextSpan("private ".Length, "string".Length) };
 
-		Verify("private string version = x;", "private var version = x;", inserted: ["var"], dropped: dropped)
-			.Should().BeTrue();
+		Verify("private string version = x;", "private var version = x;", inserted: ["var"], dropped: dropped).Should().BeTrue();
 
-		Verify("private string value = x;", "private var value = x;", inserted: ["var"], dropped: dropped)
-			.Should().BeTrue();
+		Verify("private string value = x;", "private var value = x;", inserted: ["var"], dropped: dropped).Should().BeTrue();
 
 		await Task.CompletedTask;
 	}
@@ -172,8 +166,7 @@ public class DeclaredDeltaTests
 		// insertion that was declared.
 		var inserted = new[] { new InsertedToken(0, "private") };
 
-		ContentVerifier.Verify("int _n; int _m;", "int _n; private int _m;", out _, inserted: inserted)
-			.Should().BeFalse();
+		ContentVerifier.Verify("int _n; int _m;", "int _n; private int _m;", out _, inserted: inserted).Should().BeFalse();
 
 		await Task.CompletedTask;
 	}
@@ -181,8 +174,7 @@ public class DeclaredDeltaTests
 	[Test]
 	public async Task A_declared_word_does_not_excuse_altering_content()
 	{
-		Verify("private string _n;", "private readonly string _m;", inserted: ["readonly"])
-			.Should().BeFalse("the field was renamed");
+		Verify("private string _n;", "private readonly string _m;", inserted: ["readonly"]).Should().BeFalse("the field was renamed");
 
 		await Task.CompletedTask;
 	}
@@ -197,10 +189,12 @@ public class DeclaredDeltaTests
 	public async Task A_word_declared_twice_at_one_site_is_damage()
 	{
 		Verify("private string _n;", "private readonly readonly string _n;", inserted: ["readonly", "readonly"])
-			.Should().BeFalse("the content check must refuse a duplicated insertion");
+			.Should()
+			.BeFalse("the content check must refuse a duplicated insertion");
 
 		Compare("private string _n;", "private readonly readonly string _n;", ["readonly", "readonly"])
-			.Should().BeFalse("the token check must refuse a duplicated insertion");
+			.Should()
+			.BeFalse("the token check must refuse a duplicated insertion");
 
 		Verify("int _n;", "private private int _n;", inserted: ["private", "private"]).Should().BeFalse();
 		Compare("int _n;", "private private int _n;", ["private", "private"]).Should().BeFalse();
@@ -265,12 +259,10 @@ public class DeclaredDeltaTests
 	}
 
 	/// <summary>The re-parse check, with insertions located the way <see cref="Locate"/> finds them.</summary>
-	private static bool Compare(string source, string output, IReadOnlyList<string> inserted) =>
-		CompareAt(source, output, Locate(output, inserted)!);
+	private static bool Compare(string source, string output, IReadOnlyList<string> inserted) => CompareAt(source, output, Locate(output, inserted)!);
 
 	/// <summary>The re-parse check over a class body, so a field declaration parses as one.</summary>
-	private static bool CompareAt(
-		string source, string output, IReadOnlyList<InsertedToken> inserted, IReadOnlyList<TextSpan>? dropped = null)
+	private static bool CompareAt(string source, string output, IReadOnlyList<InsertedToken> inserted, IReadOnlyList<TextSpan>? dropped = null)
 	{
 		const string prefix = "class C { ";
 		var original = prefix + source + " }";
@@ -299,14 +291,10 @@ public class DeclaredDeltaTests
 	{
 		// The allowance is only for a comma against a closing brace or bracket. Everything the rule
 		// could plausibly have been written loosely enough to permit is still refused.
-		Verify("new[] { 1, x }", "new[] { 1, }", trailingCommas: true)
-			.Should().BeFalse("an element was dropped");
-		Verify("new[] { 1, 2 }", "new[] { 1, 2, 2 }", trailingCommas: true)
-			.Should().BeFalse("an element was duplicated");
-		Verify("M(a, b)", "M(a, b,)", trailingCommas: true)
-			.Should().BeFalse("a comma before a parenthesis is not legal C# and is not the declared delta");
-		Verify("new[] { 1, 2 }", "new[] { 1, 2 },", trailingCommas: true)
-			.Should().BeFalse("a comma outside the closer is not the declared delta");
+		Verify("new[] { 1, x }", "new[] { 1, }", trailingCommas: true).Should().BeFalse("an element was dropped");
+		Verify("new[] { 1, 2 }", "new[] { 1, 2, 2 }", trailingCommas: true).Should().BeFalse("an element was duplicated");
+		Verify("M(a, b)", "M(a, b,)", trailingCommas: true).Should().BeFalse("a comma before a parenthesis is not legal C# and is not the declared delta");
+		Verify("new[] { 1, 2 }", "new[] { 1, 2 },", trailingCommas: true).Should().BeFalse("a comma outside the closer is not the declared delta");
 		await Task.CompletedTask;
 	}
 
@@ -325,12 +313,9 @@ public class DeclaredDeltaTests
 	{
 		var region = new[] { TextSpan.FromBounds(0, "static public".Length) };
 
-		Verify("static public void M()", "public void M()", region)
-			.Should().BeFalse("a modifier was dropped");
-		Verify("static public void M()", "public static async void M()", region)
-			.Should().BeFalse("a modifier was invented");
-		Verify("static public void M()", "public statuc void M()", region)
-			.Should().BeFalse("a modifier was misspelled");
+		Verify("static public void M()", "public void M()", region).Should().BeFalse("a modifier was dropped");
+		Verify("static public void M()", "public static async void M()", region).Should().BeFalse("a modifier was invented");
+		Verify("static public void M()", "public statuc void M()", region).Should().BeFalse("a modifier was misspelled");
 		await Task.CompletedTask;
 	}
 
@@ -341,15 +326,10 @@ public class DeclaredDeltaTests
 		// modifiers permute a run per declaration.
 		const string source = "static public int A; static internal int B;";
 		var second = source.IndexOf("static internal", StringComparison.Ordinal);
-		var regions = new[]
-		{
-			TextSpan.FromBounds(0, "static public".Length),
-			TextSpan.FromBounds(second, second + "static internal".Length),
-		};
+		var regions = new[] { TextSpan.FromBounds(0, "static public".Length), TextSpan.FromBounds(second, second + "static internal".Length), };
 
 		Verify(source, "public static int A; internal static int B;", regions).Should().BeTrue();
-		Verify(source, "public static int A; internal static int C;", regions)
-			.Should().BeFalse("a name outside the permuted runs changed");
+		Verify(source, "public static int A; internal static int C;", regions).Should().BeFalse("a name outside the permuted runs changed");
 		await Task.CompletedTask;
 	}
 
@@ -366,10 +346,8 @@ public class DeclaredDeltaTests
 	[Test]
 	public async Task An_added_brace_still_has_to_balance()
 	{
-		Verify("if (a) Foo();", "if (a) { Foo();", bracesAdded: true)
-			.Should().BeFalse("the pair was left open");
-		Verify("if (a) Foo();", "if (a) Foo(); }", bracesAdded: true)
-			.Should().BeFalse("a closing brace was never opened");
+		Verify("if (a) Foo();", "if (a) { Foo();", bracesAdded: true).Should().BeFalse("the pair was left open");
+		Verify("if (a) Foo();", "if (a) Foo(); }", bracesAdded: true).Should().BeFalse("a closing brace was never opened");
 		await Task.CompletedTask;
 	}
 
@@ -378,12 +356,9 @@ public class DeclaredDeltaTests
 	{
 		// The case the counted pair is built to reject. Stepping over an added brace is only safe
 		// because everything between still has to match exactly.
-		Verify("if (a) Foo();", "if (a) { }", bracesAdded: true)
-			.Should().BeFalse("the body was dropped");
-		Verify("if (a) Foo();", "if (a) { Bar(); }", bracesAdded: true)
-			.Should().BeFalse("the body was replaced");
-		Verify("if (a) { Foo(); }", "if (a) { }", bracesAdded: true)
-			.Should().BeFalse("a body that already had braces was emptied");
+		Verify("if (a) Foo();", "if (a) { }", bracesAdded: true).Should().BeFalse("the body was dropped");
+		Verify("if (a) Foo();", "if (a) { Bar(); }", bracesAdded: true).Should().BeFalse("the body was replaced");
+		Verify("if (a) { Foo(); }", "if (a) { }", bracesAdded: true).Should().BeFalse("a body that already had braces was emptied");
 		await Task.CompletedTask;
 	}
 
@@ -393,8 +368,7 @@ public class DeclaredDeltaTests
 		// Braces are indistinguishable, so an added `}` sits directly in front of the enclosing
 		// block's own and matches it. The pair is then only resolvable by counting, which is what the
 		// end-of-file check does — and what a naive local rule got wrong.
-		Verify("void M() { if (a) Foo(); }", "void M() { if (a) { Foo(); } }", bracesAdded: true)
-			.Should().BeTrue();
+		Verify("void M() { if (a) Foo(); }", "void M() { if (a) { Foo(); } }", bracesAdded: true).Should().BeTrue();
 		await Task.CompletedTask;
 	}
 }

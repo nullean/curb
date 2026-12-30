@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.IO.Abstractions.TestingHelpers;
+using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using Nullean.Curb.EditorConfig;
 using Nullean.Curb.Razor;
@@ -39,11 +39,11 @@ public abstract class RazorFormattingTest
 		int declined = 0,
 		RazorMarkup markup = RazorMarkup.Off,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null)
+		[CallerFilePath] string? callerFile = null
+	)
 	{
 		var options = Options(editorConfig);
-		RazorExpectationDump.Record(expected, editorConfig,
-			$"{(callerFile is null ? "?" : Path.GetFileNameWithoutExtension(callerFile))}.{caller ?? "?"}");
+		RazorExpectationDump.Record(expected, editorConfig, $"{(callerFile is null ? "?" : Path.GetFileNameWithoutExtension(callerFile))}.{caller ?? "?"}");
 		var attributes = Attributes(editorConfig);
 		var actual = FormatOrFail(source, options, "source", declined, markup, attributes);
 
@@ -54,9 +54,13 @@ public abstract class RazorFormattingTest
 		if (!string.Equals(second, expected, StringComparison.Ordinal))
 		{
 			throw new FormattingAssertionException(
-				"formatting is not idempotent — formatting the expected output changed it again:"
-				+ Environment.NewLine
-				+ FormattingDiff.Describe(expected, second, expected, editorConfig));
+				"formatting is not idempotent — formatting the expected output changed it again:" + Environment.NewLine + FormattingDiff.Describe(
+					expected,
+					second,
+					expected,
+					editorConfig
+				)
+			);
 		}
 
 		return Task.CompletedTask;
@@ -69,8 +73,8 @@ public abstract class RazorFormattingTest
 		int declined = 0,
 		RazorMarkup markup = RazorMarkup.Off,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null) =>
-		Formats(source, source, editorConfig, declined, markup, caller, callerFile);
+		[CallerFilePath] string? callerFile = null
+	) => Formats(source, source, editorConfig, declined, markup, caller, callerFile);
 
 	/// <summary>
 	/// Asserts that every block in <paramref name="source"/> is declined and the file comes back exactly
@@ -83,7 +87,8 @@ public abstract class RazorFormattingTest
 		[StringSyntax("ini")] string? editorConfig = null,
 		RazorMarkup markup = RazorMarkup.Off,
 		[CallerMemberName] string? caller = null,
-		[CallerFilePath] string? callerFile = null)
+		[CallerFilePath] string? callerFile = null
+	)
 	{
 		using var formatter = new RazorFormatter();
 		var result = formatter.Format(source, Options(editorConfig), markup: markup);
@@ -95,20 +100,26 @@ public abstract class RazorFormattingTest
 
 	/// <summary><c>razor_attribute_indent_style</c> from the case's <c>.editorconfig</c>, read as the CLI reads it.</summary>
 	internal static RazorAttributeIndent Attributes(string? editorConfig) =>
-		Nullean.Curb.Cli.Languages.Razor.RazorLanguage.AttributesFrom(
-			(editorConfig ?? "").Split('\n')
-				.Select(static line => line.Split('=', 2))
-				.Where(static pair => pair.Length == 2)
-				.ToDictionary(static pair => pair[0].Trim(), static pair => pair[1].Trim(), StringComparer.Ordinal));
+		Nullean
+			.Curb
+			.Cli
+			.Languages
+			.Razor
+			.RazorLanguage
+			.AttributesFrom(
+				(editorConfig ?? "")
+					.Split('\n')
+					.Select(static line => line.Split('=', 2))
+					.Where(static pair => pair.Length == 2)
+					.ToDictionary(static pair => pair[0].Trim(), static pair => pair[1].Trim(), StringComparer.Ordinal)
+			);
 
 	internal static FormatOptions Options(string? editorConfig) =>
 		Cache.GetOrAdd(editorConfig ?? "", static text =>
 		{
 			var directory = $"/razor/{(uint)StringComparer.Ordinal.GetHashCode(text):x8}";
 			var fileSystem = new MockFileSystem();
-			fileSystem.AddFile(
-				$"{directory}/.editorconfig",
-				new MockFileData($"root = true\n[*.{{cs,razor,cshtml}}]\n{text}\n"));
+			fileSystem.AddFile($"{directory}/.editorconfig", new MockFileData($"root = true\n[*.{{cs,razor,cshtml}}]\n{text}\n"));
 			fileSystem.AddFile($"{directory}/Test.razor", new MockFileData(string.Empty));
 
 			var diagnostics = new List<Nullean.Curb.Options.CurbDiagnostic>();
@@ -118,8 +129,7 @@ public abstract class RazorFormattingTest
 			return options;
 		});
 
-	private static string FormatOrFail(
-		string source, in FormatOptions options, string what, int declined, RazorMarkup markup, RazorAttributeIndent attributes)
+	private static string FormatOrFail(string source, in FormatOptions options, string what, int declined, RazorMarkup markup, RazorAttributeIndent attributes)
 	{
 		using var formatter = new RazorFormatter();
 		var result = formatter.Format(source, options, verifyRoundTrip: true, markup: markup, attributes: attributes);
@@ -129,7 +139,8 @@ public abstract class RazorFormattingTest
 		if (result.Declined != declined)
 		{
 			throw new FormattingAssertionException(
-				$"formatting the {what} declined {result.Declined} block(s), expected {declined}: {result.Message ?? "(no message)"}");
+				$"formatting the {what} declined {result.Declined} block(s), expected {declined}: {result.Message ?? "(no message)"}"
+			);
 		}
 
 		if ((result.Declined > 0) != (result.Message is not null))
