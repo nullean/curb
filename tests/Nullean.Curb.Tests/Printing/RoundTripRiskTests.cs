@@ -76,6 +76,23 @@ public class RoundTripRiskTests
 	}
 
 	[Test]
+	[Arguments(true)]
+	[Arguments(false)]
+	public async Task Content_after_a_directive_is_at_risk_only_on_the_same_line(bool sameLine)
+	{
+		RiskOf(arena =>
+		{
+			arena.SourceText(0, 3, DocFlags.IsDirective);
+			if (sameLine)
+				arena.Synthetic(SyntheticText.Space);
+			else
+				arena.HardLine();
+			arena.SourceText(4, 3);
+		}).Should().Be(sameLine);
+		await Task.CompletedTask;
+	}
+
+	[Test]
 	public async Task Fires_when_content_follows_a_line_comment_on_the_same_line()
 	{
 		RiskOf(arena =>

@@ -88,7 +88,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 
 	// --- round-trip risk tracking ------------------------------------------------------------
 	private int _lastSourceEnd;
-	private bool _insideLineComment;
+	private bool _lineMustEnd;
 
 	/// <summary>
 	/// True from the break that ends a trailing <c>//</c> comment until anything else is written.
@@ -138,7 +138,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 		_column = 0;
 		_depth = 0;
 		_lastSourceEnd = -1;
-		_insideLineComment = false;
+		_lineMustEnd = false;
 		_lineCommentBroke = false;
 		_pendingSpace = false;
 		_gluedTo = -1;
@@ -522,7 +522,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 				_ => _endOfLine,
 			});
 			_column = 0;
-			_insideLineComment = false;
+			_lineMustEnd = false;
 			_pendingSpace = false;
 			_gluedTo = -1;
 			_lineOpen = false;
@@ -589,7 +589,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 			if (!_output.AtLineStart())
 				_output.Append(_endOfLine);
 			WriteIndent(scope);
-			_insideLineComment = false;
+			_lineMustEnd = false;
 			_lineOpen = false;
 			return;
 		}
@@ -603,7 +603,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 				_output.Append(_endOfLine);
 
 			var anchor = _anchors[doc.B & ((1 << Doc.AnchorOffsetShift) - 1)];
-			_insideLineComment = false;
+			_lineMustEnd = false;
 			_lineOpen = false;
 			if (anchor == Doc.AnchorUnset)
 				WriteIndent(scope);
@@ -614,7 +614,7 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 
 		_output.Append(_endOfLine);
 		WriteIndent(scope);
-		_insideLineComment = false;
+		_lineMustEnd = false;
 		_lineCommentBroke = endsLineComment;
 		_lineOpen = false;
 	}
@@ -789,8 +789,8 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 		if (RoundTripAtRisk || text.IsEmpty)
 			return;
 
-		// Anything written while a // comment is open is swallowed by it.
-		if (_insideLineComment)
+		// Source text after a // comment or a directive on the same line becomes part of that trivia.
+		if (_lineMustEnd)
 		{
 			RoundTripAtRisk = true;
 			return;
@@ -803,8 +803,8 @@ internal sealed class DocPrinter<TLanguage> where TLanguage : struct, ILayoutLan
 			return;
 		}
 
-		if (doc.Flags.HasFlag(DocFlags.LineComment))
-			_insideLineComment = true;
+		if ((doc.Flags & (DocFlags.LineComment | DocFlags.IsDirective)) != 0)
+			_lineMustEnd = true;
 
 		// Two runs that the source kept apart are only at risk if we have closed the gap. Runs that
 		// were already adjacent in the source cannot weld — they lexed fine there and are unchanged.

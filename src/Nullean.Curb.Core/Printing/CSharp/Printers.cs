@@ -2257,8 +2257,7 @@ internal static partial class Printers
 		)
 		{
 			BeforeOpenBrace(construct, context, indentsBrace: indentsBrace);
-			using (context.Arena.ForceFlat())
-				Node.Print(body, context);
+			PrintPlacedBody(body, context, flat: true);
 			return;
 		}
 
@@ -2287,8 +2286,7 @@ internal static partial class Printers
 			else
 				arena.Synthetic(SyntheticText.Space);
 
-			using (arena.ForceFlat())
-				Node.Print(body, context);
+			PrintPlacedBody(body, context, flat: true);
 			return;
 		}
 
@@ -2318,7 +2316,23 @@ internal static partial class Printers
 
 		// The brace still goes wherever csharp_new_line_before_open_brace puts it; only the pair collapses.
 		BeforeOpenBrace(construct, context, indentsBrace: indentsBrace);
-		using (context.Arena.ForceFlatIf(CollapsesEmptyBraces(body, context)))
+		PrintPlacedBody(body, context, CollapsesEmptyBraces(body, context));
+	}
+
+	// A directive between the header and the body belongs to the opening brace's leading trivia.
+	// Print that whole run, including any comments and blank lines, before flattening the block.
+	// Otherwise the brace can end up on the #endif line and disappear from the parsed file (issue #408).
+	private static void PrintPlacedBody(SyntaxNode body, PrintContext context, bool flat)
+	{
+		if (flat && body is BlockSyntax { OpenBraceToken: { ContainsDirectives: true } brace })
+		{
+			using (context.Arena.IndentIf(context.Options.IndentBraces))
+				TokenPrinter.PrintLeadingTrivia(brace, context);
+			context.HeaderSkipTokenPosition = brace.SpanStart;
+			context.HeaderSkipCount = brace.LeadingTrivia.Count;
+		}
+
+		using (context.Arena.ForceFlatIf(flat))
 			Node.Print(body, context);
 	}
 
@@ -2397,8 +2411,7 @@ internal static partial class Printers
 		else
 			BeforeOpenBrace(construct, context, body);
 
-		using (context.Arena.ForceFlatIf(flat))
-			Node.Print(body, context);
+		PrintPlacedBody(body, context, flat);
 	}
 
 	/// <summary>
