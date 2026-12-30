@@ -582,4 +582,44 @@ public class PreferBracesTests : FormattingTest
 		""",
 			editorConfig: Always + "\ncsharp_new_line_before_open_brace = none"
 		);
+
+	[Test]
+	public Task A_comment_below_a_trailing_header_comment_settles_in_one_run() =>
+		Formats(
+			// The synthesised brace lands between the two comments. The second used to stay at the column
+			// it aligned to under the first, and the next run moved it into the block (issue #412).
+			"""
+		public class C
+		{
+		    public void M(char ch, char[] buffer, int pos)
+		    {
+		        if (ch != '\0') // only add the character if it is valid
+		                        // prevents \ from being added
+		            buffer[pos++] = ch;
+		        else // otherwise
+		             // skip
+		            pos++;
+		    }
+		}
+		""",
+			"""
+		public class C
+		{
+		    public void M(char ch, char[] buffer, int pos)
+		    {
+		        if (ch != '\0') // only add the character if it is valid
+		        {
+		            // prevents \ from being added
+		            buffer[pos++] = ch;
+		        }
+		        else // otherwise
+		        {
+		            // skip
+		            pos++;
+		        }
+		    }
+		}
+		""",
+			editorConfig: Always
+		);
 }

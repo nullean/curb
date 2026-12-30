@@ -656,7 +656,7 @@ internal static class TokenPrinter
 		}
 
 		// A brace Curb is about to synthesise would land between the two comments.
-		if (Printers.ClosesSynthesisedBlock(previous, context))
+		if (Printers.ClosesSynthesisedBlock(previous, context) || Printers.OpensSynthesisedBlock(previous, token, context))
 			return false;
 
 		// Whether a blank line between them survives is the caller's to say.
