@@ -906,6 +906,14 @@ internal static class TokenPrinter
 		if (trailing.Count == 0)
 			return;
 
+		// Inside a disabled region dotnet format leaves the gap after the token and the comment as written,
+		// trailing whitespace included.
+		if (context.Suppressed is { } suppressed && !trailing[0].IsKind(SyntaxKind.EndOfLineTrivia) && FormattingSuppression.Covers(suppressed, trailing.Span))
+		{
+			PrintSuppressedTrailingTrivia(trailing, context);
+			return;
+		}
+
 		// Only separate a trailing comment from the token before it if the source did. Otherwise
 		// `Call(/* c */ arg)` gains a space after the parenthesis that it never had, while
 		// `Call(); // why` still keeps the one it did.
@@ -965,6 +973,37 @@ internal static class TokenPrinter
 					break;
 			}
 		}
+	}
+
+	/// <summary>Emits the trailing trivia of a token inside a disabled region as written, up to its line ending.</summary>
+	private static void PrintSuppressedTrailingTrivia(SyntaxTriviaList trailing, PrintContext context)
+	{
+		var end = trailing.Span.End;
+		var endsLine = false;
+		var comment = false;
+		for (var i = 0; i < trailing.Count; i++)
+		{
+			var kind = trailing[i].Kind();
+			if (kind == SyntaxKind.EndOfLineTrivia)
+			{
+				end = trailing[i].SpanStart;
+				endsLine = true;
+				break;
+			}
+
+			comment |= kind == SyntaxKind.SingleLineCommentTrivia;
+		}
+
+		var start = trailing.Span.Start;
+		if (end > start)
+			context.Arena.SourceText(start, end - start);
+
+		// A // comment runs to the end of its line, so whatever follows starts a new one. The break keeps the
+		// whitespace in front of it, which a break otherwise trims.
+		if (comment || endsLine)
+			context.Arena.LineCommentBreak(DocFlags.NoTrim);
+		else if (end > start)
+			context.Arena.GlueTo(end);
 	}
 
 	/// <summary>

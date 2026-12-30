@@ -311,4 +311,36 @@ public class SuppressionTests : FormattingTest
 			"#pragma warning disable format\nclass   C { }\n#pragma warning restore format\n\n\n",
 			"#pragma warning disable format\nclass   C { }\n#pragma warning restore format\n"
 		);
+
+	[Test]
+	public Task A_using_directive_inside_a_region_keeps_its_spacing() =>
+		FormatsExactly(
+			"#pragma warning disable format\nusing   System;\nusing  static   System.Math;\nusing Foo   =   System.Text.StringBuilder;\n#pragma warning restore format\nnamespace N { }\n",
+			"#pragma warning disable format\nusing   System;\nusing  static   System.Math;\nusing Foo   =   System.Text.StringBuilder;\n#pragma warning restore format\nnamespace N { }\n"
+		);
+
+	[Test]
+	public Task A_trailing_comment_on_a_suppressed_statement_keeps_its_gap() =>
+		FormatsExactly(
+			"class C\n{\n    void M()\n    {\n#pragma warning disable format\n        int   x;   // c\n        x  =  1;\t// d\n        x  =  2;   /* e */   // f\n#pragma warning restore format\n    }\n}\n",
+			"class C\n{\n    void M()\n    {\n#pragma warning disable format\n        int   x;   // c\n        x  =  1;\t// d\n        x  =  2;   /* e */   // f\n#pragma warning restore format\n    }\n}\n"
+		);
+
+	[Test]
+	public Task Trailing_whitespace_on_the_last_suppressed_statement_stays() =>
+		FormatsExactly(
+			"class C\n{\n    void M()\n    {\n#pragma warning disable format\n        M(  );   \n#pragma warning restore format\n        M();\n    }\n}\n",
+			"class C\n{\n    void M()\n    {\n#pragma warning disable format\n        M(  );   \n#pragma warning restore format\n        M();\n    }\n}\n"
+		);
+
+	[Test]
+	public Task Trailing_whitespace_on_the_last_suppressed_member_stays() =>
+		FormatsExactly(
+			"class C\n{\n#pragma warning disable format\n    int  x;   \n    int  y;   // c   \n#pragma warning restore format\n    int z;\n}\n",
+			"class C\n{\n#pragma warning disable format\n    int  x;   \n    int  y;   // c   \n#pragma warning restore format\n    int z;\n}\n"
+		);
+
+	[Test]
+	public Task A_trailing_comment_on_the_last_token_of_a_whole_file_region_keeps_its_whitespace() =>
+		FormatsExactly("#pragma warning disable format\nclass C {   }   // f   \n", "#pragma warning disable format\nclass C {   }   // f   \n");
 }

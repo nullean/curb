@@ -90,7 +90,7 @@ internal sealed class DocArena
 	/// the next break, whoever emits it, is the same one: that break reuses the line and only
 	/// re-indents it.
 	/// </remarks>
-	public void LineCommentBreak() => Add(new Doc(DocKind.Line, a: (int)LineType.Hard, b: Doc.EndsLineComment));
+	public void LineCommentBreak(DocFlags flags = DocFlags.None) => Add(new Doc(DocKind.Line, a: (int)LineType.Hard, b: Doc.EndsLineComment, flags: flags));
 
 	/// <summary>
 	/// Keeps the text at <paramref name="sourceOffset"/> against what was just written, as the source
