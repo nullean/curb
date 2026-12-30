@@ -60,6 +60,10 @@ internal static class FormattingRun
 	/// folder — it can exclude some, and link others in from outside — so formatting the directory
 	/// would reach files belonging to another project, or to none.
 	/// </param>
+	/// <param name="targets">
+	/// Several files and directories for one run, which walks each directory and takes each file as named.
+	/// Ignored when <paramref name="explicitFiles"/> is given or there are fewer than two.
+	/// </param>
 	/// <param name="cachePath">
 	/// Where to remember which files were already formatted, so a run triggered by one changed file does
 	/// not re-parse the rest. Absent means no cache: the caller names the path or there is not one.
@@ -80,6 +84,7 @@ internal static class FormattingRun
 		bool? verify = null,
 		bool coverageReport = false,
 		string[]? explicitFiles = null,
+		string[]? targets = null,
 		string? cachePath = null,
 		string? unformattedListPath = null,
 		LanguageRegistry? languages = null,
@@ -108,6 +113,7 @@ internal static class FormattingRun
 
 		// The files were named rather than found by a walk: a language declining one says so, below.
 		var named = explicitFiles is not null;
+		HashSet<string>? namedPaths = null;
 		var namedDeclined = 0;
 		if (explicitFiles is not null)
 			// The MSBuild integration hands over a project's whole compile set unfiltered — see this
@@ -115,6 +121,25 @@ internal static class FormattingRun
 			// that imports it, C# or not. @(Compile) for an .fsproj is real .fs paths, not an empty
 			// group, so nothing upstream of here already excludes them.
 			files = [.. explicitFiles.Where(path => IsFormattable(languages, path))];
+		else if (targets is { Length: > 1 })
+		{
+			// A path walked is held to the walk's rules; a file named among them is a file someone asked for.
+			var found = new List<string>();
+			namedPaths = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var item in targets)
+			{
+				var root = fileSystem.Path.GetFullPath(item);
+				if (fileSystem.Directory.Exists(root))
+					found.AddRange(Walk(fileSystem, root, languages).Where(path => IsFormattable(languages, path)));
+				else
+				{
+					found.Add(root);
+					namedPaths.Add(root);
+				}
+			}
+
+			files = [.. found.Distinct(StringComparer.Ordinal)];
+		}
 		else
 		{
 			var root = fileSystem.Path.GetFullPath(target);
@@ -181,7 +206,7 @@ internal static class FormattingRun
 		// the opt-in) gets a line, so naming it is not answered with silence. A walk's files never do.
 		void SayNamedDecline(string path, IFormattingLanguage language)
 		{
-			if (named && language.NamedDeclineReason is { } why)
+			if ((named || namedPaths?.Contains(path) == true) && language.NamedDeclineReason is { } why)
 			{
 				namedDeclined++;
 				Console.Error.WriteLine($"{path}: skipped — {why}");

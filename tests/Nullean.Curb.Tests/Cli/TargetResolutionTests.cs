@@ -1,51 +1,42 @@
-using System.IO.Abstractions.TestingHelpers;
 using AwesomeAssertions;
 using Nullean.Curb.Cli;
 
 namespace Nullean.Curb.Tests.Cli;
 
 /// <summary>
-/// What a positional list means. `curb format a.cs b.cs` used to format only `a.cs` and exit 0.
+/// What a positional list means. `curb format a.cs b.cs` used to format only `a.cs` and exit 0, and
+/// `curb check src tools tests` used to check only `src`.
 /// </summary>
 public class TargetResolutionTests
 {
-	private static MockFileSystem Repo()
-	{
-		var fs = new MockFileSystem();
-		fs.AddFile("/repo/a.cs", new MockFileData("class A {}"));
-		fs.AddFile("/repo/b.cs", new MockFileData("class B {}"));
-		fs.AddDirectory("/repo/src");
-		return fs;
-	}
-
 	[Test]
 	public void No_path_walks_the_current_directory()
 	{
-		CurbCommands.ResolveTargets(Repo(), [], null, out var target, out var files).Should().BeNull();
-		target.Should().Be(".");
-		files.Should().BeNull();
+		var run = CurbCommands.ResolveTargets([], null);
+		run.Target.Should().Be(".");
+		run.Targets.Should().BeNull();
 	}
 
 	[Test]
 	public void One_path_is_the_target_as_before()
 	{
-		CurbCommands.ResolveTargets(Repo(), ["/repo/src"], null, out var target, out var files).Should().BeNull();
-		target.Should().Be("/repo/src");
-		files.Should().BeNull();
+		var run = CurbCommands.ResolveTargets(["src"], null);
+		run.Target.Should().Be("src");
+		run.Targets.Should().BeNull();
 	}
 
 	[Test]
-	public void Several_files_are_all_named_and_join_the_explicit_list()
+	public void Several_paths_are_all_targets()
 	{
-		var fs = Repo();
-		CurbCommands.ResolveTargets(fs, ["/repo/a.cs", "/repo/b.cs"], ["/repo/c.cs"], out _, out var files).Should().BeNull();
-		files.Should().Equal(["/repo/c.cs", fs.Path.GetFullPath("/repo/a.cs"), fs.Path.GetFullPath("/repo/b.cs")]);
+		var run = CurbCommands.ResolveTargets(["src", "tools", "a.cs"], null);
+		run.Targets.Should().Equal(["src", "tools", "a.cs"]);
 	}
 
 	[Test]
-	public void A_directory_among_several_paths_is_refused_and_points_to_files()
+	public void Explicit_files_still_replace_the_paths()
 	{
-		var error = CurbCommands.ResolveTargets(Repo(), ["/repo/a.cs", "/repo/src"], null, out _, out _);
-		error.Should().Contain("/repo/src").And.Contain("--files");
+		var run = CurbCommands.ResolveTargets(["src", "tools"], ["/repo/a.cs"]);
+		run.Targets.Should().BeNull();
+		run.ExplicitFiles.Should().Equal(["/repo/a.cs"]);
 	}
 }

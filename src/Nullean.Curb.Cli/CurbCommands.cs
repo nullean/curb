@@ -24,8 +24,7 @@ internal sealed class CurbCommands
 
 	/// <summary>Format files in place.</summary>
 	/// <param name="paths">
-	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
-	/// must all be files; <c>--files</c> names files without a positional.
+	/// Files and directories to format. Without a path, the current directory. <c>--files</c> replaces them.
 	/// </param>
 	/// <param name="files">-f, --files, Format only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
@@ -54,13 +53,14 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && TryResolveTargets(paths, files, msbuildListFile, out var path, out var explicitFiles)
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && ResolveTargets(paths, ResolveExplicitFiles(files, msbuildListFile)) is var run
 			? FormattingRun.Execute(
 				_fileSystem,
-				path,
+				run.Target,
 				write: true,
 				verify: !noVerify,
-				explicitFiles: explicitFiles,
+				explicitFiles: run.ExplicitFiles,
+				targets: run.Targets,
 				cachePath: cache,
 				languages: languages,
 				cancellationToken: Interrupted()
@@ -69,8 +69,7 @@ internal sealed class CurbCommands
 
 	/// <summary>Exit non-zero if anything would change.</summary>
 	/// <param name="paths">
-	/// A directory to walk, or one or more files. Without a path, the current directory. Several paths
-	/// must all be files; <c>--files</c> names files without a positional.
+	/// Files and directories to format. Without a path, the current directory. <c>--files</c> replaces them.
 	/// </param>
 	/// <param name="files">-f, --files, Check only these, instead of walking <paramref name="paths"/>. May be given more than once.</param>
 	/// <param name="msbuildListFile">
@@ -108,15 +107,16 @@ internal sealed class CurbCommands
 		string? language = null,
 		List<string>? langVersion = null
 	) =>
-		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && TryResolveTargets(paths, files, msbuildListFile, out var path, out var explicitFiles)
+		LanguagesFor(msbuildListFile, language, langVersion) is { } languages && ResolveTargets(paths, ResolveExplicitFiles(files, msbuildListFile)) is var run
 			? FormattingRun.Execute(
 				_fileSystem,
-				path,
+				run.Target,
 				write: false,
 				expandUnhandled: expandUnhandled,
 				verify: !noVerify,
 				coverageReport: coverage,
-				explicitFiles: explicitFiles,
+				explicitFiles: run.ExplicitFiles,
+				targets: run.Targets,
 				cachePath: cache,
 				unformattedListPath: unformattedListFile?.FullName,
 				languages: languages,
@@ -358,35 +358,16 @@ internal sealed class CurbCommands
 		}
 	}
 
+	/// <summary>What the positional paths and <c>--files</c> add up to for <see cref="FormattingRun.Execute"/>.</summary>
+	internal readonly record struct RunTargets(string Target, string[]? Targets, string[]? ExplicitFiles);
+
 	/// <summary>
-	/// Reads the positional paths. None means the current directory, one is a file or a directory as
-	/// before, and several must all be files, which join <c>--files</c> as an explicit list. A directory
-	/// among several is refused: a run walks one directory, and silently formatting only some of what was
-	/// named is what this guards against.
+	/// Reads the positional paths. None means the current directory and one is a file or a directory, as
+	/// always. Several are all handled in one run, which walks each directory and takes each file as
+	/// named. <c>--files</c> and <c>--msbuild-list-file</c> still replace them, as they replaced the one.
 	/// </summary>
-	private bool TryResolveTargets(string[] paths, List<FileInfo>? files, FileInfo? msbuildListFile, out string target, out string[]? explicitFiles)
-	{
-		var error = ResolveTargets(_fileSystem, paths, ResolveExplicitFiles(files, msbuildListFile), out target, out explicitFiles);
-		if (error is not null)
-			Console.Error.WriteLine(error);
-		return error is null;
-	}
-
-	/// <summary>The pure half of <see cref="TryResolveTargets"/>: the error to print, or null.</summary>
-	internal static string? ResolveTargets(IFileSystem fileSystem, string[] paths, string[]? explicitFiles, out string target, out string[]? files)
-	{
-		target = paths.Length == 1 ? paths[0] : ".";
-		files = explicitFiles;
-		if (paths.Length < 2)
-			return null;
-
-		var directory = paths.FirstOrDefault(fileSystem.Directory.Exists);
-		if (directory is not null)
-			return $"'{directory}' is a directory. Several paths must all be files: pass one directory on its own, or name files with --files.";
-
-		files = [.. explicitFiles ?? [], .. paths.Select(fileSystem.Path.GetFullPath)];
-		return null;
-	}
+	internal static RunTargets ResolveTargets(string[] paths, string[]? explicitFiles) =>
+		new(paths.Length == 1 ? paths[0] : ".", paths.Length > 1 && explicitFiles is null ? paths : null, explicitFiles);
 
 	/// <summary>
 	/// Merges <c>--files</c> with the contents of <c>--msbuild-list-file</c> (one path per line, blank
